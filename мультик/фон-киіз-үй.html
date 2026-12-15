@@ -1,0 +1,27 @@
+<!doctype html><html lang="kk"><meta charset="utf-8"><meta name="viewport" content="width=device-width"><link rel="stylesheet" href="../lib/base.css">
+<script type="importmap">{"imports":{"three":"../node_modules/three/build/three.module.min.js"}}</script><body>
+<script type="module">
+// Артқы көрініс: көшпелі қарапайым қазақ отбасының киіз үйі. Үсті (аспан) мен асты (шөп) бос.
+import * as THREE from 'three';
+import {start,rnd,W,H} from '../lib/mult.js';
+import {renderer,stage} from './кейіпкер.js';
+import {mk,horse,oshaq,steam,homeYurt,sheep,skyTex} from './заттар.js';
+const R=renderer(),C=new THREE.PerspectiveCamera(34,W/H,.1,400);
+const S=stage({bg:'#CFE8F2',fog:[30,140],hemi:1.5,sky:'#FFF6E6',ground:'#7E9A5A',sun:'#FFE9C7',sunI:2.6,sunPos:[7,10,9],floor:'#9CC46E',floorR:200,box:9});
+S.background=skyTex('#7FC1EA','#E6F3F4');
+// Алыстағы таулар мен төбелер
+for(let i=0;i<9;i++){const m=mk(new THREE.ConeGeometry(14+rnd(i)*10,10+rnd(i+1)*9,6),'#8FA7B8',S);m.position.set(-90+i*24+rnd(i+2)*8,0,-110-rnd(i+3)*20);m.castShadow=false;
+ const cap=mk(new THREE.ConeGeometry(4.5,3.3,6),'#F4F7FA',m);cap.position.y=m.geometry.parameters.height/2-1.6;cap.castShadow=false;}
+for(let i=0;i<6;i++){const h=mk(new THREE.SphereGeometry(1,24,12),'#86B35E',S);h.scale.set(18+rnd(i)*14,3+rnd(i+1)*3,12);h.position.set(-60+i*24,-1.2,-45-rnd(i+4)*15);h.castShadow=false;}
+// Киіз үй
+const y=homeYurt(S);y.position.set(.5,0,0);y.rotation.y=-.18;
+// Ошақ сыртта
+const o=oshaq(S);o.scale.setScalar(.45);o.position.set(-2.0,0,3.4);const sm=steam(S,8);sm.position.set(-2.0,.8,3.4);sm.scale.setScalar(.5);
+// Байланған ат, қойлар
+const hs=horse(S,'#8A5A3B');hs.position.set(-3.3,0,-2.6);hs.rotation.y=.35;hs.scale.setScalar(.9);
+const post=mk(new THREE.CylinderGeometry(.07,.07,1.6,8),'#6B4A2E',S);post.position.set(-1.9,.8,-2.2);
+[[2.2,3.2,-.6],[2.85,2.3,-.9],[1.5,4.2,-.2]].forEach(([x,z,r],i)=>{const s=sheep(S,i==1?'#E9DFCF':'#F4EFE6');s.position.set(x,0,z);s.rotation.y=r;s.scale.setScalar(.85);});
+// Аркан: киіз үйден қазыққа
+const rope=mk(new THREE.CylinderGeometry(.015,.015,2.6,4),'#7A5A3A',S);rope.position.set(-1.6,1.2,-1.6);rope.rotation.set(0,.7,1.25);
+start({dur:6,draw(t){y.set(t);o.set({t});sm.set(t,.8);hs.set(0);C.position.set(0,2.4,21);C.lookAt(0,2.0,0);R.render(S,C);}});
+</script>

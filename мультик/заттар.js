@@ -125,3 +125,35 @@ export function room(S){const g=G(S);
  const kn=mk(new THREE.SphereGeometry(.07,10,8),'#E9C46A',door);kn.position.set(.5,0,.08);
  const gap=new THREE.Mesh(new THREE.PlaneGeometry(1.3,2.6),new THREE.MeshBasicMaterial({color:'#5A3E2A'}));gap.position.set(2.4,1.3,-2.97);g.add(gap);
  g.door=dp;return g;}
+
+// Қарапайым отбасының киіз үйі: жамалған киіз, өрнекті бау, ағаш есік, түтін шығатын шаңырақ
+export function homeYurt(S){const g=G(S),felt='#E6D6B8',felt2='#D9C6A2';
+ const band=tex(1024,64,(x,w,h)=>{x.fillStyle='#A33A2E';x.fillRect(0,0,w,h);x.fillStyle='#F0D27A';for(let i=0;i<w;i+=64){x.beginPath();x.moveTo(i+8,h/2);x.lineTo(i+32,10);x.lineTo(i+56,h/2);x.lineTo(i+32,h-10);x.closePath();x.fill();}});band.repeat.set(3,1);
+ const wall=mk(new THREE.CylinderGeometry(2.4,2.45,1.7,64),felt,g);wall.position.y=.85;
+ const roof=mk(new THREE.CylinderGeometry(.55,2.55,1.3,64),felt2,g);roof.position.y=2.33;
+ // Жамаулар
+ [[.6,1.1,'#CDB892'],[-1.0,.6,'#C9B289'],[1.4,2.2,'#CDB892']].forEach(([a,y,c],i)=>{const p=mk(new THREE.CylinderGeometry(i==2?1.8:2.46,i==2?1.8:2.46,.45,16,1,true,a,.45),c,g);p.position.y=y;p.material.side=THREE.DoubleSide;if(i==2){p.geometry=new THREE.CylinderGeometry(1.55,2.0,.4,16,1,true,a,.5);}});
+ const b1=new THREE.Mesh(new THREE.CylinderGeometry(2.47,2.47,.22,64,1,true),new THREE.MeshStandardMaterial({map:band,roughness:.8}));b1.position.y=1.45;g.add(b1);
+ const b2=b1.clone();b2.position.y=.35;b2.scale.setScalar(1.005);g.add(b2);
+ const b3=new THREE.Mesh(new THREE.CylinderGeometry(1.45,1.62,.16,64,1,true),b1.material);b3.position.y=2.65;g.add(b3);
+ const sh=mk(new THREE.TorusGeometry(.55,.09,10,32),'#6B4A2E',g);sh.rotation.x=Math.PI/2;sh.position.y=2.98;
+ const cr=mk(new THREE.BoxGeometry(1.1,.06,.08),'#6B4A2E',g);cr.position.y=2.98;const cr2=cr.clone();cr2.rotation.y=Math.PI/2;g.add(cr2);
+ // Есік: ағаш, өрнекті
+ const dt=tex(256,384,(x,w,h)=>{x.fillStyle='#B5652E';x.fillRect(0,0,w,h);x.strokeStyle='#F0D27A';x.lineWidth=10;x.strokeRect(14,14,w-28,h-28);x.beginPath();x.moveTo(w/2,14);x.lineTo(w/2,h-14);x.stroke();
+  x.lineWidth=8;for(const cy of[h*.3,h*.7])for(const cx of[w*.28,w*.72]){x.beginPath();x.arc(cx-14,cy,14,Math.PI*.5,Math.PI*1.9);x.stroke();x.beginPath();x.arc(cx+14,cy,14,Math.PI*1.1,Math.PI*.5);x.stroke();}});
+ const door=new THREE.Mesh(new THREE.BoxGeometry(.95,1.4,.12),new THREE.MeshStandardMaterial({map:dt,roughness:.7}));door.position.set(0,.72,2.42);door.castShadow=true;g.add(door);
+ const fr=mk(new THREE.BoxGeometry(1.15,1.6,.1),'#6B4A2E',g);fr.position.set(0,.8,2.38);
+ // Түтін
+ const sm=steam(g,8);sm.position.y=3.0;sm.children.forEach(c=>c.material.color.set('#C9C4BE'));
+ g.set=t=>sm.set(t,.7);return g;}
+
+// Қой
+export function sheep(S,wool='#F4EFE6'){const g=G(S);
+ for(let i=0;i<7;i++){const b=mk(new THREE.SphereGeometry(.32,14,10),wool,g);b.position.set((i%4-1.5)*.2,.62+(i>3?.12:0),(i%2-.5)*.25);}
+ const h=mk(new THREE.SphereGeometry(.17,14,10),'#3A302B',g);h.scale.set(1.3,1,1);h.position.set(.55,.7,0);
+ for(const s of[-1,1]){const e=mk(new THREE.SphereGeometry(.07,8,6),'#3A302B',g);e.scale.set(1.6,.6,.6);e.position.set(.5,.76,s*.17);}
+ for(const [x,z] of[[.3,.15],[.3,-.15],[-.3,.15],[-.3,-.15]]){const l=mk(new THREE.CylinderGeometry(.05,.05,.45,6),'#3A302B',g);l.position.set(x,.22,z);}
+ return g;}
+
+// Аспан: тік градиент (текстура)
+export function skyTex(top,bottom){return tex(4,512,(x,w,h)=>{const gr=x.createLinearGradient(0,0,0,h);gr.addColorStop(0,top);gr.addColorStop(1,bottom);x.fillStyle=gr;x.fillRect(0,0,w,h);});}
