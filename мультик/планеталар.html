@@ -1,0 +1,109 @@
+<!doctype html><html lang="kk"><meta charset="utf-8"><meta name="viewport" content="width=device-width"><link rel="stylesheet" href="../lib/base.css">
+<script type="importmap">{"imports":{"three":"../node_modules/three/build/three.module.min.js"}}</script>
+<style>
+#top{position:absolute;left:70px;right:70px;top:270px;text-align:center;color:#fff;z-index:5}
+#num{display:inline-block;font:900 54px M;color:#0A0D14;background:#FFC83D;border-radius:60px;padding:8px 34px}
+#name{font:900 112px/1.1 M;margin-top:14px;text-shadow:0 4px 30px rgba(0,0,0,.6)}
+#badge{display:inline-block;font:700 44px M;color:#FFC83D;margin-top:8px}
+#card{position:absolute;left:90px;right:90px;top:1150px;z-index:5;color:#fff}
+.row{background:rgba(20,30,60,.55);border:2px solid rgba(255,255,255,.14);border-radius:34px;padding:18px 36px;margin-bottom:22px}
+.lab{font:700 36px M;color:#9FB6DA}.val{font:900 64px/1.15 M}.val sup{font-size:.55em}
+#mid{position:absolute;left:70px;right:70px;top:1240px;text-align:center;color:#fff;z-index:5;font:900 84px/1.15 M}
+#stamp{position:absolute;left:0;right:0;top:640px;text-align:center;z-index:6}
+#stamp span{display:inline-block;font:900 78px M;color:#FF4D4D;border:10px solid #FF4D4D;border-radius:24px;padding:16px 36px;transform:rotate(-12deg);background:rgba(10,13,20,.35)}
+#shade{position:absolute;left:0;right:0;bottom:0;height:900px;z-index:4;background:linear-gradient(transparent,rgba(6,9,20,.85) 60%)}
+</style><body>
+<div id="shade"></div>
+<div id="top"><div id="num"></div><div id="name"></div><div id="badge"></div></div>
+<div id="card"></div><div id="mid"></div><div id="stamp"><span>ЕРГЕЖЕЙЛІ<br>ПЛАНЕТА</span></div>
+<script type="module">
+import * as THREE from 'three';import {start,prog,ease,lerp,rnd,clamp,W,H} from '../lib/mult.js';
+const R=new THREE.WebGLRenderer({antialias:true,preserveDrawingBuffer:true});R.setPixelRatio(1);R.setSize(W,H,false);document.body.prepend(R.domElement);
+const S=new THREE.Scene();S.background=new THREE.Color('#03050C');const C=new THREE.PerspectiveCamera(40,W/H,.1,5000);
+S.add(new THREE.AmbientLight('#8899cc',.12));const L=new THREE.PointLight('#fff4e0',3.2,0,0);S.add(L);
+// шу (noise), x бойынша тұйық
+const hash=(x,y,s)=>rnd(x*57.3+y*131.7+s*911.1);
+function noise(x,y,px,s){const ix=Math.floor(x),iy=Math.floor(y),fx=x-ix,fy=y-iy,ux=fx*fx*(3-2*fx),uy=fy*fy*(3-2*fy),m=a=>((a%px)+px)%px;
+ const a=hash(m(ix),iy,s),b=hash(m(ix+1),iy,s),c=hash(m(ix),iy+1,s),d=hash(m(ix+1),iy+1,s);return lerp(lerp(a,b,ux),lerp(c,d,ux),uy);}
+function fbm(u,v,f,s,o=5){let a=0,w=.5,t=0;for(let i=0;i<o;i++){a+=noise(u*f,v*f/2,f,s+i)*w;t+=w;f*=2;w*=.5;}return a/t;}
+function tex(w,h,fn,alpha){const c=document.createElement('canvas');c.width=w;c.height=h;const g=c.getContext('2d'),d=g.createImageData(w,h);
+ for(let y=0;y<h;y++)for(let x=0;x<w;x++){const p=fn(x/w,y/h),i=(y*w+x)*4;d.data[i]=p[0];d.data[i+1]=p[1];d.data[i+2]=p[2];d.data[i+3]=alpha?p[3]:255;}
+ g.putImageData(d,0,0);const T=new THREE.CanvasTexture(c);T.colorSpace=THREE.SRGBColorSpace;T.anisotropy=8;return T;}
+const mix=(a,b,k)=>[lerp(a[0],b[0],k),lerp(a[1],b[1],k),lerp(a[2],b[2],k)];
+const TX={
+ sun:(u,v)=>{const n=fbm(u,v,16,1,4);return mix([255,140,20],[255,236,140],n);},
+ mer:(u,v)=>{const n=fbm(u,v,8,2),c=fbm(u,v,40,3,2);return mix([70,66,62],[190,184,176],n*.8+c*.35);},
+ ven:(u,v)=>{const n=fbm(u,v,4,4);return mix([205,150,70],[250,225,160],.5+.5*Math.sin(v*22+n*9));},
+ ear:(u,v)=>{const n=fbm(u,v,7,5),pol=v<.07||v>.93;if(pol)return[240,246,255];return n>.53?mix([70,140,60],[170,150,95],(n-.53)*5):mix([15,50,140],[30,100,190],n*1.6);},
+ mar:(u,v)=>{const n=fbm(u,v,6,6);if(v<.05||v>.95)return[245,235,230];return mix([110,40,20],[220,110,60],n*1.3-.1);},
+ jup:(u,v)=>{const n=fbm(u,v,6,7),b=.5+.5*Math.sin(v*44+n*5);let c=mix([150,95,60],[240,222,195],b);const dx=(u-.3)/.07,dy=(v-.64)/.035,r=dx*dx+dy*dy;if(r<1)c=mix([200,80,50],c,r*r);return c;},
+ sat:(u,v)=>{const n=fbm(u,v,5,8),b=.5+.5*Math.sin(v*36+n*3);return mix([190,155,100],[245,225,175],b);},
+ ura:(u,v)=>{const n=fbm(u,v,4,9,3);return mix([130,200,215],[190,235,240],.5+.3*Math.sin(v*18+n*3));},
+ nep:(u,v)=>{const n=fbm(u,v,5,10);let c=mix([30,55,170],[80,130,230],.5+.4*Math.sin(v*20+n*6));const dx=(u-.6)/.06,dy=(v-.6)/.04;if(dx*dx+dy*dy<1)c=mix(c,[15,25,90],.7);return c;},
+ plu:(u,v)=>{const n=fbm(u,v,7,11);let c=mix([110,85,70],[215,195,170],n);const h=(x,y)=>{const a=(x-.5)/.12,b=(y-.55)/.15;return a*a+Math.pow(b-Math.sqrt(Math.abs(a))*.7,2)<1;};if(h(u,v))c=mix(c,[250,240,225],.75);return c;},
+};
+// планеталар: [кілт, аты, радиус, орбита, бұрыш]
+const PL=[['mer','Меркурий',1.2,30,.1],['ven','Шолпан',2.1,44,-.2],['ear','Жер',2.2,60,.2],['mar','Марс',1.5,76,-.15],['jup','Юпитер',6,110,.18],['sat','Сатурн',5,150,-.12],['ura','Уран',3.4,190,.12],['nep','Нептун',3.3,225,-.1],['plu','Плутон',.8,255,.06]];
+const INFO=[
+ [['Салмағы','Жерден 18 есе жеңіл'],['Орташа температура','+167 °C'],['Жерден қашықтығы','92 млн км'],'Күнге ең жақын'],
+ [['Салмағы','Жерден сәл жеңіл'],['Орташа температура','+464 °C'],['Жерден қашықтығы','41 млн км'],'Ең ыстық!'],
+ [['Салмағы','5,97·10<sup>24</sup> кг'],['Орташа температура','+15 °C'],['Күннен қашықтығы','150 млн км'],'Біз осындамыз!'],
+ [['Салмағы','Жерден 9 есе жеңіл'],['Орташа температура','−63 °C'],['Жерден қашықтығы','78 млн км'],'Қызыл планета'],
+ [['Салмағы','Жерден 318 есе ауыр'],['Орташа температура','−110 °C'],['Жерден қашықтығы','629 млн км'],'Ең үлкен!'],
+ [['Салмағы','Жерден 95 есе ауыр'],['Орташа температура','−140 °C'],['Жерден қашықтығы','1,3 млрд км'],'Сақиналы сұлу'],
+ [['Салмағы','Жерден 14,5 есе ауыр'],['Орташа температура','−195 °C'],['Жерден қашықтығы','2,7 млрд км'],'Жатып айналады'],
+ [['Салмағы','Жерден 17 есе ауыр'],['Орташа температура','−200 °C'],['Жерден қашықтығы','4,3 млрд км'],'Ең желді'],
+ [['Салмағы','Жерден 450 есе жеңіл'],['Орташа температура','−225 °C'],['Жерден қашықтығы','5,8 млрд км'],'Ең кішкентай'],
+];
+const P=[];
+// Күн
+const sun=new THREE.Mesh(new THREE.SphereGeometry(12,64,32),new THREE.MeshBasicMaterial({map:tex(512,256,TX.sun)}));S.add(sun);
+const glowTex=(()=>{const c=document.createElement('canvas');c.width=c.height=256;const g=c.getContext('2d'),gr=g.createRadialGradient(128,128,0,128,128,128);gr.addColorStop(0,'rgba(255,220,120,1)');gr.addColorStop(.25,'rgba(255,170,50,.55)');gr.addColorStop(1,'rgba(255,120,0,0)');g.fillStyle=gr;g.fillRect(0,0,256,256);return new THREE.CanvasTexture(c);})();
+const glow=new THREE.Sprite(new THREE.SpriteMaterial({map:glowTex,blending:THREE.AdditiveBlending,depthWrite:false}));glow.scale.set(70,70,1);S.add(glow);
+for(const [k,nm,r,d,a] of PL){const g=new THREE.Group();g.position.set(Math.cos(a)*d,0,Math.sin(a)*d);S.add(g);
+ const tilt=new THREE.Group();g.add(tilt);const m=new THREE.Mesh(new THREE.SphereGeometry(r,96,64),new THREE.MeshStandardMaterial({map:tex(1024,512,TX[k]),roughness:.9,metalness:0}));tilt.add(m);
+ if(k==='ear'){const cl=new THREE.Mesh(new THREE.SphereGeometry(r*1.02,96,64),new THREE.MeshStandardMaterial({map:tex(1024,512,(u,v)=>{const n=fbm(u,v,8,20);return[255,255,255,clamp((n-.52)*900,0,220)];},true),transparent:true,depthWrite:false}));tilt.add(cl);m.userData.cl=cl;}
+ if(k==='sat'||k==='ura'){const ri=r*(k==='sat'?1.25:1.6),ro=r*(k==='sat'?2.3:1.75),geo=new THREE.RingGeometry(ri,ro,160,1),pos=geo.attributes.position,uv=geo.attributes.uv,v3=new THREE.Vector3();
+  for(let i=0;i<pos.count;i++){v3.fromBufferAttribute(pos,i);uv.setXY(i,(v3.length()-ri)/(ro-ri),.5);}
+  const rt=tex(512,4,(u)=>k==='sat'?[...mix([150,125,90],[235,215,170],.5+.5*Math.sin(u*40)),Math.min(255,(.55+.45*Math.sin(u*90))*230*(u>.62&&u<.67?.1:1))]:[200,230,240,u>.45&&u<.55?60:8],true);
+  const ring=new THREE.Mesh(geo,new THREE.MeshStandardMaterial({map:rt,transparent:true,side:THREE.DoubleSide,depthWrite:false,roughness:1}));ring.rotation.x=-Math.PI/2;tilt.add(ring);}
+ tilt.rotation.z=k==='ura'?1.7:k==='sat'?.47:k==='ear'?.41:.1;
+ const orb=new THREE.Mesh(new THREE.TorusGeometry(d,.08,6,400),new THREE.MeshBasicMaterial({color:'#5C79B8',transparent:true,opacity:.35}));orb.rotation.x=Math.PI/2;S.add(orb);
+ P.push({g,m,r,d,k,orb});}
+// жұлдыздар
+{const n=4000,a=new Float32Array(n*3),c=new Float32Array(n*3);for(let i=0;i<n;i++){const u=rnd(i+1)*2-1,f=rnd(i+7.7)*Math.PI*2,s=Math.sqrt(1-u*u);a.set([s*Math.cos(f)*2500,u*2500,s*Math.sin(f)*2500],i*3);const b=.4+.6*rnd(i+3.3);c.set([b,b,b*(.9+.2*rnd(i))],i*3);}
+ const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.BufferAttribute(a,3));g.setAttribute('color',new THREE.BufferAttribute(c,3));S.add(new THREE.Points(g,new THREE.PointsMaterial({size:2.2,sizeAttenuation:false,vertexColors:true})));}
+// камера күйлері
+const T0=4,SC=16/3,TEND=T0+9*SC; // 52
+function camFor(i,t){const p=P[i],pos=p.g.position,base=Math.atan2(-pos.z,-pos.x),local=t-(T0+i*SC),ph=base-.95+local*.03,
+ dist=p.k==='sat'?p.r*15.5:p.k==='ura'?p.r*10.5:p.r*10,el=p.k==='sat'?.3:.12;
+ const c=new THREE.Vector3(pos.x+Math.cos(ph)*dist,dist*el,pos.z+Math.sin(ph)*dist);const tg=pos.clone();tg.y-=dist*.035;return [c,tg];}
+const WIDE=t=>[new THREE.Vector3(-34+t*1.2,26,48),new THREE.Vector3(95,-6,-10)];
+const FIN=t=>[new THREE.Vector3(lerp(-30,-60,prog(t,55,5)),lerp(60,110,prog(t,55,5)),lerp(130,230,prog(t,55,5))),new THREE.Vector3(110,-25,0)];
+function cam(t){let a,b,k=0;
+ if(t<T0-.8)return WIDE(t);
+ if(t<T0+.9){a=WIDE(t);b=camFor(0,t);k=prog(t,T0-.8,1.7);}
+ else if(t<TEND+2.4){const i=clamp(Math.floor((t-T0+.8)/SC),0,8);const ts=T0+i*SC;if(i>0&&t<ts+.9){a=camFor(i-1,t);b=camFor(i,t);k=prog(t,ts-.8,1.7);}else return camFor(i,t);}
+ else{a=camFor(8,t);b=FIN(t);k=prog(t,TEND+2.4,2.6);}
+ return[a[0].clone().lerp(b[0],k),a[1].clone().lerp(b[1],k)];}
+// мәтін
+const $=id=>document.getElementById(id),top=$('top'),num=$('num'),nm=$('name'),badge=$('badge'),card=$('card'),mid=$('mid'),stamp=$('stamp').firstElementChild;
+card.innerHTML=[0,1,2].map(i=>`<div class="row"><div class="lab"></div><div class="val"></div></div>`).join('');const rows=[...card.children];
+const fade=(el,t,a,b)=>{const o=Math.min(prog(t,a,.35),1-prog(t,b-.35,.35));el.style.opacity=o;return o;};
+let cur=-2;
+function text(t){const i=Math.floor((t-T0)/SC);
+ if(t<T0){if(cur!==-1){cur=-1;num.textContent='Күн жүйесі';nm.innerHTML='9 планета';badge.textContent='';}
+  fade(top,t,.4,T0-.2);top.style.transform=`translateY(${lerp(40,0,prog(t,.4,1))}px)`;card.style.opacity=0;}
+ else if(i<9){if(cur!==i){cur=i;num.textContent='№'+(i+1);nm.textContent=PL[i][1];badge.textContent=INFO[i][3];rows.forEach((r,j)=>{r.children[0].textContent=INFO[i][j][0];r.children[1].innerHTML=INFO[i][j][1];r.children[1].style.color=j===1?(i<3?'#FFB36B':'#8FD3FF'):'#fff';});}
+  const ts=T0+i*SC,te=i===8?TEND+1.2:ts+SC;fade(top,t,ts+.6,te);top.style.transform=`translateY(${lerp(30,0,prog(t,ts+.6,.6))}px)`;card.style.opacity=1;
+  rows.forEach((r,j)=>{const o=fade(r,t,ts+1+j*.35,te);r.style.transform=`translateX(${lerp(-60,0,prog(t,ts+1+j*.35,.5))}px)`;});}
+ else{top.style.opacity=0;card.style.opacity=t<TEND+1.2?1:0;}
+ // бұрылыс
+ const so=prog(t,TEND-.4,.25);stamp.style.opacity=so*(1-prog(t,TEND+2.2,.4));stamp.style.transform=`rotate(-12deg) scale(${lerp(2.4,1,so)})`;
+ if(t<TEND+1.2){mid.style.opacity=0;}else{mid.innerHTML=t<TEND+4.6?'2006 жылдан бері<br>Плутон —<br><span style="color:#FF6B6B">ергежейлі планета!</span>':'Ресми түрде:<br><span style="color:#FFC83D">8 планета</span><br>+ Плутон';
+  mid.style.opacity=t<TEND+4.6?Math.min(prog(t,TEND+1.3,.4),1-prog(t,TEND+4.3,.3)):prog(t,TEND+4.6,.4);mid.style.top=(t<TEND+4.6?1220:1300)+'px';}}
+start({dur:60,draw(t){
+ P.forEach((p,i)=>{p.m.rotation.y=t*(p.k==='jup'||p.k==='sat'?.35:.18)+i;if(p.m.userData.cl)p.m.userData.cl.rotation.y=t*.03;
+  p.orb.material.opacity=.35*(1-prog(t,T0-.6,1.2))+.35*prog(t,TEND+2.6,2);});
+ sun.rotation.y=t*.05;const [c,tg]=cam(t);C.position.copy(c);C.lookAt(tg);R.render(S,C);text(t);}});
+</script>
