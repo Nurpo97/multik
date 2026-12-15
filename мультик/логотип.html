@@ -9,7 +9,7 @@ const bg=`<defs><radialGradient id="g" cx=".4" cy=".35" r=".8"><stop stop-color=
 const play=(x,y,s)=>`<path transform="translate(${x} ${y}) scale(${s})" d="M-40 -62Q-40 -80 -24 -71L58 -16Q72 -8 58 2L-24 57Q-40 66 -40 48Z" fill="${GO}"/>`;
 const T=(x,y,sz,fill,t,ls=0)=>`<text x="${x}" y="${y}" text-anchor="middle" font-family="M" font-weight="900" font-size="${sz}" letter-spacing="${ls}" fill="${fill}">${t}</text>`;
 let h=bg+rays;
-if(v==='a')h+=`<circle cx="540" cy="540" r="372" fill="#fff" opacity=".1"/><g stroke="#fff" stroke-linecap="round" stroke-linejoin="round" fill="none"><path d="M330 320V760" stroke-width="130"/><path d="M380 545L585 330M380 545L600 760" stroke-width="120"/><path d="M628 790V850" stroke-width="64" stroke-linecap="square"/></g>${play(800,545,1.35)}`;
-if(v==='b')h+=`<circle cx="540" cy="540" r="372" fill="#fff" opacity=".1"/>${play(540,365,1.1)}${T(540,610,158,'#fff','ҚЫЗЫҚ',-4)}<rect x="420" y="665" width="240" height="120" rx="60" fill="${GO}"/>${T(540,756,92,'#005F73','KZ')}`;
+if(v==='a')h+=`<circle cx="540" cy="540" r="372" fill="#fff" opacity=".1"/><g stroke="#fff" stroke-linecap="round" fill="none"><circle cx="530" cy="520" r="215" stroke-width="110"/><path d="M621 689L699 611L829 741L751 819Z" fill="#fff" stroke="none"/><circle cx="790" cy="780" r="55" fill="#fff" stroke="none"/></g>${play(548,520,1.5)}`;
+if(v==='b')h+=`<circle cx="540" cy="540" r="372" fill="#fff" opacity=".1"/>${play(540,365,1.1)}${T(540,610,158,'#fff','QYZYQ',-4)}<rect x="420" y="665" width="240" height="120" rx="60" fill="${GO}"/>${T(540,756,92,'#005F73','KZ')}`;
 document.getElementById('s').innerHTML=h;
 </script>
