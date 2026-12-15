@@ -86,6 +86,12 @@ function cam(t){let a,b,k=0;
  else if(t<TEND+2.4){const i=clamp(Math.floor((t-T0+.8)/SC),0,8);const ts=T0+i*SC;if(i>0&&t<ts+.9){a=camFor(i-1,t);b=camFor(i,t);k=prog(t,ts-.8,1.7);}else return camFor(i,t);}
  else{a=camFor(8,t);b=FIN(t);k=prog(t,TEND+2.4,2.6);}
  return[a[0].clone().lerp(b[0],k),a[1].clone().lerp(b[1],k)];}
+// тек қазіргі планета көрінеді (ауысқанда біртіндеп сөнеді)
+function vis(t){const A=new Array(9).fill(0),all=()=>A.fill(1);
+ if(t<T0-.8)return all();
+ if(t<T0+.9){const k=prog(t,T0-.8,1.7);A.fill(1-prog(k,.1,.35));A[0]=1;return A;}
+ if(t<TEND+2.4){const i=clamp(Math.floor((t-T0+.8)/SC),0,8),ts=T0+i*SC;if(i>0&&t<ts+.9){const k=(t-(ts-.8))/1.7;A[i-1]=1-prog(k,.15,.3);A[i]=prog(k,.45,.3);}else A[i]=1;return A;}
+ const k=(t-TEND-2.4)/2.6;A.fill(prog(k,.15,.4));A[8]=1;return A;}
 // мәтін
 const $=id=>document.getElementById(id),top=$('top'),num=$('num'),nm=$('name'),badge=$('badge'),card=$('card'),mid=$('mid'),stamp=$('stamp').firstElementChild;
 card.innerHTML=[0,1,2].map(i=>`<div class="row"><div class="lab"></div><div class="val"></div></div>`).join('');const rows=[...card.children];
@@ -105,5 +111,5 @@ function text(t){const i=Math.floor((t-T0)/SC);
 start({dur:60,draw(t){
  P.forEach((p,i)=>{p.m.rotation.y=t*(p.k==='jup'||p.k==='sat'?.35:.18)+i;if(p.m.userData.cl)p.m.userData.cl.rotation.y=t*.03;
   p.orb.material.opacity=.35*(1-prog(t,T0-.6,1.2))+.35*prog(t,TEND+2.6,2);});
- sun.rotation.y=t*.05;const [c,tg]=cam(t);C.position.copy(c);C.lookAt(tg);R.render(S,C);text(t);}});
+ sun.rotation.y=t*.05;const V=vis(t);P.forEach((p,i)=>{p.g.visible=V[i]>.001;p.g.traverse(o=>{if(o.material){const m=o.material;if(m.userData.o===undefined){m.userData.o=m.opacity;m.userData.tr=m.transparent;}m.transparent=V[i]<1||m.userData.tr;m.opacity=m.userData.o*V[i];}});});const [c,tg]=cam(t);C.position.copy(c);C.lookAt(tg);R.render(S,C);text(t);}});
 </script>
