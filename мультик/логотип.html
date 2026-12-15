@@ -1,0 +1,15 @@
+<!doctype html><html><meta charset="utf-8"><link rel="stylesheet" href="../lib/base.css">
+<style>body{width:1080px;height:1080px;background:none}svg{width:1080px;height:1080px}</style>
+<body><svg id="s" viewBox="0 0 1080 1080"></svg>
+<script>
+const v=location.hash.slice(1)||'a',GO='#FEC50C';
+let rays='';for(let i=0;i<32;i++){const a=i/32*Math.PI*2,a1=a-.045,a2=a+.045,r1=405,r2=470;
+ rays+=`<path d="M${540+Math.cos(a1)*r1} ${540+Math.sin(a1)*r1}L${540+Math.cos(a)*r2} ${540+Math.sin(a)*r2}L${540+Math.cos(a2)*r1} ${540+Math.sin(a2)*r1}Z" fill="${GO}" opacity=".9"/>`;}
+const bg=`<defs><radialGradient id="g" cx=".4" cy=".35" r=".8"><stop stop-color="#2FD0E8"/><stop offset="1" stop-color="#007E9C"/></radialGradient></defs><rect width="1080" height="1080" fill="url(#g)"/>`;
+const play=(x,y,s)=>`<path transform="translate(${x} ${y}) scale(${s})" d="M-40 -62Q-40 -80 -24 -71L58 -16Q72 -8 58 2L-24 57Q-40 66 -40 48Z" fill="${GO}"/>`;
+const T=(x,y,sz,fill,t,ls=0)=>`<text x="${x}" y="${y}" text-anchor="middle" font-family="M" font-weight="900" font-size="${sz}" letter-spacing="${ls}" fill="${fill}">${t}</text>`;
+let h=bg+rays;
+if(v==='a')h+=`<circle cx="540" cy="540" r="372" fill="#fff" opacity=".1"/><g stroke="#fff" stroke-linecap="round" stroke-linejoin="round" fill="none"><path d="M330 320V760" stroke-width="130"/><path d="M380 545L585 330M380 545L600 760" stroke-width="120"/><path d="M628 790V850" stroke-width="64" stroke-linecap="square"/></g>${play(800,545,1.35)}`;
+if(v==='b')h+=`<circle cx="540" cy="540" r="372" fill="#fff" opacity=".1"/>${play(540,365,1.1)}${T(540,610,158,'#fff','ҚЫЗЫҚ',-4)}<rect x="420" y="665" width="240" height="120" rx="60" fill="${GO}"/>${T(540,756,92,'#005F73','KZ')}`;
+document.getElementById('s').innerHTML=h;
+</script>
