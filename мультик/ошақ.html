@@ -134,5 +134,7 @@ const snowStage=()=>{const S=stage({bg:'#C6D0DA',fog:[8,48],hemi:1.3,sky:'#E8EEF
 // ===== Мәтін =====
 const sub=subtitle([[0,3,'Бұл бала өте қиын заманда туды.'],[3,7,'Бұл — үш жүз жыл бұрын, хандар басқарған қазақ елі.'],[7,11,'Сол елді үйдегі ошақ деп елестетіңіз.'],[11,15,'Ошақтың үш аяғы — қазақтың үш үлкен тобы.'],[15,19,'Үш аяқ бірге тұрса, қазан қайнайды, ел тоқ.'],[19,23,'Бірақ хандар ұрысып қалды, аяқтар әр жаққа кетті.'],[23,27,'Ошақ шайқалғанда, шығыстан жау шабуыл жасады.'],[27,31,'Халық бәрін тастап, қарлы далада жаяу қашты.'],[31,35,'Біздің бала осы көште, әкесінің алдында отырды.'],[35,39,'Ол аш болды, тоңды, бірақ берілмеді.'],[39,43,'Өскен соң ол халықты қайта біріктіруге көмектесті.'],[43,47,'Ошақ қайта тұрды, қазан қайта қайнады.'],[47,51,'Бұл бала — менің арғы атам!'],[51,55,'Жоқ, балам, ол көршінің атасы.'],[55,60,'Иееее…']]);
 document.getElementById('sub').style.fontSize='60px';
-start({dur:60,draw(t){const s=SC.find(s=>t>=s.a&&t<s.b)||SC[SC.length-1];if(t<11||t>=15)hideLab();s.draw(t-s.a,t);R.render(s.S,C);sub(t);}});
+// Сахна нөмірі (бұрышта, түзетуге ыңғайлы)
+const num=document.createElement('div');num.style.cssText='position:absolute;right:36px;top:32px;z-index:7;font:700 34px M;color:#fff;background:rgba(0,0,0,.45);padding:4px 16px;border-radius:24px';document.body.append(num);
+start({dur:60,draw(t){const s=SC.find(s=>t>=s.a&&t<s.b)||SC[SC.length-1];num.textContent=SC.indexOf(s)+1;if(t<11||t>=15)hideLab();s.draw(t-s.a,t);R.render(s.S,C);sub(t);}});
 </script>
