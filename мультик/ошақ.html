@@ -1,0 +1,138 @@
+<!doctype html><html lang="kk"><meta charset="utf-8"><meta name="viewport" content="width=device-width"><link rel="stylesheet" href="../lib/base.css">
+<script type="importmap">{"imports":{"three":"../node_modules/three/build/three.module.min.js"}}</script><body>
+<style>.lb{position:absolute;z-index:6;font:900 54px M;color:#3B2414;background:#FFF4DE;padding:10px 24px;border-radius:40px;transform:translate(-50%,-50%);white-space:nowrap}</style>
+<script type="module">
+// «Ошақ» — 60 с. Әр сөйлем = бір сахна.
+import * as THREE from 'three';
+import {start,prog,lerp,ease,subtitle,rnd,W,H} from '../lib/mult.js';
+import {renderer,stage,hero,POSE,mix,mat} from './кейіпкер.js';
+import {mk,horse,yurt,yurtInside,cradle,oshaq,steam,dust,snow,stars,bow,room} from './заттар.js';
+const R=renderer(),C=new THREE.PerspectiveCamera(34,W/H,.1,300);
+const cam=(p,l)=>{C.position.set(...p);C.lookAt(...l);};
+const V=(a,b,k)=>a.map((x,i)=>lerp(x,b[i],k));
+const walk=(t,sp=6,a=.35)=>({legL:{x:Math.sin(t*sp)*a},legR:{x:-Math.sin(t*sp)*a},bounce:Math.abs(Math.cos(t*sp))*.04,armL:{t:[-.75,.1,Math.sin(t*sp)*.35]},armR:{t:[.75,.1,-Math.sin(t*sp)*.35]}});
+const blink=(t,o=0)=>{const x=((t+o)%3.4)/.18;return x<1?Math.abs(1-2*x):1;};
+const pose=(p,t,o)=>({...p,eye:(p.eye??1)*blink(t,o)});
+const sit=(h,seat,sc=1)=>{h.root.position.set(seat.x,seat.y-1.35*sc,seat.z);};
+// Киімдер
+const ROBE={robe:true};
+const MOTHER={...ROBE,hat:'oramal',col:{hood:'#6A4C7A',hoodDark:'#4E3660',pants:'#4E3660',shoe:'#3A2A22',hat:'#B83A4B'},scale:.93};
+const FATHER={...ROBE,hat:'kalpak',beard:'#2B2226',col:{hood:'#7A6248',hoodDark:'#5C4836',pants:'#4A3B2E',shoe:'#2E2420',belt:'#3B2A1E'}};
+const KHAN=(c)=>({...ROBE,hat:'borik',beard:'#2B2226',col:{hood:c,hoodDark:'#E9C46A',pants:'#3A2A22',shoe:'#2E2420',belt:'#E9C46A',hat:c}});
+const BOY={...ROBE,hat:'kalpak',head:1.25,scale:.58,col:{hood:'#9A6A3F',hoodDark:'#6E4A2A',pants:'#4A3B2E',shoe:'#2E2420'}};
+const YOUNG={...ROBE,hat:'kalpak',col:{hood:'#2E5A88',hoodDark:'#E9C46A',pants:'#2B2A33',shoe:'#2E2420',belt:'#E9C46A'}};
+const GRAN={...ROBE,hat:'kimeshek',scale:.9,col:{hood:'#4A3B5C',hoodDark:'#E9C46A',pants:'#2B2A33',shoe:'#2E2420',belt:'#E9C46A',brow:'#BFB8B0'}};
+const FOLK=[{...ROBE,hat:'kalpak',col:{hood:'#3F6E5A',hoodDark:'#2D5242',pants:'#3A2A22',shoe:'#2E2420'}},{...ROBE,hat:'oramal',col:{hood:'#B5563E',hoodDark:'#8E3F2C',pants:'#3A2A22',shoe:'#2E2420',hat:'#E9C46A'},scale:.92},
+ {...ROBE,hat:'kalpak',beard:'#D8D2C8',col:{hood:'#5B5F8C',hoodDark:'#41456B',pants:'#3A2A22',shoe:'#2E2420'}},{...ROBE,hat:'kimeshek',scale:.9,col:{hood:'#7A4A6B',hoodDark:'#5A3550',pants:'#3A2A22',shoe:'#2E2420'}}];
+
+// ===== Сахналар =====
+const SC=[];const add=(a,b,f)=>SC.push({a,b,...f});
+
+// 1. Киіз үйдің іші, бесік
+{const S=stage({bg:'#1E140E',fog:null,hemi:.7,sky:'#FFD6A0',ground:'#3A2416',sun:'#FFC27A',sunI:1.4,sunPos:[1,9,2],floor:null,box:6});
+ yurtInside(S);const cr=cradle(S);
+ const m=hero(S,MOTHER);m.root.position.set(-.5,0,-1.3);m.root.rotation.y=.25;
+ const lamp=mk(new THREE.SphereGeometry(.12,12,10),new THREE.MeshBasicMaterial({color:'#FFD27A'}),S);lamp.position.set(1.4,.75,.8);
+ const tb=mk(new THREE.CylinderGeometry(.5,.5,.5,24),'#7A4A22',S);tb.position.set(1.4,.25,.8);
+ const L=new THREE.PointLight('#FFB45C',10,9,1.6);L.position.set(1.4,1.1,.9);S.add(L);
+ add(0,3,{S,draw(u,t){cr.rock(t);L.intensity=10+Math.sin(t*13)*1.2;m.set(pose({...POSE.worried,headX:.35,lookY:-1,armR:{t:[.4,.6,.9]},armL:{t:[-.3,.7,.8]}},t));cam(V([.9,3.0,5.6],[.7,1.9,2.2],ease(u/3)),V([-.3,2.0,0],[.35,1.0,0],ease(u/3)));}});}
+
+// 2. Түнгі дала
+{const S=stage({bg:'#14223F',fog:[30,120],hemi:.7,sky:'#6D86B8',ground:'#0E1622',sun:'#B7C8FF',sunI:1.3,sunPos:[-10,15,-6],floor:'#22344A',floorR:150,box:12});
+ stars(S);const moon=new THREE.Mesh(new THREE.SphereGeometry(3,24,16),new THREE.MeshBasicMaterial({color:'#FFF6D8',fog:false}));moon.position.set(-35,28,-70);S.add(moon);
+ const y=yurt(S,true);
+ for(let i=0;i<7;i++){const h=mk(new THREE.SphereGeometry(1,24,16),'#1B2B3E',S);h.scale.set(14+rnd(i)*12,3+rnd(i+1)*4,10);h.position.set((rnd(i+2)-.5)*120,-1,-40-rnd(i+3)*40);}
+ add(3,7,{S,draw(u){cam(V([16,6,20],[7,2.6,10],ease(u/4)),[0,1.4,0]);}});}
+
+// 3–6, 12. Ошақ сахнасы
+function oshaqStage(bg,floor){const S=stage({bg,fog:[30,60],floor,hemi:1.4,sky:'#FFF3E0',ground:'#C28A55',sunPos:[4,9,7],box:7});
+ const o=oshaq(S),st=steam(S,12);st.position.y=1.5;return {S,o,st};}
+const lab=['Ұлы жүз','Орта жүз','Кіші жүз'].map(s=>{const d=document.createElement('div');d.className='lb';d.textContent=s;d.style.opacity=0;document.body.append(d);return d;});
+const hideLab=()=>lab.forEach(d=>d.style.opacity=0);
+{const {S,o,st}=oshaqStage('#F6D9A8','#EFC98E');
+ // 5-сахна: ел қуанады
+ const folk=FOLK.map((f,i)=>{const h=hero(S,f);const a=[-2.3,-.9,.9,2.3][i];h.root.position.set(a,0,Math.abs(a)>2?-.6:-2.2);h.root.rotation.y=-a*.25;return h;});
+ // 6-сахна: хандар
+ const kh=['#2E5A88','#8E2B2B','#3F6E5A'].map((c,i)=>{const h=hero(S,KHAN(c));const a=i/3*Math.PI*2+Math.PI/2+Math.PI/3;h.root.position.set(Math.cos(a)*1.8,0,Math.sin(a)*1.8);h.root.rotation.y=Math.atan2(-Math.cos(a),-Math.sin(a));return h;});
+ const show=(f,k)=>{folk.forEach(h=>h.root.visible=!!f);kh.forEach(h=>h.root.visible=!!k);};
+ const bgA=new THREE.Color('#F6D9A8'),bgB=new THREE.Color('#A9A39A');
+ add(7,11,{S,draw(u,t){show(0,0);S.background.copy(bgA);o.set({t});st.set(t,.4);o.rotation.y=lerp(-1.2,0,ease(u/2.5));o.position.y=lerp(-3,0,ease(u/1.2));cam([0,3.4,9.5],[0,1.3,0]);}});
+ add(11,15,{S,draw(u,t){show(0,0);S.background.copy(bgA);o.position.y=0;o.rotation.y=0;const g=[0,1,2].map(i=>prog(u,.3+i*1.1,.3));o.set({t,glow:g});st.set(t,.4);cam([0,3.0,8.2],[0,1.2,0]);
+  const legs=[[0,.3,.95],[-.85,.3,-.5],[.85,.3,-.5]];legs.forEach((p,i)=>{const v=new THREE.Vector3(Math.cos(i/3*Math.PI*2+Math.PI/2)*1.35,.55,Math.sin(i/3*Math.PI*2+Math.PI/2)*1.35).project(C);lab[i].style.left=(v.x+1)/2*W+'px';lab[i].style.top=(1-v.y)/2*H+'px';lab[i].style.opacity=g[i];});}});
+ add(15,19,{S,draw(u,t){hideLab();show(1,0);S.background.copy(bgA);o.set({t});st.set(t,1);folk.forEach((h,i)=>h.set(pose({...POSE.happy,bounce:.03*Math.abs(Math.sin(t*5+i))},t,i)));cam(V([0,3.6,11],[0,3.2,9.5],u/4),[0,1.6,0]);}});
+ add(19,23,{S,draw(u,t){show(0,1);const k=prog(u,.3,2.5);S.background.copy(bgA).lerp(bgB,k);o.set({t,open:k,wobble:k});st.set(t,1-k);
+  kh.forEach((h,i)=>{h.set(pose({...POSE.angry,bodyX:.12*k,armL:{t:[-.35,1.0,.7]},armR:{t:[.35,1.0,.7]}},t,i));const a=i/3*Math.PI*2+Math.PI/2+Math.PI/3,r=1.8+k*.7;h.root.position.set(Math.cos(a)*r,0,Math.sin(a)*r);});cam([0,5.2,14],[0,1.6,0]);}});
+ SC.oshaqMain={S,o,st,folk,show};}
+
+// 7. Кешкі дала, жау келеді
+{const S=stage({bg:'#E9A273',fog:[25,110],hemi:1.0,sky:'#FFD2A6',ground:'#7A5A3A',sun:'#FFB27A',sunI:2.2,sunPos:[8,6,8],floor:'#B99A5A',floorR:150,box:8});
+ const y=yurt(S);y.position.set(-4.5,0,-3);y.scale.setScalar(.9);
+ const f=hero(S,FATHER);f.root.position.set(.4,0,0);f.root.rotation.y=-.35;
+ const d=dust(S);d.position.set(0,0,-60);
+ add(23,27,{S,draw(u,t){d.set(t);d.position.z=lerp(-40,-26,u/4);const k=prog(u,.4,.8);f.set(pose(mix({...POSE.calm,headY:2.6,lookX:-1},{...POSE.scared,headY:.2},k),t));cam([2.2,2.5,7.4],[-.3,2.0,0]);}});}
+
+// 8. Қарлы дала, көш
+const snowStage=()=>{const S=stage({bg:'#C6D0DA',fog:[8,48],hemi:1.3,sky:'#E8EEF4',ground:'#8C9AAA',sun:'#F1F4FF',sunI:1.2,sunPos:[-6,10,6],floor:'#F3F6F9',floorR:150,box:14});const sn=snow(S);return {S,sn};};
+{const {S,sn}=snowStage();
+ const ppl=[...FOLK,FATHER,FOLK[0],FOLK[1]].map((f,i)=>{const h=hero(S,{...f,scale:(f.scale||1)*.95});return h;});
+ const hs=horse(S,'#6E5040');const load=mk(new THREE.BoxGeometry(1.2,.9,1.3),'#D9CDB4',hs);load.position.set(-.2,2.3,0);
+ add(27,31,{S,draw(u,t){sn.set(t);const step=t*1.1;
+  ppl.forEach((h,i)=>{const x=-9+i*2.2+step-31,z=-i*.9+2;h.root.position.set(x%40,0,z);h.root.rotation.y=Math.PI/2;h.set(pose({...POSE.sad,...walk(t+i*.4,5,.3)},t,i));});
+  hs.position.set(-11+step-31+8,0,3);hs.set(t*.8);cam([3,6,19],[-2,1.6,0]);}});}
+
+// 9. Бала әкесінің алдында атта
+{const {S,sn}=snowStage();
+ const hs=horse(S,'#7A5236');const seat=hs.userData.seat;
+ const f=hero(S,FATHER),b=hero(S,BOY);
+ add(31,35,{S,draw(u,t){sn.set(t);hs.set(t*.8);hs.position.set(lerp(-1.5,1.5,u/4),0,0);
+  const sx=hs.position.x;f.root.rotation.y=Math.PI/2;b.root.rotation.y=Math.PI/2;
+  f.root.position.set(sx+seat.x-.45,seat.y+hs.children[0].position.y-1.55-1.3,0);b.root.position.set(sx+seat.x+.35,seat.y+hs.children[0].position.y-1.55-1.35*.58+.05,0);
+  const legs={legL:{x:-.5,z:.35},legR:{x:-.5,z:.35}};
+  f.set(pose({...POSE.thinking,...legs,armL:{t:[-.45,.55,.85]},armR:{t:[.45,.55,.85]},lookX:0,lookY:.2},t));
+  b.set(pose({...POSE.worried,...legs,lookY:.5,headX:-.15,armL:{t:[-.4,.6,.6]},armR:{t:[.4,.6,.6]}},t,1.3));
+  cam([sx+4.2,3.4,8.4],[sx+.3,2.3,0]);}});}
+
+// 10. Мезгілдер, бала өседі
+{const S=stage({bg:'#CFE3EC',fog:[20,90],hemi:1.4,floor:'#F3F6F9',floorR:150,sunPos:[5,9,6],box:8});
+ const fl=S.userData.floor;const b=hero(S,{...BOY});const bw=bow(b.arms[0].hand);bw.rotation.set(0,Math.PI/2,0);bw.position.set(0,-.1,0);
+ const tree=new THREE.Group();S.add(tree);tree.position.set(-4,0,-4);mk(new THREE.CylinderGeometry(.2,.3,3,10),'#6B4A2E',tree).position.y=1.5;const crown=mk(new THREE.SphereGeometry(1.5,20,14),'#7FB069',tree);crown.position.y=3.6;
+ const tgt=new THREE.Group();S.add(tgt);tgt.position.set(5,0,-3);mk(new THREE.CylinderGeometry(.06,.06,2,8),'#6B4A2E',tgt).position.y=1;
+ [['#fff',.7],['#C0392B',.5],['#fff',.3],['#C0392B',.12]].forEach(([c,r],i)=>{const d=mk(new THREE.CylinderGeometry(r,r,.05+i*.02,24),c,tgt);d.rotation.x=Math.PI/2;d.position.y=2;});
+ const seasons=[['#F3F6F9','#CFE3EC',0],['#9CCB72','#BFE3F7',1],['#7FB069','#A8DBF5',1],['#D9B45A','#F2D7A8',.7]].map(([g,s,c])=>[new THREE.Color(g),new THREE.Color(s),c]);
+ add(35,39,{S,draw(u,t){const x=u/4*3,i=Math.min(2,Math.floor(x)),k=ease(x-i);fl.material.color.copy(seasons[i][0]).lerp(seasons[i+1][0],k);S.background.copy(seasons[i][1]).lerp(seasons[i+1][1],k);S.fog.color.copy(S.background);
+  crown.material.color.set(['#E8EEF2','#A6D46E','#5E9B4E','#D98E25'][Math.min(3,Math.round(x))]);
+  const sc=lerp(.55,.85,ease(u/4));b.root.scale.setScalar(sc);b.root.rotation.y=.9;
+  const pull=prog((u*1.5)%1.5,0,.6);b.set(pose({...POSE.brave,headY:.6,armL:{t:[-.2,1.3,1.1]},armR:{t:[.1,1.3,.3-pull*.3]}},t));cam([1.5,2.4,7.5],[0.8,1.4,0]);}});}
+
+// 11. Жасыл шоқы, жігіт халықты біріктіреді
+{const S=stage({bg:'#A8DBF5',fog:[30,120],hemi:1.5,floor:'#7FB069',floorR:150,sunPos:[8,12,8],box:12});
+ const hill=mk(new THREE.SphereGeometry(10,48,24),'#8BC072',S);hill.scale.set(1,.25,1);hill.position.y=-.1;
+ const y=hero(S,YOUNG);y.root.position.set(0,2.4,0);
+ const flag=new THREE.Group();S.add(flag);flag.position.set(-1.4,2.4,-.6);mk(new THREE.CylinderGeometry(.05,.05,4,8),'#6B4A2E',flag).position.y=2;const fc=mk(new THREE.PlaneGeometry(1.6,1),new THREE.MeshStandardMaterial({color:'#2E86C1',side:THREE.DoubleSide}),flag);fc.position.set(.8,3.4,0);
+ const riders=[0,1,2,3,4,5].map(i=>{const h=horse(S,['#7A5236','#5A3A2A','#A0703F'][i%3]);const r=hero(S,FOLK[i%3===2?2:0]);return {h,r,a:-.35-i*.5};});
+ add(39,43,{S,draw(u,t){y.set(pose({...POSE.brave,smile:.5,armR:{t:[.8,2.3,.4]},headY:Math.sin(t*.8)*.2},t));
+  riders.forEach(({h,r,a},i)=>{const d=lerp(16,8,ease(u/4)),x=Math.cos(a)*d*.42,z=Math.sin(a)*d-1;h.position.set(x,0,z);h.rotation.y=Math.atan2(z,-x);h.set(t+i);
+   const seat=new THREE.Vector3(.05,2.15,0).applyAxisAngle(new THREE.Vector3(0,1,0),h.rotation.y);r.root.position.set(x+seat.x,2.15-1.3,z+seat.z);r.root.rotation.y=h.rotation.y+Math.PI/2;r.set({...POSE.brave,legL:{x:-.5,z:.35},legR:{x:-.5,z:.35}});});
+  fc.rotation.y=Math.sin(t*3)*.2;cam(V([3,6,20],[2,5.5,18],u/4),[0,2.6,-3]);}});}
+
+// 12. Ошақ қайта тұрды (таң)
+{const {S,o,st}=oshaqStage('#FFD9A0','#F2C98E');const sun=new THREE.Mesh(new THREE.SphereGeometry(4,32,16),new THREE.MeshBasicMaterial({color:'#FFF1C2',fog:false}));sun.position.set(0,6,-40);S.add(sun);
+ const folk=[...FOLK,YOUNG].map((f,i)=>{const h=hero(S,f);const a=i/5*Math.PI*2+Math.PI*.3;h.root.position.set(Math.cos(a)*3.1,0,Math.sin(a)*3.1-.3);h.root.rotation.y=-Math.atan2(Math.sin(a),Math.cos(a))-Math.PI/2;return h;});
+ add(43,47,{S,draw(u,t){o.set({t,open:1-prog(u,0,1.2)});st.set(t,1);sun.position.y=lerp(2,9,u/4);folk.forEach((h,i)=>h.set(pose({...POSE.happy,bounce:.03*Math.abs(Math.sin(t*5+i))},t,i)));const a=lerp(-.5,.6,u/4);cam([Math.sin(a)*11,4,Math.cos(a)*11],[0,1.5,0]);}});}
+
+// 13–15. Бүгінгі бөлме
+{const S=stage({bg:'#F3E6D3',fog:null,hemi:1.3,floor:null,sunPos:[-3,8,8],box:6});const rm=room(S);
+ const n=hero(S);n.root.position.set(-.4,0,0);const bw=bow(n.arms[1].hand);bw.rotation.set(0,Math.PI/2,0);
+ const g=hero(S,GRAN);g.root.position.set(1.8,0,-.6);g.root.rotation.y=-.6;
+ add(47,51,{S,draw(u,t){g.root.visible=false;rm.door.rotation.y=0;const k=prog(u,.2,.8);n.set(pose(mix(POSE.calm,{...POSE.proud,armR:{t:[.75,2.3,.4]}},k),t));cam([.3,2.7,8.6],[.3,2.1,0]);}});
+ add(51,55,{S,draw(u,t){g.root.visible=true;rm.door.rotation.y=-1.6*prog(u,0,.6);g.root.position.z=lerp(-2.6,-.6,prog(u,.2,1));g.root.position.x=lerp(2.4,1.8,prog(u,.2,1));
+  g.set(pose({...POSE.thinking,armR:{},armL:{},smile:.2,lookX:-1,lookY:0,headY:-.5+Math.sin(u*9)*.35*prog(u,1,.3)},t,2));
+  const k=prog(u,.3,.5);n.set(pose(mix({...POSE.proud,armR:{t:[.75,2.3,.4]}},{...POSE.surprised,headY:.7,armL:{t:[-.42,1.55,.6]},armR:{t:[.75,2.0,.4]}},k),t));cam([.7,2.7,11],[.7,2.0,0]);}});
+ add(55,60,{S,draw(u,t){g.root.visible=true;rm.door.rotation.y=-1.6;g.root.position.set(1.8,0,-.6);g.set(pose({...POSE.calm,smile:.4,headY:-.5},t,2));
+  const k=prog(u,.8,.8);const e=u<.6?(u%.3<.12?.1:1):1;n.set({...mix({...POSE.surprised,headY:.7,armR:{t:[.75,2.0,.4]}},{...POSE.happy,eye:.2,open:.7,smile:.8,headX:.05,headY:.3,headZ:-.1,armR:{t:[.78,.1,.2]},armL:{t:[-.25,1.75,.4]}},k),eye:(k<.5?e:.2)});cam(V([.7,2.7,11],[-.2,3.0,5.6],ease(u/5)),V([.7,2.0,0],[-.4,2.9,0],ease(u/5)));}});}
+
+// ===== Мәтін =====
+const sub=subtitle([[0,3,'Бұл бала өте қиын заманда туды.'],[3,7,'Бұл — үш жүз жыл бұрын, хандар басқарған қазақ елі.'],[7,11,'Сол елді үйдегі ошақ деп елестетіңіз.'],[11,15,'Ошақтың үш аяғы — қазақтың үш үлкен тобы.'],[15,19,'Үш аяқ бірге тұрса, қазан қайнайды, ел тоқ.'],[19,23,'Бірақ хандар ұрысып қалды, аяқтар әр жаққа кетті.'],[23,27,'Ошақ шайқалғанда, шығыстан жау шабуыл жасады.'],[27,31,'Халық бәрін тастап, қарлы далада жаяу қашты.'],[31,35,'Біздің бала осы көште, әкесінің алдында отырды.'],[35,39,'Ол аш болды, тоңды, бірақ берілмеді.'],[39,43,'Өскен соң ол халықты қайта біріктіруге көмектесті.'],[43,47,'Ошақ қайта тұрды, қазан қайта қайнады.'],[47,51,'Бұл бала — менің арғы атам!'],[51,55,'Жоқ, балам, ол көршінің атасы.'],[55,60,'Иееее…']]);
+document.getElementById('sub').style.fontSize='60px';
+start({dur:60,draw(t){const s=SC.find(s=>t>=s.a&&t<s.b)||SC[SC.length-1];if(t<11||t>=15)hideLab();s.draw(t-s.a,t);R.render(s.S,C);sub(t);}});
+</script>
