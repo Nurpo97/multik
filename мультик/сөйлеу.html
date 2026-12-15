@@ -1,0 +1,16 @@
+<!doctype html><html lang="kk"><meta charset="utf-8"><meta name="viewport" content="width=device-width"><link rel="stylesheet" href="../lib/base.css">
+<script type="importmap">{"imports":{"three":"../node_modules/three/build/three.module.min.js"}}</script><body>
+<script type="module">
+import {start,prog,subtitle} from '../lib/mult.js';import {scene,hero,POSE,mix} from './кейіпкер.js';
+const {R,S,C}=scene(),h=hero(S);
+// Көз жыпылықтауы: 3–4 секунд сайын
+const blinks=[1.1,4.4,7.6];const blink=t=>{let e=1;for(const b of blinks){const x=(t-b)/.2;if(x>0&&x<1)e=Math.min(e,Math.abs(1-2*x));}return e;};
+// Сөйлеу: «Иееее!» екі рет
+const talks=[[.8,2.6],[4.9,7.0]];
+const talk=t=>{for(const [a,b] of talks)if(t>a&&t<b){const env=Math.min(prog(t,a,.15),1-prog(t,b-.2,.2));return env*(.55+.35*Math.sin((t-a)*15)+.1*Math.sin((t-a)*37));}return 0;};
+const sub=subtitle([[.8,2.8,'Иееее!'],[4.9,7.2,'Иееее…']]);
+start({dur:8.5,draw(t){const o=talk(t),k=prog(t,4.5,.5)*(1-prog(t,7.4,.6));
+ const p=mix({...POSE.calm,smile:.55,mw:.24},{...POSE.happy,eye:1,open:0},k*.6);
+ p.open=Math.max(p.open,o*.7);p.mw=(p.mw||.22)+o*.04;p.eye=(p.eye??1)*blink(t);p.headX=(p.headX||0)+o*.04*Math.sin(t*9);p.headZ=(p.headZ||0)+.05*Math.sin(t*.9);p.bounce=.015*Math.sin(t*1.7);
+ h.set(p);C.position.set(0,3.05,5.4);C.lookAt(0,2.85,0);R.render(S,C);sub(t);}});
+</script>

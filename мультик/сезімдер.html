@@ -1,0 +1,10 @@
+<!doctype html><html lang="kk"><meta charset="utf-8"><meta name="viewport" content="width=device-width"><link rel="stylesheet" href="../lib/base.css">
+<script type="importmap">{"imports":{"three":"../node_modules/three/build/three.module.min.js"}}</script><body>
+<script type="module">
+import {start,prog,subtitle} from '../lib/mult.js';import {scene,hero,POSE,mix} from './кейіпкер.js';
+const {R,S,C}=scene(),h=hero(S);
+const seq=[POSE.happy,POSE.surprised,POSE.thinking];
+const sub=subtitle([[0,2,'Қуанышты'],[2,4,'Таң қалған'],[4,6,'Ойлы']]);
+start({dur:6,draw(t){const i=Math.min(2,Math.floor(t/2)),k=prog(t,i*2,.5);h.set(mix(i?seq[i-1]:POSE.calm,seq[i],i?k:1));
+ C.position.set(0,3.0,8.6);C.lookAt(0,2.55,0);R.render(S,C);sub(t+.001);}});
+</script>
