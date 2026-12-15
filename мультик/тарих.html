@@ -180,15 +180,19 @@ H+=`<g id="sc11">${bg('g11')}<g id="c11"><g transform="translate(540 980)">
  <path d="M-270 -296Q-270 -330 -236 -330H236Q270 -330 270 -296V-170H-270Z" fill="${BL}"/>
  ${T('cal',0,-222,62,WH,'ЖЕЛТОҚСАН')}${[-170,-60,60,170].map(x=>`<rect x="${x-10}" y="-360" width="20" height="62" rx="10" fill="${GO}"/>`).join('')}</g>${cf}</g>
  ${T('t11a',540,430,150,DB,'ЕРТЕҢ!')}${T('t11b',540,430,84,BL,'ҚҰТТЫ БОЛСЫН!')}</g>`;
+H+=`<rect id="flash" width="1080" height="1920" fill="#FFF6D8" opacity="0"/>`;
 $('root').innerHTML=H;
+const HITS=await (await fetch('тарих_соққы.json')).json();
 const kzLen=$('kz2').getTotalLength();at('kz2','stroke-dasharray',kzLen);
 const flipT=S[11].w[3]?S[11].w[3].t-B[11]-.35:1.5;
 
 const N=12;
+const hitK=t=>HITS.reduce((m,h)=>t>=h?Math.max(m,1-prog(t,h,.45)):m,0);
+const punch=t=>HITS.reduce((m,h)=>t>=h?Math.max(m,.035*Math.exp(-(t-h)*5)):m,0);
 function draw(t){
- subDraw(t);
+ subDraw(t);op('flash',.38*hitK(t));
  for(let i=0;i<N;i++){const vis=t>=B[i]-.25&&t<B[i+1]+.3;$('sc'+i).style.display=vis?'':'none';if(!vis)continue;
-  op('sc'+i,i===0?1:prog(t,B[i]-.2,.45));const lt=t-B[i],D=B[i+1]-B[i];tr('c'+i,`translate(540 960) scale(${1+lt*.012}) translate(-540 -960)`);SC[i](lt,D);}
+  op('sc'+i,i===0?1:prog(t,B[i]-.2,.45));const lt=t-B[i],D=B[i+1]-B[i];tr('c'+i,`translate(540 960) scale(${1+lt*.012+punch(t)}) translate(-540 -960)`);SC[i](lt,D);}
 }
 const SC=[
  (lt)=>{tr('s0sun',`translate(540 820) scale(${lerp(.7,1,prog(lt,0,1.2))})`);tr('s0sun_r',`rotate(${lt*12})`);
