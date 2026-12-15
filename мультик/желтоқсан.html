@@ -1,0 +1,124 @@
+<!doctype html><html lang="kk"><meta charset="utf-8"><meta name="viewport" content="width=device-width"><link rel="stylesheet" href="../lib/base.css">
+<body><canvas id="c" width="1080" height="1920"></canvas>
+<script type="module">
+import {start,prog,ease,lerp,rnd,clamp} from '../lib/mult.js';
+const X0=document.getElementById('c').getContext('2d'),oc=document.createElement('canvas');oc.width=1080;oc.height=1920;const X1=oc.getContext('2d');let x=X0;
+const NAVY='#0E1A2E',SNOW='#EEF3F8',AMB='#F2B23A';
+await document.fonts.load('900 88px M');
+const S=[0,4.5,11.5,19.5,27.5,36,44,52,60];
+const COATS=['#1C2A44','#2A3A57','#3A3346','#22303F','#45495A','#2F3B4E'];
+
+function grad(a,b,y0=0,y1=1920){const g=x.createLinearGradient(0,y0,0,y1);g.addColorStop(0,a);g.addColorStop(1,b);x.fillStyle=g;x.fillRect(0,0,1080,1920);}
+function glow(cx,cy,r,col,a){const g=x.createRadialGradient(cx,cy,0,cx,cy,r);g.addColorStop(0,col.replace('A',a));g.addColorStop(1,col.replace('A',0));x.fillStyle=g;x.fillRect(cx-r,cy-r,2*r,2*r);}
+const AMBA='rgba(242,178,58,A)';
+function snow(t,n,sp,al,seed=0){x.fillStyle=SNOW;for(let i=0;i<n;i++){const k=i+seed,r=1.5+rnd(k+.7)*4.5,v=sp*(.5+rnd(k+.3)),
+ py=((rnd(k+.5)*2100+t*v)%2100)-90,px=((rnd(k)*1180+Math.sin(t*.8+k)*25)%1180)-50;x.globalAlpha=al*(.4+rnd(k+.9)*.6);x.beginPath();x.arc(px,py,r,0,7);x.fill();}x.globalAlpha=1;}
+function mountains(y,col,cap){const P=[[-50,y+300],[60,y+120],[180,y+200],[330,y],[460,y+170],[600,y+60],[760,y+210],[900,y+90],[1130,y+260]];
+ x.fillStyle=col;x.beginPath();x.moveTo(-50,1920);for(const p of P)x.lineTo(p[0],p[1]);x.lineTo(1130,1920);x.fill();
+ x.fillStyle=cap;for(let i=1;i<P.length-1;i++){const [a,b,c2]=[P[i-1],P[i],P[i+1]];x.beginPath();x.moveTo(b[0],b[1]);x.lineTo(lerp(b[0],a[0],.3),lerp(b[1],a[1],.3));x.lineTo(lerp(b[0],(a[0]+c2[0])/2,.12),b[1]+40);x.lineTo(lerp(b[0],c2[0],.3),lerp(b[1],c2[1],.3));x.fill();}}
+function rr(a,b,w,h,r){x.beginPath();x.roundRect(a,b,w,h,r);x.fill();}
+// Адам: аяғының ортасы (px,py), s масштаб, w жүріс фазасы
+function person(px,py,s,w,o={}){x.save();x.translate(px,py);x.scale(s,s);const sw=Math.sin(w),coat=o.coat||COATS[0];
+ x.fillStyle='#0A0F1A';for(const d of [-1,1]){x.save();x.translate(d*14,-92);x.rotate(d*sw*.35);rr(-11,0,22,92,10);x.restore();}
+ x.fillStyle=coat;for(const d of [-1,1]){x.save();x.translate(d*36,-168);x.rotate(-d*sw*.3+(o.raise?-d*2.6:0));rr(-11,0,22,82,11);x.restore();}
+ x.beginPath();x.moveTo(-34,-178);x.quadraticCurveTo(0,-192,34,-178);x.lineTo(46,-78);x.lineTo(-46,-78);x.closePath();x.fill();
+ x.fillStyle=o.back?'#3A2A24':'#E8BE98';x.beginPath();x.arc(0,-206,28,0,7);x.fill();
+ if(o.scarf){x.fillStyle=o.scarf;rr(-30,-186,60,18,9);if(!o.back)rr(10,-176,14,46,6);}
+ if(o.shawl){x.fillStyle=o.shawl;x.beginPath();x.arc(0,-208,33,Math.PI,0);x.lineTo(33,-196);x.quadraticCurveTo(0,-232,-33,-196);x.fill();}
+ else{x.fillStyle=o.hat||'#14192A';rr(-31,-246,62,30,12);}
+ if(!o.back&&o.face){const b=o.blink?.12:1;x.fillStyle='#14192A';for(const d of [-1,1]){x.beginPath();x.ellipse(d*10+8,-206,3.5,4.5*b,0,0,7);x.fill();}
+  x.strokeStyle='#7A3E34';x.lineWidth=2.5;x.beginPath();x.moveTo(6,-190);x.lineTo(16,-191);x.stroke();}
+ x.restore();}
+function soldier(px,py,s,w){x.save();x.translate(px,py);x.scale(s,s);const sw=Math.sin(w);x.fillStyle='#0A0F1A';
+ for(const d of [-1,1]){x.save();x.translate(d*14,-92);x.rotate(d*sw*.25);rr(-12,0,24,92,8);x.restore();}
+ x.fillStyle='#2A303A';x.beginPath();x.moveTo(-38,-180);x.lineTo(38,-180);x.lineTo(44,-80);x.lineTo(-44,-80);x.fill();
+ x.fillStyle='#3A414C';x.beginPath();x.arc(0,-206,30,Math.PI,0);x.fill();x.fillStyle='#24292F';x.beginPath();x.arc(0,-200,26,0,7);x.fill();
+ x.fillStyle='rgba(170,195,220,.28)';x.strokeStyle='rgba(200,220,240,.55)';x.lineWidth=4;x.beginPath();x.roundRect(-75,-200,58,190,8);x.fill();x.stroke();
+ x.restore();}
+function blocks(seed,base,n,lit){for(let i=0;i<n;i++){const w=150+rnd(seed+i)*90,h=260+rnd(seed+i+.4)*260,bx=-40+i*(1160/n);
+ x.fillStyle='#0B1322';x.fillRect(bx,base-h,w,h+600);for(let r=0;r<h/46-1;r++)for(let c2=0;c2<w/42-1;c2++){const k=rnd(seed*7+i*31+r*5.3+c2*1.7);
+ if(k<lit){x.fillStyle=k<lit*.25?'#F7CF7A':AMB;x.globalAlpha=.85;x.fillRect(bx+18+c2*40,base-h+22+r*46,18,24);x.globalAlpha=1;}}}}
+function title(t,a,b,txt,y=340,size=88){const k=Math.min(prog(t,a,.6),1-prog(t,b-.6,.6));if(k<=0)return;x.globalAlpha=k;x.fillStyle=SNOW;
+ x.font=`900 ${size}px M`;x.textAlign='center';x.textBaseline='middle';x.fillText(txt,540,y+(1-k)*20);x.globalAlpha=1;}
+
+const sc=[
+// 1. Түнгі Алматы
+lt=>{grad('#050912','#18294A');x.fillStyle=SNOW;for(let i=0;i<50;i++){x.globalAlpha=.25+.5*rnd(i+3);x.fillRect(rnd(i)*1080,rnd(i+1)*700,2.5,2.5);}x.globalAlpha=1;
+ const dy=lerp(60,0,prog(lt,-.8,5));x.save();x.translate(0,dy);mountains(820,'#1B2B47','rgba(238,243,248,.75)');mountains(1080,'#13203A','rgba(238,243,248,.35)');
+ blocks(3,1560,7,clamp(.12+lt*.07,0,.42));x.restore();snow(lt+10,110,70,.85);},
+// 2. Күнтізбе мен жабық есік
+lt=>{grad('#0A101D','#111B2E');const py=-lerp(0,520,prog(lt,2.6,2.2));x.save();x.translate(0,py);
+ glow(540,780,520,AMBA,.12);x.fillStyle='rgba(0,0,0,.35)';x.fillRect(296,476,500,600);
+ x.fillStyle=SNOW;x.fillRect(280,460,520,600);x.fillStyle=AMB;x.fillRect(280,460,520,120);x.fillStyle=NAVY;x.textAlign='center';x.textBaseline='middle';
+ x.font='900 64px M';x.fillText('1986',540,522);x.font='900 300px M';x.fillText('16',540,790);x.font='900 54px M';x.fillText('ЖЕЛТОҚСАН',540,985);
+ x.fillStyle='#3A4660';for(let i=0;i<6;i++){x.beginPath();x.arc(330+i*84,460,9,0,7);x.fill();}
+ x.fillStyle='#172236';x.fillRect(300,1180,480,760);x.fillStyle='#1E2C45';x.fillRect(330,1210,420,300);x.fillRect(330,1540,420,380);
+ x.fillStyle=AMB;x.globalAlpha=.9;x.fillRect(300,1930,480,8);x.globalAlpha=1;glow(540,1935,300,AMBA,.35);
+ x.fillStyle='#8C7A55';x.beginPath();x.arc(710,1580,14,0,7);x.fill();
+ const k=prog(lt,4,2.2);x.save();x.translate(540,lerp(1925,2040,k));x.rotate(lerp(0,-.12,k));x.fillStyle='#E3E6EA';x.fillRect(-150,-20,300,200*k+4);
+ x.fillStyle='#9AA3B3';for(let i=0;i<5;i++)x.fillRect(-110,10+i*30,i==4?120:220,8);x.strokeStyle='rgba(120,40,40,.7)';x.lineWidth=5;x.beginPath();x.arc(80,150,30,0,7);x.stroke();x.restore();
+ x.restore();snow(lt,25,30,.25,500);},
+// 3. Таң: жастар алаңға шығады
+lt=>{grad('#1A2A4A','#D59A86',0,1250);x.fillStyle='rgba(242,178,58,.25)';x.beginPath();x.arc(820,1260,170,0,7);x.fill();
+ mountains(900,'#4B5878','rgba(238,243,248,.6)');x.fillStyle='#C9D3E0';x.fillRect(0,1240,1080,700);
+ x.fillStyle='#2C3550';x.fillRect(40,760,380,490);for(let r=0;r<8;r++)for(let c2=0;c2<6;c2++){x.fillStyle=rnd(r*9+c2)<.45?AMB:'#1A2238';x.fillRect(70+c2*58,790+r*52,30,32);}
+ x.fillStyle=AMB;x.fillRect(200,1170,60,70);
+ x.fillStyle='rgba(60,75,105,.35)';for(let i=0;i<40;i++){const fx=240+i*24;if(fx<lerp(230,1250,prog(lt,0,8)))x.beginPath(),x.ellipse(fx,1290+(i%2)*14,9,4,0,0,7),x.fill();}
+ for(let j=0;j<7;j++){const s0=j*1.0,px=lerp(230,1250,clamp((lt-s0)/7.5));if(lt>s0)person(px,1300+(j%2)*14,.62,lt*7+j,{coat:COATS[j%6],back:false,shawl:j%3==1?SNOW:0});}
+ const hx=lerp(-260,700,prog(lt,-.5,8.5)),bl=Math.abs(((lt+.4)%3.3)-1.6)<.08;
+ x.fillStyle='rgba(60,75,105,.35)';for(let i=0;i<12;i++){const fx=-200+i*90;if(fx<hx-60)x.beginPath(),x.ellipse(fx,1650+(i%2)*26,26,9,0,0,7),x.fill();}
+ person(hx,1640,2.8,lt*5.5*(1-prog(lt,7.5,1)),{coat:'#22304A',scarf:AMB,shawl:SNOW,face:true,blink:bl});
+ snow(lt+3,70,60,.7,900);},
+// 4. Алаң: плакат
+lt=>{grad('#2A3A5A','#7D8CA6',0,1000);const z=lerp(1,1.08,prog(lt,0,8));x.save();x.translate(540,1150);x.scale(z,z);x.translate(-540,-1150);
+ x.fillStyle='#B8C2D1';x.fillRect(110,640,860,330);x.fillStyle='#9AA6B8';x.fillRect(110,620,860,26);
+ for(let i=0;i<16;i++){x.fillStyle='#5D6B82';x.fillRect(140+i*52,680,22,270);}x.fillStyle='#C9D3E0';x.fillRect(-100,960,1300,1000);
+ const rows=[[1000,.5],[1060,.58],[1130,.68],[1210,.8],[1300,.94],[1400,1.1],[1520,1.3],[1650,1.5]];
+ rows.forEach(([y,s],r)=>{const n=Math.round(14/s);for(let i=0;i<n;i++){const k=r*40+i,px=-40+(i+rnd(k)*.6)*(1160/n),sway=Math.sin(lt*1.3+k)*.15;
+  person(px,y+rnd(k+.2)*20,s,sway,{coat:COATS[k%6],back:true,shawl:rnd(k+.5)<.2?SNOW:0,scarf:rnd(k+.8)<.1?AMB:0});}
+  });{const r=0;if(1){const by=1000+Math.sin(lt*1.1)*6;x.fillStyle='#5A4636';x.fillRect(222,by,12,250);x.fillRect(846,by,12,250);
+   x.fillStyle=SNOW;x.save();x.translate(540,by+90);x.rotate(Math.sin(lt*.9)*.012);x.fillRect(-318,-90,636,180);
+   x.fillStyle=NAVY;x.font='900 62px M';x.textAlign='center';x.textBaseline='middle';x.fillText('ӘР ХАЛЫҚҚА',0,-36);x.fillText('ӨЗ КӨСЕМІ',0,40);x.restore();}}
+ x.restore();snow(lt+20,80,55,.7,1300);},
+// 5. Кеш: сарбаздар, су
+lt=>{grad('#060C18','#1D2C48',0,1100);x.fillStyle='#24324D';x.fillRect(0,1050,1080,900);
+ for(const lx of [150,930]){x.fillStyle='#0A0F1A';x.fillRect(lx-5,650,10,430);glow(lx,660,240,AMBA,.45);x.fillStyle='#F7CF7A';x.beginPath();x.arc(lx,660,14,0,7);x.fill();}
+ for(let i=0;i<22;i++){const r=i%3,px=-30+Math.floor(i/3)*70+r*30+lerp(0,-60,prog(lt,3,5));person(px,1200+r*90,.75+r*.18,Math.sin(lt*2+i)*.15,{coat:COATS[i%6],back:false,shawl:i%4==1?SNOW:0});}
+ const lx=lerp(1240,640,prog(lt,0,7));for(let i=0;i<9;i++){const r=i%3;soldier(lx+Math.floor(i/3)*120+r*40,1200+r*95,.8+r*.18,lt*5+i*.7);}
+ const sp=prog(lt,2.2,.8)*(1-prog(lt,7.6,.5));if(sp>0){for(let i=0;i<160;i++){const f=((i/160)+lt*.9)%1,sx=lerp(1120,260,f),sy=880+Math.sin(f*Math.PI)*-160+f*f*420+(rnd(i)-.5)*40*f;
+  x.fillStyle='rgba(205,230,255,'+(.75*sp*(1-f*.4))+')';x.beginPath();x.arc(sx,sy,2+rnd(i+.4)*5*f,0,7);x.fill();}
+  glow(330,1230,330,'rgba(205,230,255,A)',.3*sp);}
+ snow(lt+40,90,80,.6,1700);},
+// 6. Жабық көлік
+lt=>{grad('#050A14','#162440',0,1300);x.fillStyle='#1E2A42';x.fillRect(0,1300,1080,700);
+ const o=lt*150;for(let i=0;i<6;i++){const lx=((i*420-o)%2520+2520)%2520-300;x.fillStyle='#0A0F1A';x.fillRect(lx-5,700,10,620);glow(lx,710,220,AMBA,.4);}
+ const tx=lerp(80,-60,prog(lt,-.5,8.5)),bob=Math.sin(lt*9)*3;x.save();x.translate(tx,bob);
+ x.fillStyle='#2A3346';rr(120,780,920,470,26);x.fillStyle='#232B3B';rr(-80,950,230,300,22);x.fillStyle='#3A4460';x.fillRect(-60,980,140,110);
+ x.fillStyle='rgba(242,178,58,.18)';x.fillRect(420,900,360,200);x.fillStyle='#1B2230';
+ for(let i=0;i<4;i++){const hx=470+i*90,hy=1010+Math.sin(lt*2+i)*4;x.beginPath();x.arc(hx,hy,30,0,7);x.fill();x.fillRect(hx-38,hy+28,76,80);}
+ x.fillStyle='#606B80';for(let i=0;i<8;i++)x.fillRect(430+i*46,900,9,200);x.fillRect(420,900,360,9);x.fillRect(420,1092,360,9);
+ x.fillStyle='#0A0F1A';for(const wx of [40,330,880]){x.beginPath();x.arc(wx,1255,72,0,7);x.fill();}x.restore();
+ snow(lt+60,110,90,.75,2100);},
+// 7. Бос алаң, орамал
+lt=>{grad('#04080F','#12203A',0,1200);const z=lerp(1,1.3,prog(lt,0,8));x.save();x.translate(540,1350);x.scale(z,z);x.translate(-540,-1350);
+ x.fillStyle='#22314D';x.fillRect(-200,1000,1500,1200);glow(780,1150,520,AMBA,.2);
+ x.fillStyle='#0A0F1A';x.fillRect(775,560,10,470);x.fillStyle='#F7CF7A';x.beginPath();x.arc(780,570,13,0,7);x.fill();glow(780,570,200,AMBA,.5);
+ x.fillStyle='rgba(10,15,26,.45)';for(let i=0;i<14;i++)x.beginPath(),x.ellipse(120+i*70,1150+i*24+(i%2)*22,16,6,.4,0,7),x.fill();
+ x.save();x.translate(540,1360);x.rotate(-.18);x.fillStyle=AMB;x.beginPath();x.moveTo(-170,-40);x.quadraticCurveTo(0,-80,170,-30);x.lineTo(130,50);x.quadraticCurveTo(0,10,-150,60);x.fill();
+ x.strokeStyle=SNOW;x.lineWidth=5;x.beginPath();for(let i=0;i<8;i++){x.lineTo(-130+i*36,-28+(i%2?14:-6));}x.stroke();
+ x.fillStyle='rgba(238,243,248,'+(.15+.35*prog(lt,2,6))+')';x.beginPath();x.ellipse(-20,-30,120,24,0,0,7);x.fill();x.restore();
+ x.restore();snow(lt+80,140,65,.85,2500);},
+// 8. Қар басады, шырақ жанады
+lt=>{grad('#04070D','#101B30',0,1920);x.fillStyle='#1E2C45';x.fillRect(0,1180,1080,800);
+ const cov=prog(lt,0,3.5);x.save();x.translate(540,1380);x.rotate(-.18);x.fillStyle=AMB;x.globalAlpha=1-cov*.85;x.beginPath();x.moveTo(-170,-40);x.quadraticCurveTo(0,-80,170,-30);x.lineTo(130,50);x.quadraticCurveTo(0,10,-150,60);x.fill();x.globalAlpha=1;x.restore();
+ x.fillStyle='#C9D3E0';x.beginPath();x.moveTo(0,1920);x.lineTo(0,lerp(1700,1330,cov));for(let i=0;i<=10;i++)x.lineTo(i*108,lerp(1700,1330,cov)+Math.sin(i*1.7)*30*cov);x.lineTo(1080,1920);x.fill();
+ const ck=prog(lt,2.8,1.6);if(ck>0){const fl=1+Math.sin(lt*13)*.06+Math.sin(lt*7.3)*.05;glow(540,1150,lerp(60,520,ck)*fl,AMBA,.55*ck);
+  x.globalAlpha=ck;x.fillStyle=SNOW;rr(505,1180,70,180,10);x.fillStyle='#0A0F1A';x.fillRect(538,1160,4,22);
+  x.fillStyle=AMB;x.beginPath();x.ellipse(540,1135,18*fl,38*fl,Math.sin(lt*5)*.08,0,7);x.fill();x.fillStyle='#FFF2C9';x.beginPath();x.ellipse(540,1145,8,18,0,0,7);x.fill();x.globalAlpha=1;}
+ snow(lt+90,90,45,.7*(1-prog(lt,5,3)*.5),2900);x.fillStyle='rgba(0,0,0,'+prog(lt,7.2,.8)*.55+')';x.fillRect(0,0,1080,1920);}
+];
+const T=[[0,4.3,'Алматы. 1986'],[11.8,19.2,'17 желтоқсан'],[28.4,35.7,'Аяз. Су. Таяқ.'],[36.6,43.7,'18 желтоқсан'],[55.3,60.5,'Ұмытпаймыз']];
+start({dur:60,draw(t){let i=S.findIndex((s,k)=>t>=s&&t<S[k+1]);if(i<0)i=7;x=X0;x.globalAlpha=1;sc[i](t-S[i]);
+ const f=S[i+1]-.9;if(i<7&&t>f){x=X1;x.globalAlpha=1;sc[i+1](t-S[i+1]);x=X0;x.globalAlpha=ease((t-f)/.9);x.drawImage(oc,0,0);x.globalAlpha=1;}
+ for(const [a,b,s] of T)title(t,a,b,s);}});
+</script>
