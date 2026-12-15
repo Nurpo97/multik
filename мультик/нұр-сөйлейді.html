@@ -1,0 +1,30 @@
+<!doctype html><html lang="kk"><meta charset="utf-8"><meta name="viewport" content="width=device-width"><link rel="stylesheet" href="../lib/base.css">
+<script type="importmap">{"imports":{"three":"../node_modules/three/build/three.module.min.js"}}</script><body>
+<script type="module">
+// Нұр сөйлейді: ауыз дауыстың қаттылығына қарай ашылады, 3–4 с сайын жыпылықтайды, сәл тербеледі.
+import * as THREE from 'three';
+import {start,subtitle,rnd,W,H} from '../lib/mult.js';
+import {renderer,stage,hero,POSE} from './кейіпкер.js';
+import {mk,horse,oshaq,homeYurt,sheep,skyTex} from './заттар.js';
+const A=await (await fetch('../дауыс/нұр_видео_қаттылық.json')).json();
+// Қаттылық: көршілес кадрлармен жұмсартылады (ауыз дірілдемесін)
+const vol=t=>{const f=t*A.fps,i=Math.floor(f),g=k=>A.v[Math.max(0,Math.min(A.v.length-1,k))]||0;const a=(g(i-1)+2*g(i)+g(i+1))/4,b=(g(i)+2*g(i+1)+g(i+2))/4;return a+(b-a)*(f-i);};
+// Жыпылықтау: 3–4 секунд аралықпен
+const BL=[];for(let t=1.6,i=0;t<30;i++){BL.push(t);t+=3+rnd(i+11);}
+const blink=t=>{for(const b of BL){const x=(t-b)/.2;if(x>0&&x<1)return Math.abs(1-2*x);}return 1;};
+const R=renderer(),C=new THREE.PerspectiveCamera(30,W/H,.1,400);
+const S=stage({bg:'#CFE8F2',fog:[30,140],hemi:1.5,sky:'#FFF6E6',ground:'#7E9A5A',sun:'#FFE9C7',sunI:2.6,sunPos:[5,10,12],floor:'#9CC46E',floorR:200,box:12});
+S.background=skyTex('#7FC1EA','#E6F3F4');
+for(let i=0;i<9;i++){const m=mk(new THREE.ConeGeometry(14+rnd(i)*10,10+rnd(i+1)*9,6),'#8FA7B8',S);m.position.set(-90+i*24+rnd(i+2)*8,0,-110-rnd(i+3)*20);m.castShadow=false;}
+const y=homeYurt(S);y.position.set(1.2,0,-2);y.rotation.y=-.18;
+const o=oshaq(S);o.scale.setScalar(.45);o.position.set(-2.6,0,1);
+const hs=horse(S,'#8A5A3B');hs.position.set(-4.2,0,-4.5);hs.rotation.y=.4;
+[[3.6,.8,-.6],[4.3,-.2,-.9]].forEach(([x,z,r])=>{const s=sheep(S);s.position.set(x,0,z);s.rotation.y=r;});
+const n=hero(S);n.root.position.set(0,0,6);
+const sub=subtitle([[.9,1.45,'Иее!'],[1.45,3.0,'Бұл бала — менің арғы атам.'],[3.0,4.2,'Иееее…']]);
+start({dur:7,draw(t){const v=vol(t);y.set(t);o.set({t});
+ n.set({...POSE.calm,smile:.45-.2*v,mw:.2+.06*v,open:v*.85,eye:blink(t),
+  bodyZ:Math.sin(t*1.3)*.025,bodyY:Math.sin(t*.7)*.05,headZ:Math.sin(t*1.1+1)*.04,headX:-.03+Math.sin(t*1.7)*.02-v*.03,bounce:Math.sin(t*2.6)*.012,
+  armL:{t:[-.8,.08+Math.sin(t*1.3)*.03,.15]},armR:{t:[.8,.08-Math.sin(t*1.3)*.03,.15]}});
+ C.position.set(0,3.05,12.2);C.lookAt(0,2.75,6);R.render(S,C);sub(t);}});
+</script>
