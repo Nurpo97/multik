@@ -168,8 +168,8 @@ let fw='';for(let b=0;b<5;b++)for(let i=0;i<22;i++)fw+=`<circle id="fw${b}_${i}"
 H+=`<g id="sc10">${bg('g10')}<g id="c10">${fw}<path d="M-50 1350Q260 1270 560 1330T1130 1310V1920H-50Z" fill="#00809A"/>
  <rect x="236" y="560" width="16" height="940" rx="8" fill="#E8EEF2"/><circle cx="244" cy="552" r="16" fill="${GO}"/>
  <g id="flag" clip-path="url(#flagClip)"><rect x="252" y="0" width="640" height="320" fill="${BL}"/><g id="flagIn">
- ${[...Array(8)].map((_,i)=>orn(282,18+i*40,.45,GO)).join('')}${sun('fsun',62,GO,32).replace('<g id="fsun">','<g id="fsun" transform="translate(580 130)">')}
- <g transform="translate(580 225) scale(.62)">${eagle('eg10',GO,GO)}</g></g></g></g>
+ ${[...Array(8)].map((_,i)=>orn(282,18+i*40,.45,GO)).join('')}${sun('fsun',62,GO,32).replace('<g id="fsun">','<g id="fsun" transform="translate(580 118)">')}
+ <g transform="translate(580 258)"><g fill="${BL}" stroke="${BL}" stroke-width="12" stroke-linejoin="round"><path d="M4 -8C40 -42 96 -66 164 -72L142 -54L166 -48L134 -34L156 -26L120 -16L138 -6L100 2Q50 14 8 16Z"/><path d="M4 -8C40 -42 96 -66 164 -72L142 -54L166 -48L134 -34L156 -26L120 -16L138 -6L100 2Q50 14 8 16Z" transform="scale(-1 1)"/><path d="M-14 28L-11 60L-5 51L0 62L5 51L11 60L14 28Z"/><path d="M-13 -24Q-17 20 0 38Q17 20 13 -24Q0 -32 -13 -24Z"/></g><g fill="${GO}"><path d="M4 -8C40 -42 96 -66 164 -72L142 -54L166 -48L134 -34L156 -26L120 -16L138 -6L100 2Q50 14 8 16Z"/><path d="M4 -8C40 -42 96 -66 164 -72L142 -54L166 -48L134 -34L156 -26L120 -16L138 -6L100 2Q50 14 8 16Z" transform="scale(-1 1)"/><path d="M-14 28L-11 60L-5 51L0 62L5 51L11 60L14 28Z"/><path d="M-13 -24Q-17 20 0 38Q17 20 13 -24Q0 -32 -13 -24Z"/></g><g fill="${GO}" stroke="${BL}" stroke-width="5" paint-order="stroke"><circle cx="4" cy="-38" r="13"/><path d="M14 -46Q33 -46 29 -28Q25 -35 17 -34Z"/></g></g></g></g></g>
  ${T('t10a',540,390,140,WH,'16.12.1991')}${T('t10b',540,470,64,GO,'ТӘУЕЛСІЗДІК')}</g>`;
 // 11 Бұрылыс
 let cf='';for(let i=0;i<70;i++)cf+=`<rect id="cf${i}" x="-9" y="-5" width="18" height="10" rx="2" fill="${[BL,GO,'#7AD7EA'][i%3]}"/>`;
