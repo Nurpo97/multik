@@ -14,7 +14,6 @@
 <text id="year" x="540" y="330" text-anchor="middle" font-weight="900" font-size="150" fill="#F5C542"></text>
 <text id="cap" x="540" y="430" text-anchor="middle" font-weight="900" font-size="50" fill="#fff"></text>
 <g id="list"></g>
-<text id="note" x="540" y="1615" text-anchor="middle" font-weight="700" font-size="22" fill="#7FA6C9">халық саны шамамен · 1897 жылға дейін — бағалау</text>
 <g id="end" opacity="0"><rect x="70" y="1150" width="940" height="420" rx="36" fill="#0B2E52" stroke="#F5C542" stroke-width="4"/>
 <text x="540" y="1250" text-anchor="middle" font-weight="900" font-size="54" fill="#fff">Астана</text>
 <text x="540" y="1360" text-anchor="middle" font-weight="900" font-size="64" fill="#7FC4F2">1999: 313 мың</text>
@@ -75,7 +74,7 @@ start({dur:60,draw(t){
  $('year').textContent=Y<=0?'б.з.д. '+(1-Y):Y;
  $('year').setAttribute('opacity',prog(t,.2,.6));
  const ttl=t<2.6;const cp=caps.find(c=>t>=c[0]&&t<c[1]);
- if(ttl){$('cap').textContent='20 қала · 2200 жыл';$('cap').setAttribute('opacity',Math.min(prog(t,.4,.5),1-prog(t,2.2,.35)));}
+ if(ttl){$('cap').textContent='Қазақстан қалаларының халқы';$('cap').setAttribute('opacity',Math.min(prog(t,.4,.5),1-prog(t,2.2,.35)));}
  else{$('cap').textContent=cp?cp[2]:'';$('cap').setAttribute('opacity',cp?Math.min(prog(t,cp[0],.4),1-prog(t,cp[1]-.4,.4)):0);}
  $('map').setAttribute('transform',`translate(540 800) scale(${lerp(1.08,1,prog(t,0,2.5))}) translate(-540 -800)`);
  const R=[...Array(9)].map((_,i)=>rankAt(Math.max(0,t-i*.045)));
@@ -97,6 +96,6 @@ start({dur:60,draw(t){
   const w=Math.max(4,470*v/mx);c.bar.setAttribute('width',w);c.bar.setAttribute('fill',a<1.5?'#FFFFFF':'#F5C542');
   c.val.setAttribute('x',330+w+12);c.val.textContent=fmt(v,y);}
  $('end').setAttribute('opacity',fin);$('end').setAttribute('transform',`translate(0 ${lerp(40,0,fin)})`);
- $('note').setAttribute('opacity',.9*(1-fin));
+ 
 }});
 </script>
