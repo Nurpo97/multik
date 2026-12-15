@@ -78,7 +78,7 @@ start({dur:60,draw(t){
  if(ttl){$('cap').textContent='20 қала · 2200 жыл';$('cap').setAttribute('opacity',Math.min(prog(t,.4,.5),1-prog(t,2.2,.35)));}
  else{$('cap').textContent=cp?cp[2]:'';$('cap').setAttribute('opacity',cp?Math.min(prog(t,cp[0],.4),1-prog(t,cp[1]-.4,.4)):0);}
  $('map').setAttribute('transform',`translate(540 800) scale(${lerp(1.08,1,prog(t,0,2.5))}) translate(-540 -800)`);
- const R=[0,.25,.5,.75].map(d=>rankAt(Math.max(0,t-d)));
+ const R=[...Array(9)].map((_,i)=>rankAt(Math.max(0,t-i*.045)));
  let mx=1;for(const c of D)mx=Math.max(mx,pop(c,y));
  const fin=prog(t,54,.8);
  for(const c of D){const v=pop(c,y),a=t-c.t0,on=v>0;
