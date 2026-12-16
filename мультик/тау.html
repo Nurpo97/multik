@@ -13,7 +13,7 @@ const ell=(x,y,a,b,col,rot=0)=>{c.beginPath();c.ellipse(x,y,a,b,rot,0,7);c.fillS
 const grad=(y0,y1,stops)=>{const g=c.createLinearGradient(0,y0,0,y1);stops.forEach((s,i)=>g.addColorStop(i/(stops.length-1),s));return g;};
 function sky(stops){c.fillStyle=grad(0,1920,stops);c.fillRect(-500,-500,2080,2920);}
 const nz=(x,s)=>Math.sin(x*.0042+s)*.5+Math.sin(x*.0107+s*2.1)*.3+Math.sin(x*.0263+s*3.7)*.2;
-function ridge(base,amp,seed,col,off=0,snow=null){c.beginPath();c.moveTo(-600,2400);for(let x=-600;x<=1700;x+=20){c.lineTo(x,base-amp*(nz(x+off,seed)*.5+.5));}c.lineTo(1700,2400);c.closePath();c.fillStyle=col;c.fill();
+function ridge(base,amp,seed,col,off=0,snow=null,x0=-600,x1=1700){c.beginPath();c.moveTo(x0,2400);for(let x=x0;x<=x1;x+=20){c.lineTo(x,base-amp*(nz(x+off,seed)*.5+.5));}c.lineTo(x1,2400);c.closePath();c.fillStyle=col;c.fill();
  if(snow){c.save();c.clip();c.beginPath();c.moveTo(-600,-500);for(let x=-600;x<=1700;x+=20){c.lineTo(x,base-amp*.62+18*Math.sin(x*.05));}c.lineTo(1700,-500);c.closePath();c.fillStyle=snow;c.fill();c.restore();}}
 function pine(x,y,h,col){c.fillStyle=col;for(let k=0;k<3;k++){const yy=y-h*(.25+k*.25),w=h*(.36-k*.08);c.beginPath();c.moveTo(x,yy-h*.42);c.lineTo(x+w,yy+h*.12);c.lineTo(x-w,yy+h*.12);c.closePath();c.fill();}c.fillRect(x-h*.04,y-h*.15,h*.08,h*.17);}
 function cloud(x,y,s,col){ell(x,y,120*s,50*s,col);ell(x-80*s,y+10*s,80*s,40*s,col);ell(x+90*s,y+12*s,90*s,38*s,col);ell(x+10*s,y-30*s,80*s,50*s,col);}
@@ -164,13 +164,13 @@ function s7(t){ // телефон өшті
  const v=c.createRadialGradient(540,960,300,540,960,1100);v.addColorStop(0,'rgba(0,0,0,0)');v.addColorStop(1,`rgba(0,0,0,${dead?.75:.45})`);c.fillStyle=v;c.fillRect(0,0,1080,1920);}
 // 8–9: айыр жол, кең әлем, камера жүреді
 function fork(t,T){ // T=39 ден бастап
- const sun=prog(T,53,2.5),dk=prog(T,48,7);
+ const sun=prog(T,53,2.5),dk=prog(T,48,7)*.55;
  sky([`hsl(250,35%,${lerp(32,18,dk)}%)`,`hsl(${lerp(20,8,dk)},60%,${lerp(55,35,dk)}%)`,`hsl(${lerp(32,15,dk)},85%,${lerp(65,40,dk)}%)`]);
  let cx=1100,z=1;cx=lerp(cx,560,prog(T,42,1.6));cx=lerp(cx,1640,prog(T,48,1.6));cx=lerp(cx,1100,prog(T,53,1.5));
  z=lerp(1,1.25,prog(T,42,1.6));z=lerp(z,1.25,prog(T,48,1.6));z=lerp(z,1,prog(T,53,1.5));
  c.save();c.translate(540,1000);c.scale(z,z);c.translate(-cx,-1000);
  circ(1500+0*cx,lerp(820,1080,sun),95,'#FFC46B');
- c.save();c.translate(cx*.6,0);ridge(1000,380,8,'#4B3B6B',0);c.translate(-1100,0);ridge(1000,380,8,'#4B3B6B',0);c.translate(2200,0);ridge(1000,380,8,'#4B3B6B',0);c.restore();
+ c.save();c.translate(cx*.5-550,0);ridge(1000,380,8,'#4B3B6B',0,null,-1500,3500);c.restore();
  c.fillStyle='#4F6B3C';c.fillRect(-400,980,3000,1200);
  // орман
  for(let i=0;i<24;i++){const x=1350+i*55+rnd(i)*30;pine(x,1000+rnd(i+4)*30,280+rnd(i+7)*120,'#1F3328');}
@@ -186,8 +186,8 @@ function fork(t,T){ // T=39 ден бастап
  c.beginPath();c.moveTo(1080,1360);c.quadraticCurveTo(900,1200,600,1130);c.lineTo(620,1110);c.quadraticCurveTo(920,1170,1110,1340);c.fill();
  c.beginPath();c.moveTo(1100,1340);c.quadraticCurveTo(1300,1150,1640,1060);c.lineTo(1660,1080);c.quadraticCurveTo(1320,1190,1125,1360);c.fill();
  // көрсеткіш
- c.fillStyle='#6B4A2B';c.fillRect(1190,1150,16,220);fillRR(1060,1150,150,46,10,'#8B5E34');fillRR(1190,1210,150,46,10,'#8B5E34');
- c.fillStyle='#FFE7C2';c.font='900 34px M';c.textAlign='center';c.textBaseline='middle';c.fillText('← А',1132,1174);c.fillText('Б →',1266,1234);
+ c.fillStyle='#6B4A2B';c.fillRect(1300,1070,16,300);fillRR(1200,1070,150,50,10,'#8B5E34');fillRR(1300,1135,150,50,10,'#8B5E34');
+ c.fillStyle='#FFE7C2';c.font='900 36px M';c.textAlign='center';c.textBaseline='middle';c.fillText('← А',1275,1097);c.fillText('Б →',1375,1162);
  const lk=T<42?Math.sin(T*1.5):(T<48?-1:(T<53?1:0));
  boy(ERA,{x:1100,y:1620,s:.75,t,back:true,tilt:lk*12});
  c.restore();
@@ -215,6 +215,7 @@ function s10(t){ // таңдау
  const cm=prog(t,5.6,.5);if(cm>0){c.save();c.globalAlpha=cm;c.translate(540,lerp(1420,1380,cm));const p=1+.04*Math.sin(t*6);c.scale(p,p);
   fillRR(-440,-80,880,160,40,'#fff');c.fillStyle='#1B1B2A';c.beginPath();c.moveTo(-340,-30);c.lineTo(-260,-30);c.quadraticCurveTo(-250,-30,-250,-20);c.lineTo(-250,20);c.quadraticCurveTo(-250,30,-260,30);c.lineTo(-310,30);c.lineTo(-335,50);c.lineTo(-330,30);c.quadraticCurveTo(-345,30,-345,20);c.lineTo(-345,-20);c.quadraticCurveTo(-345,-30,-340,-30);c.fill();
   c.font='900 56px M';c.textAlign='left';c.fillText('А не Б?',-215,-18);c.font='700 40px M';c.fillStyle='#444';c.fillText('Комментарийге жазыңыз!',-215,36);c.restore();}}
+await Promise.all([document.fonts.load('900 50px M','АӨБ'),document.fonts.load('700 50px M','АӨБ')]);
 const SC=[[0,5.5,s1],[5.5,10.5,s2],[10.5,16.5,s3],[16.5,22.5,s4],[22.5,30,s5],[30,35.5,s6],[35.5,39,s7],[39,55,(t)=>fork(t,t+39)],[55,64,s10]];
 start({dur:64,fps:30,draw(t){
  c.setTransform(1,0,0,1,0,0);c.clearRect(0,0,1080,1920);c.globalAlpha=1;
