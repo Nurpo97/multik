@@ -23,7 +23,7 @@ fs.mkdirSync('дауыс', { recursive: true }); fs.mkdirSync('.tmp', { recursiv
 async function online() {
   const { MsEdgeTTS, OUTPUT_FORMAT } = await import('msedge-tts');
   const px = process.env.HTTPS_PROXY || process.env.https_proxy; let agent;
-  if (px) { const { HttpsProxyAgent } = await import('https-proxy-agent'); agent = new HttpsProxyAgent(px); }
+  if (px) { const hm = await import('https-proxy-agent'), HPA = hm.HttpsProxyAgent || hm.default.HttpsProxyAgent || hm.default; agent = new HPA(px); }
   const t = new MsEdgeTTS(agent ? { agent } : undefined);
   await t.setMetadata(V[key], OUTPUT_FORMAT.AUDIO_24KHZ_96KBITRATE_MONO_MP3, { wordBoundaryEnabled: true });
   const { audioStream, metadataStream } = t.toStream(esc(text), { rate });
