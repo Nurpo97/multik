@@ -140,11 +140,11 @@ function head(t){let k=heads.findIndex(h=>t>=h[0]&&t<h[1]);if(k<0){H.style.opaci
  const s=sameAsPrev?1:.7+.3*pop(t,h[0],.5);H.style.transform=`scale(${s})`;}
 // субтитр: сөздерді 3-4-тен топтау
 const subs=[];{let cur=[];for(let i=0;i<words.length;i++){const w=words[i];cur.push(w);const nx=words[i+1];
- if(!nx||nx.p!==w.p||cur.length>=4||/[.?!:]$/.test(w.w)){subs.push([cur[0].t,(nx&&nx.p===w.p?nx.t:w.t+w.d+.35),cur.map(x=>x.w).join(' ')]);cur=[];}}}
+ if(!nx||nx.p!==w.p||cur.length>=4||/[.?!:]$/.test(w.w)){subs.push([cur[0].t,(nx&&nx.p===w.p?nx.t:w.t+w.d+.35),cur.map(x=>x.w).join(' '),cur]);cur=[];}}}
 const sd=document.createElement('div');sd.style.cssText='position:absolute;left:80px;right:80px;top:1560px;text-align:center;font:900 64px/1.15 M;color:#fff;z-index:7';
 const sg=document.createElement('div');sg.style.cssText='position:absolute;left:0;right:0;bottom:0;height:520px;z-index:5;background:linear-gradient(transparent,rgba(6,18,43,.85) 60%)';document.body.append(sg,sd);
 function sub(t){const s=subs.find(s=>t>=s[0]&&t<s[1]);if(!s){sd.style.opacity=0;return;}
- const ws=words.filter(w=>w.t>=s[0]-.01&&w.t<s[1]-.01);sd.innerHTML=ws.map(w=>`<span style="color:${t>=w.t?'#FFD21F':'#fff'}">${w.w}</span>`).join(' ');sd.style.opacity=Math.min(prog(t,s[0],.12),1);}
+ const ws=s[3];sd.innerHTML=ws.map(w=>`<span style="color:${t>=w.t?'#FFD21F':'#fff'}">${w.w}</span>`).join(' ');sd.style.opacity=Math.min(prog(t,s[0],.12),1);}
 const speaking=t=>words.some(w=>t>=w.t&&t<w.t+w.d);
 const DUR=62.5;
 start({dur:DUR,fps:30,draw(t){
