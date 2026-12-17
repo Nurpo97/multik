@@ -1,0 +1,230 @@
+<!doctype html><html lang="kk"><meta charset="utf-8"><meta name="viewport" content="width=device-width"><link rel="stylesheet" href="../lib/base.css">
+<style>
+#ttl{position:absolute;left:60px;right:60px;top:285px;text-align:center;z-index:6;color:#fff;transform-origin:50% 50%}
+#ttl b{display:block;font:900 108px/1.04 M;color:#FFD21F;letter-spacing:-2px}
+#ttl i{display:block;font:900 70px/1.1 M;font-style:normal}
+#ttl.dark i{color:#0B2545}#ttl.dark b{color:#0B2545}
+.lbl{font-family:M;font-weight:900;fill:#0B2545}
+</style>
+<body><svg id="S" viewBox="0 0 1080 1920">
+<defs>
+ <linearGradient id="night" x2="0" y2="1"><stop stop-color="#06122B"/><stop offset=".55" stop-color="#0E3570"/><stop offset="1" stop-color="#145BA8"/></linearGradient>
+ <linearGradient id="arsky" x2="0" y2="1"><stop stop-color="#5FA3DB"/><stop offset="1" stop-color="#CFE6F7"/></linearGradient>
+ <linearGradient id="kzsky" x2="0" y2="1"><stop stop-color="#0098B8"/><stop offset=".6" stop-color="#00AFCA"/><stop offset="1" stop-color="#7FDCEB"/></linearGradient>
+ <radialGradient id="gold" cx=".35" cy=".3" r=".8"><stop stop-color="#FFF4B0"/><stop offset=".45" stop-color="#FFD21F"/><stop offset="1" stop-color="#B88400"/></radialGradient>
+ <linearGradient id="beam" x2="0" y2="1"><stop stop-color="#fff" stop-opacity=".35"/><stop offset="1" stop-color="#fff" stop-opacity="0"/></linearGradient>
+ <clipPath id="torsoClip"><rect x="-115" y="-70" width="230" height="245" rx="80"/></clipPath>
+ <path id="star" d="M0 -1L.2245 -.309L.951 -.309L.3633 .118L.5878 .809L0 .382L-.5878 .809L-.3633 .118L-.951 -.309L-.2245 -.309Z"/>
+ <g id="ballDef"><circle r="1" fill="#fff" stroke="#0B2545" stroke-width=".06"/><path d="M0 -.32L.3 -.1L.19 .26L-.19 .26L-.3 -.1Z" fill="#0B2545"/><path d="M0 -1L0 -.32M.3 -.1L.92 -.3M.19 .26L.55 .8M-.19 .26L-.55 .8M-.3 -.1L-.92 -.3" stroke="#0B2545" stroke-width=".06"/><path d="M-.15 -.98L.15 -.98L0 -.85ZM.85 -.5L.98 -.15L.8 -.25ZM-.85 -.5L-.98 -.15L-.8 -.25Z" fill="#0B2545"/></g>
+ <g id="gballDef"><circle r="1" fill="url(#gold)"/><path d="M0 -.32L.3 -.1L.19 .26L-.19 .26L-.3 -.1Z" fill="#B88400" opacity=".7"/><path d="M0 -1L0 -.32M.3 -.1L.92 -.3M.19 .26L.55 .8M-.19 .26L-.55 .8M-.3 -.1L-.92 -.3" stroke="#B88400" stroke-width=".05" opacity=".7"/><ellipse cx="-.35" cy="-.45" rx=".22" ry=".12" fill="#fff" opacity=".7" transform="rotate(-35 -.35 -.45)"/></g>
+</defs>
+<rect id="bgN" width="1080" height="1920" fill="url(#night)"/>
+<rect id="bgA" width="1080" height="1920" fill="url(#arsky)" opacity="0"/>
+<rect id="bgK" width="1080" height="1920" fill="url(#kzsky)" opacity="0"/>
+<g id="sunK" opacity="0"></g>
+<!-- стадион -->
+<g id="stadium">
+ <g id="beams"><path d="M120 120L0 1300L330 1300Z" fill="url(#beam)"/><path d="M960 120L750 1300L1080 1300Z" fill="url(#beam)"/><circle cx="120" cy="120" r="34" fill="#fff"/><circle cx="960" cy="120" r="34" fill="#fff"/></g>
+ <g id="crowd"></g>
+ <rect y="1290" width="1080" height="630" fill="#2E9B47"/>
+ <g fill="#36AD52"><rect y="1290" width="1080" height="60"/><rect y="1410" width="1080" height="80"/><rect y="1570" width="1080" height="110"/><rect y="1790" width="1080" height="130"/></g>
+ <path d="M0 1420Q540 1360 1080 1420" stroke="#fff" stroke-width="6" fill="none" opacity=".6"/>
+</g>
+<g id="hearts"></g>
+<!-- алтын доптар, кубок -->
+<g id="gballs"></g>
+<g id="cup"><ellipse cx="0" cy="330" rx="170" ry="26" fill="#000" opacity=".25"/>
+ <rect x="-120" y="250" width="240" height="70" rx="14" fill="#0E7A3E"/><rect x="-120" y="270" width="240" height="14" fill="#FFD21F"/>
+ <path d="M-70 250L-40 150L40 150L70 250Z" fill="url(#gold)"/><rect x="-24" y="60" width="48" height="100" fill="url(#gold)"/>
+ <path d="M-160 -170H160Q160 60 0 80Q-160 60 -160 -170Z" fill="url(#gold)"/>
+ <path d="M-160 -130Q-250 -130 -230 -40Q-210 30 -120 30" stroke="#E2AE00" stroke-width="26" fill="none"/><path d="M160 -130Q250 -130 230 -40Q210 30 120 30" stroke="#E2AE00" stroke-width="26" fill="none"/>
+ <use href="#star" transform="translate(0 -60) scale(55)" fill="#fff" opacity=".85"/><ellipse cx="-90" cy="-110" rx="22" ry="60" fill="#fff" opacity=".35"/></g>
+<!-- карталар -->
+<g id="arG" opacity="0"><path id="arP" fill="#fff" stroke="#3E86C6" stroke-width="5" stroke-linejoin="round"/>
+ <g id="ros"><use href="#star" transform="scale(40)" fill="#FFD21F" stroke="#0B2545" stroke-width=".06"/></g>
+ <text id="rosT" class="lbl" font-size="52"></text></g>
+<path id="arc" fill="none" stroke="#fff" stroke-width="8" stroke-dasharray="4 26" stroke-linecap="round"/>
+<g id="flyBall"><use href="#ballDef" transform="scale(40)"/></g>
+<g id="kzG" opacity="0"><path id="kzP" fill="#F4FCFF" stroke="#FFD21F" stroke-width="7" stroke-linejoin="round"/><g id="stars"></g></g>
+<g id="card"></g>
+<g id="bubbles"></g>
+<!-- финал -->
+<g id="pitch" opacity="0"><rect y="0" width="1080" height="1920" fill="#2E9B47"/>
+ <g fill="#36AD52" id="pstripes"></g>
+ <path d="M90 1900L230 700H850L990 1900" stroke="#fff" stroke-width="7" fill="none" opacity=".75"/><path d="M155 1300H925" stroke="#fff" stroke-width="7" opacity=".75"/>
+ <ellipse cx="540" cy="1300" rx="230" ry="70" stroke="#fff" stroke-width="7" fill="none" opacity=".75"/>
+ <path d="M370 700V790H710V700" stroke="#fff" stroke-width="7" fill="none" opacity=".75"/></g>
+<g id="flagSun" opacity="0"></g>
+<g id="team"></g>
+<g id="hero">
+ <ellipse cx="0" cy="335" rx="150" ry="22" fill="#000" opacity=".28"/>
+ <rect x="-108" y="150" width="216" height="80" rx="20" fill="#0B2545"/>
+ <g id="legL"><rect x="-80" y="200" width="54" height="80" rx="24" fill="#E7B68D"/><rect x="-82" y="250" width="58" height="70" rx="14" class="sock" fill="#75AADB"/><ellipse cx="-58" cy="325" rx="44" ry="20" fill="#111"/></g>
+ <g id="legR"><rect x="26" y="200" width="54" height="80" rx="24" fill="#E7B68D"/><rect x="24" y="250" width="58" height="70" rx="14" class="sock" fill="#75AADB"/><ellipse cx="58" cy="325" rx="44" ry="20" fill="#111"/></g>
+ <g id="armL"><rect x="-160" y="-50" width="58" height="120" rx="26" class="sleeve" fill="#75AADB"/><rect x="-153" y="40" width="44" height="120" rx="22" fill="#E7B68D"/><circle cx="-131" cy="165" r="26" fill="#E7B68D"/></g>
+ <g id="armR"><rect x="102" y="-50" width="58" height="120" rx="26" class="sleeve" fill="#75AADB"/><rect x="109" y="40" width="44" height="120" rx="22" fill="#E7B68D"/><circle cx="131" cy="165" r="26" fill="#E7B68D"/></g>
+ <g clip-path="url(#torsoClip)">
+  <g id="jAR"><rect x="-115" y="-70" width="230" height="245" fill="#fff"/><rect x="-90" y="-70" width="44" height="245" fill="#75AADB"/><rect x="-22" y="-70" width="44" height="245" fill="#75AADB"/><rect x="46" y="-70" width="44" height="245" fill="#75AADB"/><text y="90" text-anchor="middle" font-family="M" font-weight="900" font-size="110" fill="#0B2545">10</text></g>
+  <g id="jKZ" opacity="0"><rect x="-115" y="-70" width="230" height="245" fill="#00AFCA"/><path d="M-115 -10Q0 30 115 -10V10Q0 50 -115 10Z" fill="#FFD21F"/><text y="120" text-anchor="middle" font-family="M" font-weight="900" font-size="110" fill="#FFD21F">10</text></g>
+ </g>
+ <rect x="-28" y="-95" width="56" height="40" fill="#D9A47A"/>
+ <g id="head">
+  <circle cy="-200" r="125" fill="#E7B68D"/><circle cx="-124" cy="-195" r="24" fill="#D9A47A"/><circle cx="124" cy="-195" r="24" fill="#D9A47A"/>
+  <path d="M-126 -215Q-130 -345 0 -340Q135 -345 126 -215Q110 -275 60 -282Q0 -262 -50 -285Q-110 -270 -126 -215Z" fill="#5A3A22"/>
+  <path d="M-120 -175Q-118 -70 0 -66Q118 -70 120 -175Q110 -120 60 -120Q0 -140 -60 -120Q-110 -120 -120 -175Z" fill="#6B4528"/>
+  <path d="M-80 -232L-30 -228M30 -228L80 -232" stroke="#4A2E19" stroke-width="12" stroke-linecap="round"/>
+  <g id="eyes"><ellipse cx="-50" cy="-195" rx="15" ry="18" fill="#1A1A1A"/><ellipse cx="50" cy="-195" rx="15" ry="18" fill="#1A1A1A"/><circle cx="-45" cy="-201" r="5" fill="#fff"/><circle cx="55" cy="-201" r="5" fill="#fff"/></g>
+  <path d="M-12 -170Q0 -140 12 -170" stroke="#C98F66" stroke-width="7" fill="none" stroke-linecap="round"/>
+  <ellipse id="mouth" cy="-118" rx="32" ry="10" fill="#7A2E2E"/></g>
+</g>
+<g id="ball"><use href="#ballDef" transform="scale(46)"/></g>
+<g id="nameBar" opacity="0"><rect x="-330" y="-55" width="660" height="110" rx="55" fill="#FFD21F"/><text y="22" text-anchor="middle" font-family="M" font-weight="900" font-size="60" fill="#0B2545">ЛИОНЕЛЬ МЕССИҰЛЫ</text></g>
+<g id="confetti"></g>
+</svg>
+<div id="ttl"></div>
+<script type="module">
+import {start,prog,lerp,rnd,clamp,ease} from '../lib/mult.js';
+import {KZ,AR,ROS,CITIES} from './messi_geo.js';
+const $=i=>document.getElementById(i),tr=(i,v)=>$(i).setAttribute('transform',v),op=(i,v)=>$(i).setAttribute('opacity',v);
+const NS='http://www.w3.org/2000/svg',mk=(tag,at,par)=>{const e=document.createElementNS(NS,tag);for(const k in at)e.setAttribute(k,at[k]);par&&par.append(e);return e;};
+const pop=(t,a,d=.45)=>{const x=clamp((t-a)/d);return x<=0?0:1+Math.sin(x*Math.PI)*.18*(1-x)+(1-Math.pow(1-x,3))-1;}; // серпімді 0→1
+const words=await (await fetch('../дауыс/messi_full.json')).json();
+$('kzP').setAttribute('d',KZ);$('arP').setAttribute('d',AR);
+// жанкүйерлер
+const crowd=[],cc=['#FFD21F','#75AADB','#fff','#E94F37','#00AFCA','#F2A65A'];
+for(let r=0;r<4;r++)for(let i=0;i<22;i++){const x=i*52+(r%2)*26-10+rnd(r*40+i)*10,y=1080+r*58;const g=mk('g',{},$('crowd'));
+ mk('rect',{x:-20,y:10,width:40,height:60,rx:14,fill:cc[(i*3+r)%6]},g);mk('circle',{cy:-6,r:17,fill:['#E7B68D','#C98F66','#F2D3B5'][(i+r)%3]},g);
+ const a=mk('rect',{x:-26,y:-40,width:10,height:50,rx:5,fill:'#F2D3B5'},g);crowd.push({g,x,y,a,ph:rnd(i*7+r)*6});}
+// жүректер
+const hearts=[];for(let i=0;i<14;i++){const h=mk('path',{d:'M0 30C-60 -10 -30 -60 0 -30C30 -60 60 -10 0 30Z',fill:i%2?'#E94F37':'#FFD21F'},$('hearts'));hearts.push(h);}
+// алтын доптар 2×4
+const gb=[];for(let i=0;i<8;i++){const g=mk('g',{},$('gballs'));mk('use',{href:'#gballDef',transform:'scale(82)'},g);gb.push({g,x:195+(i%4)*230,y:720+Math.floor(i/4)*230});}
+const gbCount=mk('text',{x:540,y:1240,'text-anchor':'middle','font-family':'M','font-weight':900,'font-size':0,fill:'#FFD21F'},$('gballs'));
+// жұлдыздар
+const feat={'Алматы':[22.4,25.9,'mount'],'Шымкент':[26.6,30.6,'sun'],'Астана':[31.0,34.0,'snow'],'Қарағанды':[34.4,37.6,'mine']};
+const listT={};words.filter(w=>w.p===11).forEach(w=>{listT[w.w.replace(/[.,]/g,'')]=w.t;});
+const stars=CITIES.map(([n,x,y],i)=>{const g=mk('g',{},$('stars'));const s=mk('use',{href:'#star',fill:'#fff',stroke:'#0B2545','stroke-width':.08},g);
+ const lb=mk('text',{class:'lbl','text-anchor':'middle',y:0},g);lb.textContent=n;
+ let on=feat[n]?feat[n][0]:listT[n]??(43.4+i*.08);return {n,x,y,g,s,lb,on,feat:!!feat[n]};});
+// карточка иконкалары
+const icons={
+ mount:`<path d="M-150 60L-60 -70L-10 0L50 -90L150 60Z" fill="#fff"/><path d="M-60 -70L-35 -34L-60 -44L-80 -40ZM50 -90L82 -42L50 -54L24 -48Z" fill="#CFEFF6"/><circle cx="105" cy="-55" r="38" fill="#E94F37"/><path d="M105 -92Q112 -112 128 -116" stroke="#3B7A2A" stroke-width="7" fill="none"/>`,
+ sun:`<circle r="62" fill="#FFD21F"/>${[...Array(12)].map((_,k)=>`<rect x="-7" y="-112" width="14" height="34" rx="7" fill="#FFD21F" transform="rotate(${k*30})"/>`).join('')}<text y="22" text-anchor="middle" font-family="M" font-weight="900" font-size="56" fill="#B23A1E">40°</text>`,
+ snow:[0,60,120].map(a=>`<g transform="rotate(${a})"><rect x="-6" y="-95" width="12" height="190" rx="6" fill="#fff"/><path d="M-30 -80L0 -55L30 -80M-30 80L0 55L30 80" stroke="#fff" stroke-width="10" fill="none" stroke-linecap="round"/></g>`).join(''),
+ mine:`<path d="M-95 30Q-95 -80 0 -80Q95 -80 95 30Z" fill="#FFD21F"/><rect x="-120" y="20" width="240" height="26" rx="13" fill="#E2AE00"/><circle cy="-30" r="30" fill="#fff"/><circle cy="-30" r="18" fill="#FFF4B0"/><path d="M-20 -50L-120 -130H120L20 -50Z" fill="#FFF4B0" opacity=".35" transform="rotate(180 0 -30) translate(0 120)"/>`};
+const cardG={};for(const k in icons){const g=mk('g',{opacity:0},$('card'));mk('rect',{x:-450,y:-120,width:900,height:240,rx:44,fill:'#0B2545',opacity:.92},g);
+ const ic=mk('g',{transform:'translate(-310 0) scale(.75)'},g);ic.innerHTML=icons[k];const tx=mk('text',{x:-140,y:26,'font-family':'M','font-weight':900,'font-size':70,fill:'#FFD21F'},g);cardG[k]={g,tx};}
+for(const n in feat)cardG[feat[n][2]].tx.textContent=n.toUpperCase();
+// комментарийлер
+const cm=[['Алматы!',47.9,'#E94F37'],['Шымкент!',48.7,'#FFD21F'],['Ақтөбе!',49.5,'#75AADB'],['Тараз!',50.4,'#2E9B47'],['Астана!',51.3,'#F2A65A'],['Қарағанды!',52.2,'#fff']];
+const bub=cm.map(([s,t0,c],i)=>{const g=mk('g',{opacity:0},$('bubbles'));mk('rect',{x:-330,y:-58,width:660,height:116,rx:58,fill:'#fff'},g);mk('circle',{cx:-265,r:40,fill:c,stroke:'#0B2545','stroke-width':4},g);
+ const x=mk('text',{x:-205,y:20,'font-family':'M','font-weight':900,'font-size':56,fill:'#0B2545'},g);x.textContent=s;const hh=mk('path',{d:'M0 14C-30 -6 -16 -32 0 -16C16 -32 30 -6 0 14Z',fill:'#E94F37',transform:'translate(270 0) scale(1.1)'},g);return {g,t0,i};});
+// финал: Қазақстан туындағы күн
+{const g=$('flagSun');mk('circle',{cx:540,cy:980,r:120,fill:'#FFD21F'},g);for(let k=0;k<32;k++)mk('path',{d:'M-10 -150L0 -215L10 -150Z',fill:'#FFD21F',transform:`translate(540 980) rotate(${k*360/32})`},g);
+ const gs=$('sunK');}
+for(let i=0;i<8;i++)mk('rect',{x:0,y:i*240,width:1080,height:120},$('pstripes'));
+// команда: 10 ойыншы
+const tpos=[[540,770,.42],[300,860,.48],[780,860,.48],[180,1000,.55],[420,960,.53],[660,960,.53],[900,1000,.55],[230,1170,.62],[850,1170,.62],[540,1080,.58]];
+const team=tpos.map(([x,y,s],i)=>{const g=mk('g',{opacity:0},$('team'));g.innerHTML=`<ellipse cy="250" rx="90" ry="16" fill="#000" opacity=".25"/><rect x="-60" y="160" width="40" height="90" rx="18" fill="#0B2545"/><rect x="20" y="160" width="40" height="90" rx="18" fill="#0B2545"/><rect x="-90" y="-40" width="180" height="210" rx="60" fill="${i===0?'#FFD21F':'#00AFCA'}"/><rect x="-130" y="-20" width="44" height="150" rx="22" fill="${i===0?'#FFD21F':'#00AFCA'}"/><rect x="86" y="-20" width="44" height="150" rx="22" fill="${i===0?'#FFD21F':'#00AFCA'}"/><circle cy="-130" r="95" fill="${['#E7B68D','#C98F66','#F2D3B5'][i%3]}"/><path d="M-95 -140Q-95 -235 0 -232Q95 -235 95 -140Q60 -190 0 -185Q-60 -190 -95 -140Z" fill="${['#1A1A1A','#3B2414','#6B4528'][i%3]}"/><circle cx="-34" cy="-130" r="11" fill="#111"/><circle cx="34" cy="-130" r="11" fill="#111"/><path d="M-30 -85Q0 -60 30 -85" stroke="#7A2E2E" stroke-width="9" fill="none" stroke-linecap="round"/><text y="90" text-anchor="middle" font-family="M" font-weight="900" font-size="72" fill="${i===0?'#0B2545':'#FFD21F'}">${[1,2,3,4,5,6,7,8,9,11][i]}</text>`;return {g,x,y,s,i};});
+// конфетти
+const conf=[];for(let i=0;i<70;i++)conf.push({e:mk('rect',{width:18,height:30,rx:4,fill:['#FFD21F','#00AFCA','#fff','#75AADB'][i%4]},$('confetti')),x:rnd(i)*1080,sp:300+rnd(i+50)*300,ph:rnd(i+99)*10,d:rnd(i+7)*1.2});
+// тақырыптар
+const heads=[[0.3,4.3,'<b>МЕССИ</b><i>ҚАЗАҚСТАНДА ТУСА?</i>'],[4.5,7.2,'<b>8 × АЛТЫН ДОП</b>'],[7.25,9.0,'<b>ӘЛЕМ</b><i>ЧЕМПИОНЫ</i>'],[9.1,13.3,'<i>МИЛЛИОНДАҒАН</i><b>ЖАНКҮЙЕР</b>'],[13.6,17.3,'<i>ТУҒАН ЖЕРІ</i><b>АРГЕНТИНА</b>',1],
+ [17.6,22.2,'<i>АЛ ЕГЕР...</i><b>ҚАЗАҚСТАН?</b>'],[22.2,38.0,'<i>МЕССИ ҚАЙ</i><b>ҚАЛАДАН?</b>'],[38.0,43.3,'<i>ӘР ҚАЛАНЫҢ</i><b>ӨЗ ЖҰЛДЫЗЫ</b>'],[43.4,46.0,'<i>ӘР ҚАЛАНЫҢ</i><b>ӨЗ ЖҰЛДЫЗЫ</b>'],[46.0,50.2,'<i>СІЗ ҚАЙ</i><b>ҚАЛАДАНСЫЗ?</b>'],[50.3,54.4,'<i>КӨП ЖАЗЫЛҒАН ҚАЛА —</i><b>МЕССИДІҢ ҚАЛАСЫ</b>'],
+ [54.6,57.8,'<i>КЕЛЕСІ МЕССИ —</i><b>СІЗДІҢ ҚАЛАДАН</b>'],[57.9,62.5,'<i>ҚАЗАҚСТАН ҚҰРАМАСЫН</i><b>БІРГЕ ҚҰРАЙЫҚ!</b>']];
+let lastH=-1;const H=$("ttl");
+function head(t){let k=heads.findIndex(h=>t>=h[0]&&t<h[1]);if(k<0){H.style.opacity=0;return;}const h=heads[k];
+ if(k!==lastH){const same=lastH>=0&&heads[lastH][2]===h[2];H.innerHTML=h[2];H.className=h[3]?'dark':'';lastH=k;}
+ const sameAsPrev=k>0&&heads[k-1][2]===h[2]&&Math.abs(heads[k-1][1]-h[0])<.2;
+ const a=sameAsPrev?1:prog(t,h[0],.25),b=1-prog(t,h[1]-.25,.25);H.style.opacity=Math.min(a,b);
+ const s=sameAsPrev?1:.7+.3*pop(t,h[0],.5);H.style.transform=`scale(${s})`;}
+// субтитр: сөздерді 3-4-тен топтау
+const subs=[];{let cur=[];for(let i=0;i<words.length;i++){const w=words[i];cur.push(w);const nx=words[i+1];
+ if(!nx||nx.p!==w.p||cur.length>=4||/[.?!:]$/.test(w.w)){subs.push([cur[0].t,(nx&&nx.p===w.p?nx.t:w.t+w.d+.35),cur.map(x=>x.w).join(' ')]);cur=[];}}}
+const sd=document.createElement('div');sd.style.cssText='position:absolute;left:80px;right:80px;top:1560px;text-align:center;font:900 64px/1.15 M;color:#fff;z-index:7';
+const sg=document.createElement('div');sg.style.cssText='position:absolute;left:0;right:0;bottom:0;height:520px;z-index:5;background:linear-gradient(transparent,rgba(6,18,43,.85) 60%)';document.body.append(sg,sd);
+function sub(t){const s=subs.find(s=>t>=s[0]&&t<s[1]);if(!s){sd.style.opacity=0;return;}
+ const ws=words.filter(w=>w.t>=s[0]-.01&&w.t<s[1]-.01);sd.innerHTML=ws.map(w=>`<span style="color:${t>=w.t?'#FFD21F':'#fff'}">${w.w}</span>`).join(' ');sd.style.opacity=Math.min(prog(t,s[0],.12),1);}
+const speaking=t=>words.some(w=>t>=w.t&&t<w.t+w.d);
+const DUR=62.5;
+start({dur:DUR,fps:30,draw(t){
+ head(t);sub(t);
+ // фон
+ const toA=prog(t,13.1,.6),toK=prog(t,18.6,1.2),toP=prog(t,54.2,.6);
+ op('bgA',toA*(1-toK));op('bgK',toK);
+ const stadiumOn=1-toA;op('stadium',stadiumOn);$('stadium').style.display=stadiumOn>0?'':'none';
+ for(const c of crowd){const j=Math.max(0,Math.sin(t*6+c.ph))*(t>8.8&&t<13.3?16:5);c.g.setAttribute('transform',`translate(${c.x} ${c.y-j})`);c.a.setAttribute('opacity',(t>8.8&&t<13.3&&Math.sin(t*3+c.ph)>0)?1:0);}
+ tr('beams',`translate(0 0)`);$('beams').setAttribute('opacity',.7+.3*Math.sin(t*2));
+ // кейіпкер
+ let hx=540,hy=1050,hs=1,ho=1,kick=0,ballP=null;
+ if(t<4.3){hx=lerp(-200,540,prog(t,0,1.4));const k=prog(t,2.2,.35)*(1-prog(t,2.7,.5));kick=k;
+  const bt=t-1.2;ballP=bt<1.1?[lerp(1100,600,ease(bt/1.1)),lerp(300,1370,bt/1.1)-Math.sin(clamp(bt/1.1)*Math.PI)*300]:(t<2.45?[600+((t-2.3)*10),1370]:[lerp(600,560,prog(t,2.45,1)),1370-Math.sin(clamp((t-2.45)/1.6)*Math.PI)*620]);
+  ho=1-prog(t,4.0,.3);}
+ else if(t<8.8){ho=0;}
+ else if(t<13.4){ho=prog(t,8.8,.4)*(1-prog(t,13.0,.4));hx=540;hy=1000;const jt=(t-8.8)%1;ballP=[540+Math.sin(t*3)*40,1300-Math.sin(jt*Math.PI)*380];kick=Math.max(0,Math.sin(jt*Math.PI*2))*.6*(jt>.8||jt<.1?1:0);}
+ else if(t<54.2){ho=0;}
+ else{ho=prog(t,54.6,.5);hx=540;hy=lerp(1500,1150,prog(t,54.4,.8));hs=.85;}
+ op('hero',ho);op('ball',ballP&&ho>0?ho:0);
+ const walk=t<1.4?Math.sin(t*10)*(1-prog(t,1.1,.3)):0;
+ tr('hero',`translate(${hx} ${hy-Math.abs(walk)*14}) scale(${hs})`);
+ tr('legL',`rotate(${walk*25} -53 200)`);tr('legR',`rotate(${-walk*25-kick*45} 53 200)`);
+ const cheer=t>54.6?prog(t,57.9,.4):0,wave=t>54.6?Math.sin(t*8)*10:0;
+ tr('armL',`rotate(${-walk*22+cheer*150+wave*cheer} -131 -30)`);tr('armR',`rotate(${walk*22-cheer*150-wave*cheer} 131 -30)`);
+ tr('head',`rotate(${Math.sin(t*1.6)*3} 0 -80)`);
+ const bl=((t+.7)%3.3)<.12?.12:1;tr('eyes',`translate(0 ${-195*(1-bl)}) scale(1 ${bl})`);
+ $('mouth').setAttribute('ry',(t>54.6&&t<62)?10+Math.abs(Math.sin(t*9))*14*(speaking(t)?1:.3):10+(speaking(t)&&t<4?Math.abs(Math.sin(t*11))*12:0));
+ if(ballP)tr('ball',`translate(${ballP[0]} ${ballP[1]}) rotate(${t*360})`);
+ // жерсей ауысу
+ const kz=prog(t,55.6,.5);op('jAR',1-kz);op('jKZ',kz);
+ for(const e of document.querySelectorAll('.sleeve,.sock'))e.setAttribute('fill',kz>.5?'#00AFCA':'#75AADB');
+ // жүректер
+ hearts.forEach((h,i)=>{const lt=((t-8.8)*0.9+i/14*2.2)%2.2,on=t>8.9&&t<13.3;h.setAttribute('opacity',on?(1-lt/2.2):0);
+  h.setAttribute('transform',`translate(${100+rnd(i)*880+Math.sin(t*2+i)*30} ${1250-lt*500}) scale(${.7+rnd(i+3)*.6})`);});
+ // алтын доптар
+ const gOn=t>4.3&&t<9.0;op('gballs',gOn?1-prog(t,8.6,.4):0);
+ gb.forEach((b,i)=>{const p=pop(t,4.55+i*.26,.5),up=prog(t,7.2,.5);b.g.setAttribute('transform',`translate(${b.x} ${b.y-up*80+Math.sin(t*3+i)*8}) scale(${p*(1-up*.35)}) rotate(${Math.sin(t*2+i)*10})`);});
+ gbCount.textContent='';
+ const cupP=pop(t,7.3,.6);op('cup',t>7.1&&t<9.0?1-prog(t,8.6,.4):0);tr('cup',`translate(540 ${lerp(1500,1180,cupP)}) scale(${.9*cupP}) rotate(${Math.sin(t*4)*2})`);
+ // Аргентина
+ const aIn=pop(t,13.5,.7),aOut=prog(t,18.8,1.0);op('arG',t>13.3?(1-aOut):0);
+ tr('arG',`translate(${540*(1-aIn)+lerp(0,-240,aOut)} ${960*(1-aIn)+lerp(0,520,aOut)}) scale(${aIn*lerp(1,.45,aOut)})`);
+ const rp=pop(t,14.6,.5);tr('ros',`translate(${ROS[0]} ${ROS[1]}) scale(${rp*(1+.12*Math.sin(t*6))}) rotate(${t*30})`);
+ $('rosT').setAttribute('x',ROS[0]+50);$('rosT').setAttribute('y',ROS[1]+14);$('rosT').textContent='Росарио';op('rosT',prog(t,14.8,.3));
+ // ұшу доғасы
+ const ax0=lerp(540+ (ROS[0]-540),ROS[0]*.45-240+0, aOut),ay0=lerp(ROS[1],ROS[1]*.45+520,aOut);
+ const fx0=ROS[0]*.45-240+0+0,fy0=ROS[1]*.45+520,fx1=700,fy1=830,cx=460,cy=150;
+ const fl=prog(t,17.8,2.4);const arcOn=t>17.6&&t<22.6;op('arc',arcOn?(1-prog(t,21.8,.6))*.9:0);op('flyBall',arcOn&&fl<1?1:0);
+ if(arcOn){const N=40,pts=[];for(let i=0;i<=N*fl;i++){const u=i/N;pts.push(`${(1-u)*(1-u)*fx0+2*u*(1-u)*cx+u*u*fx1} ${(1-u)*(1-u)*fy0+2*u*(1-u)*cy+u*u*fy1}`);}
+  $('arc').setAttribute('d',pts.length>1?'M'+pts.join('L'):'');const u=fl;tr('flyBall',`translate(${(1-u)*(1-u)*fx0+2*u*(1-u)*cx+u*u*fx1} ${(1-u)*(1-u)*fy0+2*u*(1-u)*cy+u*u*fy1}) rotate(${t*500}) scale(${1+Math.sin(u*Math.PI)*.4})`);}
+ // Қазақстан картасы + зум
+ const kIn=pop(t,19.6,.8),kOut=prog(t,54.0,.5);op('kzG',t>19.5?1-kOut:0);
+ let zx=540,zy=870,zs=1;const fk=Object.entries(feat);let zw=0;
+ for(const [n,[a,b]] of fk){const c=CITIES.find(c=>c[0]===n);const w=prog(t,a-.3,.6)*(1-prog(t,b-.1,.6));if(w>zw){zw=w;zx=c[1];zy=c[2];}}
+ zs=1;const mx=540,my=870;zs=.93;const dy=lerp(0,40,prog(t,38,.8));
+ tr('kzG',`translate(540 ${870+dy}) scale(${zs*kIn}) translate(${-mx} ${-my})`);
+ // жұлдыздар
+ for(const s of stars){const base=prog(t,20.4+rnd(s.x)*.8,.4);const lit=prog(t,s.on,.25),pp=pop(t,s.on,.5);
+  const active=s.feat&&t>=s.on&&t<feat[s.n][1];const tw=t>43.4?.12*Math.sin(t*7+s.x):0;
+  const sc=(14+lit*14+(active?14:0))*(1+tw)*(t<s.on?base:Math.max(base,pp))/Math.sqrt(zs);
+  s.s.setAttribute('transform',`scale(${sc}) rotate(${active?t*40:0})`);s.s.setAttribute('fill',lit>.5?'#FFD21F':'#fff');
+  s.g.setAttribute('transform',`translate(${s.x} ${s.y})`);
+  const lo=s.feat?(active?prog(t,s.on,.3):0):(t>=s.on?prog(t,s.on,.25)*(1-prog(t,s.on+1.1,.4)):0);s.lb.setAttribute('opacity',lo);
+  s.lb.setAttribute('y',-sc-10);s.lb.setAttribute('font-size',active?50:40);}
+ // карточка
+ for(const n in feat){const [a,b,k]=feat[n];const c=cardG[k];const p=pop(t,a,.5),o=1-prog(t,b-.1,.3);c.g.setAttribute('opacity',t>a&&t<b+.3?o:0);
+  c.g.setAttribute('transform',`translate(540 ${lerp(1500,1330,p)}) scale(${.85+.15*p})`);
+  if(k==='sun')c.g.querySelector('g').setAttribute('transform',`translate(-310 0) scale(.75) rotate(${t*30})`);
+  if(k==='snow')c.g.querySelector('g').setAttribute('transform',`translate(-310 0) scale(.75) rotate(${t*20})`);}
+ // комментарийлер
+ bub.forEach(b=>{const p=pop(t,b.t0,.45),age=t-b.t0,slot=cm.filter(c=>c[1]<=t).length-1-b.i;
+  const o=t<b.t0?0:Math.min(1,p)*(slot>2?0:1)*(1-prog(t,54.0,.4));b.g.setAttribute('opacity',o);
+  b.g.setAttribute('transform',`translate(540 ${1320-Math.max(0,lerp(slot+1,slot,prog(t,b.t0,.4)))*0+ (slot)*-140}) scale(${p})`);});
+ // финал
+ op('pitch',toP);op('flagSun',prog(t,57.8,.6));tr('flagSun',`translate(540 980) rotate(${t*8}) scale(${pop(t,57.8,.6)*1.5}) translate(-540 -980)`);
+ team.forEach(m=>{const p=pop(t,55.0+m.i*.22,.5);m.g.setAttribute('opacity',t>55?Math.min(1,p):0);const j=t>57.9?Math.abs(Math.sin(t*7+m.i))*20:0;
+  m.g.setAttribute('transform',`translate(${m.x} ${m.y-j}) scale(${m.s*p})`);});
+ const nb=pop(t,56.0,.5);op('nameBar',t>55.9?1:0);tr('nameBar',`translate(540 1440) scale(${nb})`);
+ conf.forEach((c,i)=>{const lt=t-58.0-c.d;if(lt<0){c.e.setAttribute('opacity',0);return;}c.e.setAttribute('opacity',1);
+  c.e.setAttribute('transform',`translate(${c.x+Math.sin(lt*3+c.ph)*40} ${-40+lt*c.sp}) rotate(${lt*200+c.ph*30})`);});
+}});
+</script>
