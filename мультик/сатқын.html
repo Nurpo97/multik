@@ -5,12 +5,12 @@
 <script type="module">
 import * as THREE from 'three';import {start,prog,lerp,rnd,subtitle,W,H,clamp} from '../lib/mult.js';
 // ---------- Дауыс уақыттары ----------
-const OFF=[0.3,4.5,12.5,20.5,28.5,36.5,46.5,54.0];
-const TXT=['Түн. Қора қақпасы ақырын ашылды. Оны кім ашты?','Ақтөс — ауылдың ең сенімді күзетшісі. Қойлар оны қатты жақсы көреді.','Бір күні ауылға бөтен ит келді. Аты — Қара. Қойлар одан қорқып, қашып кетті.','Таң атты. Екі қой жоқ! Ақтөс бірден айтты: бұл Қараның ісі!','Қараны ауылдан қуып жіберді. Ол далаға жалғыз кетті.','Бірақ сол түні Қара төбеден бәрін көрді. Ақтөс қасқырдан сүйек алып, қақпаны өзі ашты.','Қара қатты үрді! Ауыл оянды, қасқыр қашты. Сатқын табылды.','Енді ауылды Қара күзетеді. Есіңде болсын: сатқын көбіне ең жақыныңда жүреді.'];
+const OFF=[0.3,4.5,12.5,20.5,29,36.5,45.3,52.2];
+const TXT=['Түн. Қора қақпасы ақырын ашылды. Оны кім ашты?','Ақтөс — ауылдың ең сенімді күзетшісі. Қойлар оны қатты жақсы көреді.','Бір күні ауылға бөтен ит келді. Аты — Қара. Қойлар одан қорқып, қашып кетті.','Таң атты. Екі қой жоқ! Ақтөс бірден айтты: бұл Қараның ісі!','Қараны ауылдан қуып жіберді. Бәрі тынышталды. Бірақ…','Сол түні Қара төбеден бір көлеңкені көрді. Ол қасқырмен сөйлесіп, қақпаны тағы ашты. Кім ол?','Қара қатты үрді! Ауыл оянды, қасқыр қашты. Ал көлеңке қақпа жанында қалды.','Шам жанды… Бұл — Ақтөс! Аузында сүйек. Сатқын көбіне ең жақыныңда жүреді.'];
 const subs=[];
 for(let i=0;i<8;i++){const w=(await (await fetch(`../дауыс/сатқын_s${i+1}.json`)).json()).filter(x=>x.w!=='—'),src=TXT[i].split(' ').filter(x=>x!=='—');if(src.length===w.length)w.forEach((x,k)=>x.w=src[k]);let ch=[];
  const push=()=>{if(!ch.length)return;subs.push([OFF[i]+ch[0].t,OFF[i]+ch[ch.length-1].t+ch[ch.length-1].d,ch.map(x=>x.w).join(' ')]);ch=[];};
- for(const x of w){if(x.w==='—'){continue;}ch.push(x);if(ch.length>=3||/[.,!?:]$/.test(x.w))push();}push();}
+ for(const x of w){if(x.w==='—'){continue;}ch.push(x);if(ch.length>=3||/[.,!?:…]$/.test(x.w))push();}push();}
 for(let i=0;i<subs.length-1;i++)subs[i][1]=Math.min(subs[i+1][0],subs[i][1]+.35);subs[subs.length-1][1]+=1.2;
 const sub=subtitle(subs);
 
@@ -76,6 +76,10 @@ function pose(d,t,{mv=0,sp=10,wag=0,bark=0,headY=0,headX=0,sad=0,bo=0}){
 const akt=dog({c:'#F3E9D2',c2:'#C9A57A',floppy:true});mesh(new THREE.SphereGeometry(.35,12,8),'#C9A57A',akt.b,.3,1.5,-.3).scale.set(1,.6,1.4);
 const kara=dog({c:'#26262B',c2:'#3E3D45',shag:true,floppy:false});
 const wolf=dog({c:'#7D8590',c2:'#C7CBD1',s:1.2,wolf:true});wolf.wolf=true;
+// көлеңке (кім екені көрінбейді)
+const silM=new THREE.MeshBasicMaterial({color:'#06080F'});const aktMs=[];akt.g.traverse(o=>{if(o.isMesh){o.userData.m=o.material;aktMs.push(o);}});
+const sil=on=>aktMs.forEach(o=>o.material=on?silM:o.userData.m);
+const spot=new THREE.SpotLight('#FFE2A8',0,30,.45,.5,1);spot.position.set(-4,8,6);spot.target.position.set(0,1,1.2);S.add(spot);S.add(spot.target);
 // сүйек
 const bone=grp();mesh(new THREE.CylinderGeometry(.07,.07,.7,8),'#FFF8E6',bone).rotation.z=Math.PI/2;for(const x of[-.35,.35])for(const y of[-.07,.07])mesh(new THREE.SphereGeometry(.1,10,8),'#FFF8E6',bone,x,y,0);
 // қойлар
@@ -107,14 +111,14 @@ const inPen=i=>{const a=i*2.3+.4,r=1.5+(i%3)*1.3;return {x:PC[0]+Math.sin(a)*r,z
 const field=i=>({x:2+(i%4)*1.9+rnd(i)*.8,z:3+Math.floor(i/4)*2.4+rnd(i+3)*.8,h:-1.2+rnd(i+5)*.8});
 
 const fade=document.getElementById('fade'),title=document.getElementById('title');
-const CUTS=[4.5,12.5,20.5,28.5,36.5,46.5,54];
+const CUTS=[4.5,12.5,20.5,28.5,36,45,52];
 const rings=[0,1,2].map(()=>{const m=mesh(new THREE.TorusGeometry(.6,.06,8,32),mat('#FFE08A',{emissive:'#FFE08A',emissiveIntensity:1,transparent:true})) ;m.castShadow=false;return m;});
 
 start({dur:60,draw(t){
  // қиылыстағы қараю
  let f=0;for(const c of CUTS)f=Math.max(f,1-Math.min(Math.abs(t-c)/.25,1));f=Math.max(f,1-prog(t,0,.6),prog(t,59.3,.7));fade.style.opacity=f;
- title.style.color=t>50?'#C0392B':'#F2C14E';title.style.opacity=Math.min(prog(t,1.2,.5),1-prog(t,4.1,.3))+Math.min(prog(t,55,.6),1)*(1-prog(t,59.5,.5));
- red.intensity=0;yurtLight.intensity=0;doorM.emissiveIntensity=0;bone.visible=false;rings.forEach(r=>r.visible=false);wolf.g.visible=false;akt.g.visible=true;kara.g.visible=true;
+ title.style.color=t>50?'#C0392B':'#F2C14E';title.style.opacity=Math.min(prog(t,1.2,.5),1-prog(t,4.1,.3))+Math.min(prog(t,55.6,.6),1)*(1-prog(t,59.5,.5));
+ sil(false);spot.intensity=0;red.intensity=0;yurtLight.intensity=0;doorM.emissiveIntensity=0;bone.visible=false;rings.forEach(r=>r.visible=false);wolf.g.visible=false;akt.g.visible=true;kara.g.visible=true;
  sheeps.forEach(o=>o.g.visible=true);
  if(t<4.5){ // 1. Түн, қақпа ашылады
   env('night');setGate(prog(t,1.2,2.6));akt.g.visible=kara.g.visible=false;
@@ -139,40 +143,43 @@ start({dur:60,draw(t){
   pose(akt,t,{bark:u>3?1:0,headX:-.15,bo:.2});pose(kara,t,{sad:prog(u,5,1.5),bo:2});
   if(u<4)cam(L3([-3,2.4,11.5],[-2.2,2.1,10],prog(u,0,4)),[1,1.3,3]);
   else {cam(L3([2.2,2.2,4.5],[1.2,1.9,5],prog(u,4,4)),[-4,1.2,6.5]);red.intensity=lerp(0,10,prog(u,4,1));red.position.set(-2,3,7);}
- }else if(t<36.5){ // 5. Қараны қуады
+ }else if(t<36){ // 5. Қараны қуады
   env('dusk');setGate(0);const u=t-28.5;
   sheeps.forEach((o,i)=>{if(i>5){o.g.visible=false;return;}place(o,inPen(i),inPen(i).h);sheepPose(o,t,0);});
   place(akt,{x:-.5,z:1.5},face(-.5,1.5,-6,12));pose(akt,t,{bark:u<3.5?1:0,bo:.4});
   const w=walk(u,[[.3,-4,6.5],[8,-12,26]]);place(kara,w,0);pose(kara,t,{mv:w.mv,sp:6,sad:1,bo:2});
   cam(L3([4,7,2],[-4,8,18],prog(u,0,8)),L3([-4,1,7],[-11,1,24],prog(u,0,8)));
- }else if(t<46.5){ // 6. Түн. Қара төбеден көреді
-  env('night');const u=t-36.5;
+ }else if(t<45){ // 6. Түн. Қара көлеңкені көреді (кім екені белгісіз)
+  env('night');const u=t-36;sil(true);
   sheeps.forEach((o,i)=>{if(i>5){o.g.visible=false;return;}place(o,inPen(i),inPen(i).h);sheepPose(o,t,0);});
   const kp={x:8.8,z:22.5};place(kara,kp,face(kp.x,kp.z,0,0));pose(kara,t,{headX:.15,bo:2,headY:u>5?Math.sin(u*1.5)*.08:0});
-  wolf.g.visible=true;const ww=walk(u,[[0,22,-3],[3.6,3.6,2.8],[8,3.6,2.8],[10,3.6,2.8]]);place(wolf,ww,face(3.6,2.8,1,2));pose(wolf,t,{mv:ww.mv,sp:8,bo:.7});
-  const aw=walk(u,[[3.8,-.5,2.5],[4.4,1.1,2.6],[6.2,1.1,2.6],[7,0,1.2]]);place(akt,aw,aw.mv?null:(u<6.2?face(1.1,2.6,3.6,2.8):Math.PI));pose(akt,t,{mv:aw.mv,wag:u>4.4&&u<6.5?1:0,bo:.3});
-  setGate(prog(u,7.2,1.8));
-  // сүйек: қасқырдан Ақтөске
-  bone.visible=true;const pw=new THREE.Vector3(),pa=new THREE.Vector3();wolf.jaw.getWorldPosition(pw);akt.jaw.getWorldPosition(pa);wolf.g.updateMatrixWorld();akt.g.updateMatrixWorld();
-  pw.copy(wolf.head.localToWorld(new THREE.Vector3(0,-.22,.85)));pa.copy(akt.head.localToWorld(new THREE.Vector3(0,-.22,.85)));const k=prog(u,5,.9);bone.position.copy(pw.lerp(pa,k));bone.position.y-=.05;bone.rotation.y=(k<.5?wolf:akt).g.rotation.y;
-  if(u<4.5)cam(L3([11.5,6.2,30.5],[10.8,5.6,28.5],prog(u,0,4.5)),[2,.5,0]);
-  else cam(L3([-3.5,3.6,8],[-2.5,3,7],prog(u,4.5,6)),[2,1,2]);
- }else if(t<54){ // 7. Қара үреді, ауыл оянады
-  env('night');const u=t-46.5;setGate(1);
+  wolf.g.visible=true;const ww=walk(u,[[0,22,-3],[3,3.6,2.8],[9,3.6,2.8]]);place(wolf,ww,face(3.6,2.8,1,2));pose(wolf,t,{mv:ww.mv,sp:8,bo:.7});
+  const aw=walk(u,[[2.6,-.5,2.5],[3.2,1.1,2.6],[5.2,1.1,2.6],[6,0,1.2]]);place(akt,aw,aw.mv?null:(u<5.2?face(1.1,2.6,3.6,2.8):Math.PI));pose(akt,t,{mv:aw.mv,bo:.3});
+  setGate(prog(u,6.3,1.8));
+  bone.visible=true;const pw=new THREE.Vector3(),pa=new THREE.Vector3();wolf.g.updateMatrixWorld();akt.g.updateMatrixWorld();
+  pw.copy(wolf.head.localToWorld(new THREE.Vector3(0,-.22,.85)));pa.copy(akt.head.localToWorld(new THREE.Vector3(0,-.22,.85)));const k=prog(u,3.8,.9);bone.position.copy(pw.lerp(pa,k));bone.position.y-=.05;bone.rotation.y=(k<.5?wolf:akt).g.rotation.y;
+  if(u<3.6)cam(L3([11.5,6.2,30.5],[10.8,5.6,28.5],prog(u,0,3.6)),[2,.5,0]);
+  else cam(L3([-6,4.6,11],[-5,4,10],prog(u,3.6,5.4)),[1.5,1,1.8]);
+ }else if(t<52){ // 7. Қара үреді, қасқыр қашады, көлеңке қалады
+  env('night');const u=t-45;setGate(1);sil(true);
   sheeps.forEach((o,i)=>{if(i>5){o.g.visible=false;return;}place(o,inPen(i),inPen(i).h);sheepPose(o,t,0);});
-  const kw=walk(u,[[0,8.8,22.5],[2.2,4,8]]);place(kara,kw,face(4,8,1.5,2));pose(kara,t,{mv:kw.mv,sp:13,bark:u>1.2?1:0,bo:2});
+  const kw=walk(u,[[0,8.8,22.5],[2.2,4.5,6.5]]);place(kara,kw,face(4.5,6.5,0,1.2));pose(kara,t,{mv:kw.mv,sp:13,bark:u>1.2?1:0,bo:2});
   if(u>1.2&&u<5.5)rings.forEach((r,i)=>{const k=((u*1.4+i/3)%1);const p=new THREE.Vector3();kara.jaw.getWorldPosition(p);r.visible=true;r.position.set(p.x,p.y+.2,p.z);r.position.add(new THREE.Vector3(-.6,0,-1.4).multiplyScalar(k*3));r.scale.setScalar(.5+k*2.5);r.rotation.y=kara.g.rotation.y;r.material.opacity=1-k;});
   wolf.g.visible=u<5.5;const ww=walk(u,[[1.8,3.6,2.8],[4.2,24,-8]]);place(wolf,ww,face(3.6,2.8,0,0));pose(wolf,t,{mv:ww.mv,sp:14,bo:.7});
-  place(akt,{x:0,z:1.2},u<3?Math.PI:face(0,1.2,4,8));pose(akt,t,{sad:prog(u,3.5,1),bo:.3});
+  place(akt,{x:0,z:1.2},Math.PI);pose(akt,t,{bo:.3});
+  bone.visible=false;
+  doorM.emissiveIntensity=prog(u,2.5,.6)*1.2;yurtLight.intensity=prog(u,2.5,.6)*25;
+  if(u<3.6)cam(L3([15,6,3],[13,5,4],prog(u,0,3.6)),[3,1,5]);
+  else cam(L3([-2.2,.9,7.8],[-1.5,.9,6.2],prog(u,3.6,3.4)),[0,1.4,1.2]);
+ }else{ // 8. Шам жанды — бұл Ақтөс!
+  env('night');const u=t-52;setGate(1);const on=prog(u,.2,.4);sil(on<.5);
+  sheeps.forEach((o,i)=>{if(i>5){o.g.visible=false;return;}place(o,inPen(i),inPen(i).h);sheepPose(o,t,0);});
+  place(kara,{x:3.5,z:4},face(3.5,4,0,1.2));pose(kara,t,{bark:u>2&&u<3.2?1:0,bo:2});
+  const tr=prog(u,1,1);place(akt,{x:0,z:1.2},lerp(Math.PI,face(0,1.2,-1.6,6),tr));pose(akt,t,{sad:prog(u,3,1.2),headX:-.1,bo:.3});
   bone.visible=true;const pa=new THREE.Vector3();akt.g.updateMatrixWorld();pa.copy(akt.head.localToWorld(new THREE.Vector3(0,-.22,.85)));bone.position.copy(pa);bone.position.y-=.05;bone.rotation.y=akt.g.rotation.y;
-  doorM.emissiveIntensity=prog(u,1.8,.6)*1.2;yurtLight.intensity=prog(u,1.8,.6)*40;
-  if(u<3.6)cam(L3([13,4.5,14],[11,3.5,10],prog(u,0,3.6)),[3,1,4]);
-  else {cam(L3([2.8,1.9,5.6],[2,1.6,4.4],prog(u,3.6,3.9)),[0,1.4,1.2]);red.intensity=lerp(0,12,prog(u,3.8,.8));red.position.set(1.5,3,3.5);}
- }else{ // 8. Енді Қара күзетеді
-  env('sunrise');const u=t-54;setGate(0);akt.g.visible=false;
-  sheeps.forEach((o,i)=>{if(i>5){o.g.visible=false;return;}const p=field(i);place(o,p,p.h);sheepPose(o,t,0);});
-  place(kara,{x:-.5,z:2.2},.4);pose(kara,t,{wag:1,headX:-.1,headY:Math.sin(t*.7)*.25,bo:2});
-  const a=lerp(-.3,.5,prog(u,0,6));cam([Math.sin(a)*7-.5,lerp(1.8,4.5,prog(u,0,6)),Math.cos(a)*7+2.2],[-.5,1.4,2.2]);
+  doorM.emissiveIntensity=1.2;yurtLight.intensity=25;spot.intensity=on*60;
+  red.intensity=lerp(0,12,prog(u,3,1));red.position.set(1.5,3,3.5);
+  cam(L3([-3,2.4,8],[-1.9,2,5.8],prog(u,0,5)),L3([.5,1.2,1.5],[0,2,1.2],prog(u,0,4)));
  }
  sun.target.position.set(0,0,0);R.render(S,C);sub(t);}});
 </script>
