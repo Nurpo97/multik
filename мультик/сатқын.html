@@ -1,0 +1,178 @@
+<!doctype html><html lang="kk"><meta charset="utf-8"><meta name="viewport" content="width=device-width"><link rel="stylesheet" href="../lib/base.css">
+<script type="importmap">{"imports":{"three":"../node_modules/three/build/three.module.min.js"}}</script><body>
+<div id="fade" style="position:absolute;inset:0;background:#000;z-index:6;opacity:0"></div>
+<div id="title" style="position:absolute;left:70px;right:70px;top:300px;text-align:center;font:900 120px/1 M;color:#F2C14E;z-index:5;opacity:0;letter-spacing:6px">САТҚЫН</div>
+<script type="module">
+import * as THREE from 'three';import {start,prog,lerp,rnd,subtitle,W,H,clamp} from '../lib/mult.js';
+// ---------- Дауыс уақыттары ----------
+const OFF=[0.3,4.5,12.5,20.5,28.5,36.5,46.5,54.0];
+const TXT=['Түн. Қора қақпасы ақырын ашылды. Оны кім ашты?','Ақтөс — ауылдың ең сенімді күзетшісі. Қойлар оны қатты жақсы көреді.','Бір күні ауылға бөтен ит келді. Аты — Қара. Қойлар одан қорқып, қашып кетті.','Таң атты. Екі қой жоқ! Ақтөс бірден айтты: бұл Қараның ісі!','Қараны ауылдан қуып жіберді. Ол далаға жалғыз кетті.','Бірақ сол түні Қара төбеден бәрін көрді. Ақтөс қасқырдан сүйек алып, қақпаны өзі ашты.','Қара қатты үрді! Ауыл оянды, қасқыр қашты. Сатқын табылды.','Енді ауылды Қара күзетеді. Есіңде болсын: сатқын көбіне ең жақыныңда жүреді.'];
+const subs=[];
+for(let i=0;i<8;i++){const w=(await (await fetch(`../дауыс/сатқын_s${i+1}.json`)).json()).filter(x=>x.w!=='—'),src=TXT[i].split(' ').filter(x=>x!=='—');if(src.length===w.length)w.forEach((x,k)=>x.w=src[k]);let ch=[];
+ const push=()=>{if(!ch.length)return;subs.push([OFF[i]+ch[0].t,OFF[i]+ch[ch.length-1].t+ch[ch.length-1].d,ch.map(x=>x.w).join(' ')]);ch=[];};
+ for(const x of w){if(x.w==='—'){continue;}ch.push(x);if(ch.length>=3||/[.,!?:]$/.test(x.w))push();}push();}
+for(let i=0;i<subs.length-1;i++)subs[i][1]=Math.min(subs[i+1][0],subs[i][1]+.35);subs[subs.length-1][1]+=1.2;
+const sub=subtitle(subs);
+
+// ---------- Сахна ----------
+const R=new THREE.WebGLRenderer({antialias:true,preserveDrawingBuffer:true});R.setPixelRatio(1);R.setSize(W,H,false);R.shadowMap.enabled=true;R.shadowMap.type=THREE.PCFSoftShadowMap;document.body.prepend(R.domElement);
+const S=new THREE.Scene();S.fog=new THREE.Fog('#000',40,140);S.background=new THREE.Color();const C=new THREE.PerspectiveCamera(40,W/H,.3,400);
+const hemi=new THREE.HemisphereLight('#fff','#556',1.4);S.add(hemi);
+const sun=new THREE.DirectionalLight('#fff',2.4);sun.castShadow=true;sun.shadow.mapSize.set(2048,2048);Object.assign(sun.shadow.camera,{left:-40,right:40,top:40,bottom:-40,far:160});sun.shadow.bias=-.0006;S.add(sun);S.add(sun.target);
+const red=new THREE.PointLight('#ff3a2a',0,18,1.5);S.add(red);
+const mat=(c,o={})=>new THREE.MeshStandardMaterial({color:c,roughness:.8,...o});
+const mesh=(geo,m,par,x=0,y=0,z=0)=>{const o=new THREE.Mesh(geo,m.isMaterial?m:mat(m));o.position.set(x,y,z);o.castShadow=o.receiveShadow=true;(par||S).add(o);return o;};
+const grp=(par,x=0,y=0,z=0)=>{const g=new THREE.Group();g.position.set(x,y,z);(par||S).add(g);return g;};
+
+// жер, жол, шөп, таулар
+const ground=mesh(new THREE.CircleGeometry(200,64),'#7FA35A');ground.rotation.x=-Math.PI/2;
+const HC=[10,-8,28],HR=11; // төбе
+mesh(new THREE.SphereGeometry(HR,48,32),'#6E9450',null,...HC);
+const hillY=(x,z)=>{const d=Math.hypot(x-HC[0],z-HC[2]);return Math.max(0,Math.sqrt(Math.max(0,HR*HR-d*d))+HC[1]);};
+const path=mesh(new THREE.BoxGeometry(3,.08,40),'#B59A6A',null,0,.04,20);
+for(let i=0;i<260;i++){const a=rnd(i)*Math.PI*2,r=8+rnd(i+.5)*70,x=Math.cos(a)*r,z=Math.sin(a)*r;if(Math.abs(x)<2.5&&z>0)continue;
+ const k=mesh(new THREE.ConeGeometry(.18+rnd(i+.2)*.2,.5+rnd(i+.3)*.6,5),i%3?'#5F8A3E':'#8DB04F',null,x,hillY(x,z)+.25,z);k.castShadow=false;}
+for(let i=0;i<14;i++){const a=i/14*Math.PI*2+.2,r=120+rnd(i)*20,h=18+rnd(i+1)*22;const m=mesh(new THREE.ConeGeometry(14+rnd(i+2)*10,h,6),'#56708C',null,Math.cos(a)*r,h/2,Math.sin(a)*r);m.castShadow=false;}
+// ай және жұлдыздар
+const moon=mesh(new THREE.SphereGeometry(6,32,16),mat('#FFF1C2',{emissive:'#F2C14E',emissiveIntensity:1}),null,-40,55,-110);moon.castShadow=false;
+const sg=new THREE.BufferGeometry(),sp=[];for(let i=0;i<500;i++){const a=rnd(i+9)*Math.PI*2,e=.15+rnd(i+19)*1.2;sp.push(Math.cos(a)*Math.cos(e)*180,Math.sin(e)*180,Math.sin(a)*Math.cos(e)*180);}
+sg.setAttribute('position',new THREE.Float32BufferAttribute(sp,3));const stars=new THREE.Points(sg,new THREE.PointsMaterial({color:'#fff',size:1.2,fog:false}));S.add(stars);
+
+// киіз үй
+const Y=grp(null,-11,0,-7);mesh(new THREE.CylinderGeometry(3.2,3.2,2.4,32),'#EFE7D6',Y,0,1.2,0);mesh(new THREE.ConeGeometry(3.6,2,32),'#E4D9C2',Y,0,3.4,0);
+mesh(new THREE.TorusGeometry(3.22,.12,8,40),'#C0392B',Y,0,1.9,0).rotation.x=Math.PI/2;mesh(new THREE.CylinderGeometry(.6,.6,.3,16),'#8A5A3A',Y,0,4.4,0);
+const doorM=mat('#C0392B',{emissive:'#FFB347',emissiveIntensity:0});const door=mesh(new THREE.BoxGeometry(1.2,1.8,.2),doorM,Y,0,.9,3.15);Y.rotation.y=.6;
+const yurtLight=new THREE.PointLight('#FFB347',0,14,1.4);yurtLight.position.set(-9,1.5,-4);S.add(yurtLight);
+
+// қора (қоршау) және қақпа
+const PC=[0,-6],PR=6;
+for(let i=0;i<22;i++){const a=i/22*Math.PI*2;const x=PC[0]+Math.sin(a)*PR,z=PC[1]+Math.cos(a)*PR;if(Math.abs(x)<1.7&&z>-1)continue;mesh(new THREE.CylinderGeometry(.14,.16,1.8,8),'#7A5232',null,x,.9,z);
+ const a2=(i+.5)/22*Math.PI*2;if(Math.abs(PC[0]+Math.sin(a2)*PR)<1.9&&PC[1]+Math.cos(a2)*PR>-1)continue;for(const h of[.7,1.4]){const r=mesh(new THREE.BoxGeometry(.1,.14,PR*2*Math.sin(Math.PI/22)+.1),'#946640',null,PC[0]+Math.sin(a2)*PR*.99,h,PC[1]+Math.cos(a2)*PR*.99);r.rotation.y=a2;}}
+const gate=[];for(const s of[-1,1]){const p=grp(null,s*1.65,0,-.2);const d=grp(p);for(const h of[.45,.95,1.45])mesh(new THREE.BoxGeometry(1.55,.18,.1),'#A8743F',d,-s*.8,h,0);mesh(new THREE.BoxGeometry(.12,1.5,.12),'#7A5232',d,-s*1.5,.9,0);mesh(new THREE.BoxGeometry(1.7,.12,.1),'#7A5232',d,-s*.8,.95,0).rotation.z=s*.75;p.userData.s=s;gate.push(p);}
+const setGate=k=>gate.forEach(p=>p.rotation.y=p.userData.s*-k*1.7);
+
+// ---------- Кейіпкерлер ----------
+const blink=(t,o)=>((t+o)%3.6)<.13?.1:1;
+function dog({c,c2,s=1,wolf=false,shag=false,floppy=false}){
+ const g=grp(),b=grp(g,0,0,0),eyeM=wolf?mat('#FFD34D',{emissive:'#FFC21A',emissiveIntensity:.0}):mat('#fff');
+ mesh(new THREE.SphereGeometry(1,24,16),c,b,0,1.15*s,0).scale.set(.62*s,.6*s,1.05*s);
+ mesh(new THREE.SphereGeometry(1,20,12),c2,b,0,1.0*s,.1*s).scale.set(.5*s,.45*s,.8*s);
+ if(shag)for(let i=0;i<9;i++)mesh(new THREE.ConeGeometry(.16*s,.45*s,5),c,b,(rnd(i+40)-.5)*.6*s,1.65*s,(i/8-.5)*1.6*s).rotation.x=-.5;
+ const head=grp(b,0,1.75*s,.95*s);mesh(new THREE.SphereGeometry(.5*s,24,16),c,head);
+ mesh(new THREE.BoxGeometry(.42*s,.3*s,.6*s),c2,head,0,-.08*s,.45*s);mesh(new THREE.SphereGeometry(.1*s,12,8),'#111',head,0,.04*s,.76*s);
+ const jaw=grp(head,0,-.2*s,.2*s);mesh(new THREE.BoxGeometry(.36*s,.1*s,.55*s),c2,jaw,0,-.04*s,.25*s);mesh(new THREE.BoxGeometry(.28*s,.04*s,.4*s),'#C94F5A',jaw,0,.02*s,.22*s);
+ const eyes=grp(head,0,.15*s,.33*s);for(const x of[-.2,.2]){mesh(new THREE.SphereGeometry(.13*s,16,12),eyeM,eyes,x*s,0,0);mesh(new THREE.SphereGeometry(.07*s,12,8),'#111',eyes,x*s*1.05,0,.1*s);}
+ const ears=[];for(const x of[-1,1]){const e=grp(head,x*.3*s,.38*s,-.05*s);const m=mesh(new THREE.ConeGeometry(.17*s,.45*s,4),c,e,0,.2*s,0);if(floppy){e.rotation.z=x*1.9;}ears.push(e);}
+ const tail=grp(b,0,1.3*s,-1*s);mesh(new THREE.CylinderGeometry(.06*s,.12*s,.9*s,8),c,tail,0,.4*s,0);tail.rotation.x=-.6;if(wolf){tail.children[0].scale.set(1.8,1.2,1.8);tail.rotation.x=-2.2;}
+ const legs=[];for(const [x,z] of[[-1,1],[1,1],[-1,-1],[1,-1]]){const l=grp(b,x*.33*s,.95*s,z*.6*s);mesh(new THREE.CylinderGeometry(.11*s,.09*s,.9*s,8),c,l,0,-.45*s,0);mesh(new THREE.SphereGeometry(.13*s,10,8),c2,l,0,-.9*s,.04*s);legs.push(l);}
+ return {g,b,head,jaw,eyes,ears,tail,legs,eyeM,s,floppy};}
+function pose(d,t,{mv=0,sp=10,wag=0,bark=0,headY=0,headX=0,sad=0,bo=0}){
+ d.legs.forEach((l,i)=>l.rotation.x=Math.sin(t*sp+(i==0||i==3?0:Math.PI))*.7*mv);
+ d.b.position.y=Math.abs(Math.sin(t*sp))*.12*mv*d.s;
+ d.tail.rotation.z=Math.sin(t*14)*.6*wag;if(!d.wolf)d.tail.rotation.x=lerp(-.6,.5,sad);
+ d.jaw.rotation.x=bark?Math.max(0,Math.sin(t*16))*.6*bark:0;
+ d.head.rotation.set(headX+sad*.35,headY,0);d.eyes.scale.y=blink(t,bo);
+ if(d.floppy)d.ears.forEach((e,i)=>e.rotation.z=(i?-1:1)*(1.9+sad*.3));else d.ears.forEach((e,i)=>e.rotation.z=(i?-1:1)*sad*1.1);}
+const akt=dog({c:'#F3E9D2',c2:'#C9A57A',floppy:true});mesh(new THREE.SphereGeometry(.35,12,8),'#C9A57A',akt.b,.3,1.5,-.3).scale.set(1,.6,1.4);
+const kara=dog({c:'#26262B',c2:'#3E3D45',shag:true,floppy:false});
+const wolf=dog({c:'#7D8590',c2:'#C7CBD1',s:1.2,wolf:true});wolf.wolf=true;
+// сүйек
+const bone=grp();mesh(new THREE.CylinderGeometry(.07,.07,.7,8),'#FFF8E6',bone).rotation.z=Math.PI/2;for(const x of[-.35,.35])for(const y of[-.07,.07])mesh(new THREE.SphereGeometry(.1,10,8),'#FFF8E6',bone,x,y,0);
+// қойлар
+function sheep(i){const g=grp(),b=grp(g);for(let k=0;k<6;k++)mesh(new THREE.SphereGeometry(.42,14,10),'#F7F5EF',b,(rnd(i*7+k)-.5)*.5,.95+rnd(i*3+k)*.25,(k/5-.5)*1.0);
+ const head=grp(b,0,1.05,.75);mesh(new THREE.BoxGeometry(.38,.45,.5),'#3B3A40',head);for(const x of[-.12,.12])mesh(new THREE.SphereGeometry(.06,8,6),'#fff',head,x,.08,.26);
+ const legs=[];for(const [x,z] of[[-1,1],[1,1],[-1,-1],[1,-1]]){const l=grp(b,x*.2,.7,z*.35);mesh(new THREE.CylinderGeometry(.06,.06,.7,6),'#3B3A40',l,0,-.35,0);legs.push(l);}return {g,b,head,legs,i};}
+const sheeps=[...Array(8)].map((_,i)=>sheep(i));
+function sheepPose(o,t,mv,sp=12){o.legs.forEach((l,k)=>l.rotation.x=Math.sin(t*sp+(k==0||k==3?0:Math.PI)+o.i)*.6*mv);o.b.position.y=Math.abs(Math.sin(t*sp+o.i))*.1*mv;o.head.rotation.x=mv?0:.3+Math.sin(t*1.3+o.i)*.25;}
+
+// ---------- Көмекшілер ----------
+// жол бойымен жүру: keys=[[t,x,z],...]
+function walk(t,keys){if(t<=keys[0][0])return {x:keys[0][1],z:keys[0][2],h:null,mv:0};
+ for(let i=0;i<keys.length-1;i++){const [t0,x0,z0]=keys[i],[t1,x1,z1]=keys[i+1];if(t<t1){const k=prog(t,t0,t1-t0),mv=(x0==x1&&z0==z1)?0:clamp(Math.min((t-t0)/.35,(t1-t)/.35));return {x:lerp(x0,x1,k),z:lerp(z0,z1,k),h:(x0==x1&&z0==z1)?null:Math.atan2(x1-x0,z1-z0),mv};}}
+ const l=keys[keys.length-1];return {x:l[1],z:l[2],h:null,mv:0};}
+const face=(x,z,tx,tz)=>Math.atan2(tx-x,tz-z);
+function place(o,p,h){o.g.position.set(p.x,hillY(p.x,p.z),p.z);o.g.rotation.y=p.h??h;}
+const ENV={
+ night:{sky:'#14213D',fog:[30,120],hemi:['#7F96D9','#24304A',.95],sun:['#AFC2FF',1.3,[-30,40,-60]],moon:1},
+ day:{sky:'#9BD3F2',fog:[60,170],hemi:['#ffffff','#6E7F5C',1.4],sun:['#FFF1D6',2.5,[30,50,25]],moon:0},
+ dawn:{sky:'#F3B5A0',fog:[45,150],hemi:['#FFD9C9','#6B5A6E',1.1],sun:['#FFB08A',2,[-50,18,30]],moon:0},
+ dusk:{sky:'#E98A4C',fog:[40,140],hemi:['#FFC79A','#5A3F4E',1],sun:['#FF8A3D',2,[50,12,40]],moon:0},
+ sunrise:{sky:'#FFD08A',fog:[50,160],hemi:['#FFF1D0','#6E6A5C',1.3],sun:['#FFC870',2.4,[-40,25,40]],moon:0}};
+function env(n){const e=ENV[n];S.background.set(e.sky);S.fog.color.set(e.sky);S.fog.near=e.fog[0];S.fog.far=e.fog[1];hemi.color.set(e.hemi[0]);hemi.groundColor.set(e.hemi[1]);hemi.intensity=e.hemi[2];
+ sun.color.set(e.sun[0]);sun.intensity=e.sun[1];sun.position.set(...e.sun[2]);moon.visible=stars.visible=!!e.moon;wolf.eyeM.emissiveIntensity=e.moon?1.6:0;}
+const cam=(p,l)=>{C.position.set(...p);C.lookAt(...l);};
+const L3=(a,b,k)=>a.map((v,i)=>lerp(v,b[i],k));
+// қойлардың қорадағы орындары
+const inPen=i=>{const a=i*2.3+.4,r=1.5+(i%3)*1.3;return {x:PC[0]+Math.sin(a)*r,z:PC[1]+Math.cos(a)*r,h:a*1.7};};
+const field=i=>({x:2+(i%4)*1.9+rnd(i)*.8,z:3+Math.floor(i/4)*2.4+rnd(i+3)*.8,h:-1.2+rnd(i+5)*.8});
+
+const fade=document.getElementById('fade'),title=document.getElementById('title');
+const CUTS=[4.5,12.5,20.5,28.5,36.5,46.5,54];
+const rings=[0,1,2].map(()=>{const m=mesh(new THREE.TorusGeometry(.6,.06,8,32),mat('#FFE08A',{emissive:'#FFE08A',emissiveIntensity:1,transparent:true})) ;m.castShadow=false;return m;});
+
+start({dur:60,draw(t){
+ // қиылыстағы қараю
+ let f=0;for(const c of CUTS)f=Math.max(f,1-Math.min(Math.abs(t-c)/.25,1));f=Math.max(f,1-prog(t,0,.6),prog(t,59.3,.7));fade.style.opacity=f;
+ title.style.color=t>50?'#C0392B':'#F2C14E';title.style.opacity=Math.min(prog(t,1.2,.5),1-prog(t,4.1,.3))+Math.min(prog(t,55,.6),1)*(1-prog(t,59.5,.5));
+ red.intensity=0;yurtLight.intensity=0;doorM.emissiveIntensity=0;bone.visible=false;rings.forEach(r=>r.visible=false);wolf.g.visible=false;akt.g.visible=true;kara.g.visible=true;
+ sheeps.forEach(o=>o.g.visible=true);
+ if(t<4.5){ // 1. Түн, қақпа ашылады
+  env('night');setGate(prog(t,1.2,2.6));akt.g.visible=kara.g.visible=false;
+  sheeps.forEach((o,i)=>{place(o,inPen(i),inPen(i).h);sheepPose(o,t,0);});
+  cam(L3([3.2,1.5,6.5],[1.6,1.3,3.8],prog(t,0,4.5)),[0,1,-1]);
+ }else if(t<12.5){ // 2. Ақтөс — сенімді күзетші
+  env('day');setGate(0);const u=t-4.5;
+  place(akt,{x:-.5,z:2.2},.5);pose(akt,t,{wag:1,headY:Math.sin(t*.8)*.3,bo:0});
+  kara.g.visible=false;
+  sheeps.forEach((o,i)=>{const p=field(i);if(i===0){const w=walk(u,[[1.5,p.x,p.z],[3.5,.6,3.2]]);place(o,w,-1.6);sheepPose(o,t,w.mv);}else{place(o,p,p.h);sheepPose(o,t,0);}});
+  const a=lerp(.2,1.1,prog(u,0,8));cam([Math.sin(a)*10+1,lerp(5,3.2,prog(u,0,8)),Math.cos(a)*10+3],[1,1,3]);
+ }else if(t<20.5){ // 3. Бөтен ит келеді, қойлар қашады
+  env('day');setGate(0);const u=t-12.5;
+  const w=walk(u,[[0,-20,9],[4.5,-6,6]]);place(kara,w,1.3);pose(kara,t,{mv:w.mv,sp:9,headY:w.mv?0:Math.sin(t)*.3,bo:1.1});
+  place(akt,{x:-.5,z:2.2},face(-.5,2.2,w.x,w.z));pose(akt,t,{headX:-.1,bo:.3});
+  sheeps.forEach((o,i)=>{const p=field(i),k=prog(u,3.5+i*.12,2.2);const q={x:p.x+k*7,z:p.z-k*1.5};place(o,q,k>0&&k<1?Math.PI/2:p.h);sheepPose(o,t,k>0&&k<1?1:0,14);});
+  cam(L3([-12,3.6,18],[-6,3.2,15],prog(u,0,8)),[lerp(w.x+2,0,prog(u,4,3)),1,lerp(w.z,5,prog(u,4,3))]);
+ }else if(t<28.5){ // 4. Таң. Екі қой жоқ. Ақтөс Қараны көрсетеді
+  env('dawn');setGate(1);const u=t-20.5;
+  sheeps.forEach((o,i)=>{if(i>5){o.g.visible=false;return;}place(o,inPen(i),inPen(i).h);sheepPose(o,t,0);});
+  place(akt,{x:1,z:3},face(1,3,-4,6.5));place(kara,{x:-4,z:6.5},face(-4,6.5,1,3));
+  pose(akt,t,{bark:u>3?1:0,headX:-.15,bo:.2});pose(kara,t,{sad:prog(u,5,1.5),bo:2});
+  if(u<4)cam(L3([-3,2.4,11.5],[-2.2,2.1,10],prog(u,0,4)),[1,1.3,3]);
+  else {cam(L3([2.2,2.2,4.5],[1.2,1.9,5],prog(u,4,4)),[-4,1.2,6.5]);red.intensity=lerp(0,10,prog(u,4,1));red.position.set(-2,3,7);}
+ }else if(t<36.5){ // 5. Қараны қуады
+  env('dusk');setGate(0);const u=t-28.5;
+  sheeps.forEach((o,i)=>{if(i>5){o.g.visible=false;return;}place(o,inPen(i),inPen(i).h);sheepPose(o,t,0);});
+  place(akt,{x:-.5,z:1.5},face(-.5,1.5,-6,12));pose(akt,t,{bark:u<3.5?1:0,bo:.4});
+  const w=walk(u,[[.3,-4,6.5],[8,-12,26]]);place(kara,w,0);pose(kara,t,{mv:w.mv,sp:6,sad:1,bo:2});
+  cam(L3([4,7,2],[-4,8,18],prog(u,0,8)),L3([-4,1,7],[-11,1,24],prog(u,0,8)));
+ }else if(t<46.5){ // 6. Түн. Қара төбеден көреді
+  env('night');const u=t-36.5;
+  sheeps.forEach((o,i)=>{if(i>5){o.g.visible=false;return;}place(o,inPen(i),inPen(i).h);sheepPose(o,t,0);});
+  const kp={x:8.8,z:22.5};place(kara,kp,face(kp.x,kp.z,0,0));pose(kara,t,{headX:.15,bo:2,headY:u>5?Math.sin(u*1.5)*.08:0});
+  wolf.g.visible=true;const ww=walk(u,[[0,22,-3],[3.6,3.6,2.8],[8,3.6,2.8],[10,3.6,2.8]]);place(wolf,ww,face(3.6,2.8,1,2));pose(wolf,t,{mv:ww.mv,sp:8,bo:.7});
+  const aw=walk(u,[[3.8,-.5,2.5],[4.4,1.1,2.6],[6.2,1.1,2.6],[7,0,1.2]]);place(akt,aw,aw.mv?null:(u<6.2?face(1.1,2.6,3.6,2.8):Math.PI));pose(akt,t,{mv:aw.mv,wag:u>4.4&&u<6.5?1:0,bo:.3});
+  setGate(prog(u,7.2,1.8));
+  // сүйек: қасқырдан Ақтөске
+  bone.visible=true;const pw=new THREE.Vector3(),pa=new THREE.Vector3();wolf.jaw.getWorldPosition(pw);akt.jaw.getWorldPosition(pa);wolf.g.updateMatrixWorld();akt.g.updateMatrixWorld();
+  pw.copy(wolf.head.localToWorld(new THREE.Vector3(0,-.22,.85)));pa.copy(akt.head.localToWorld(new THREE.Vector3(0,-.22,.85)));const k=prog(u,5,.9);bone.position.copy(pw.lerp(pa,k));bone.position.y-=.05;bone.rotation.y=(k<.5?wolf:akt).g.rotation.y;
+  if(u<4.5)cam(L3([11.5,6.2,30.5],[10.8,5.6,28.5],prog(u,0,4.5)),[2,.5,0]);
+  else cam(L3([-3.5,3.6,8],[-2.5,3,7],prog(u,4.5,6)),[2,1,2]);
+ }else if(t<54){ // 7. Қара үреді, ауыл оянады
+  env('night');const u=t-46.5;setGate(1);
+  sheeps.forEach((o,i)=>{if(i>5){o.g.visible=false;return;}place(o,inPen(i),inPen(i).h);sheepPose(o,t,0);});
+  const kw=walk(u,[[0,8.8,22.5],[2.2,4,8]]);place(kara,kw,face(4,8,1.5,2));pose(kara,t,{mv:kw.mv,sp:13,bark:u>1.2?1:0,bo:2});
+  if(u>1.2&&u<5.5)rings.forEach((r,i)=>{const k=((u*1.4+i/3)%1);const p=new THREE.Vector3();kara.jaw.getWorldPosition(p);r.visible=true;r.position.set(p.x,p.y+.2,p.z);r.position.add(new THREE.Vector3(-.6,0,-1.4).multiplyScalar(k*3));r.scale.setScalar(.5+k*2.5);r.rotation.y=kara.g.rotation.y;r.material.opacity=1-k;});
+  wolf.g.visible=u<5.5;const ww=walk(u,[[1.8,3.6,2.8],[4.2,24,-8]]);place(wolf,ww,face(3.6,2.8,0,0));pose(wolf,t,{mv:ww.mv,sp:14,bo:.7});
+  place(akt,{x:0,z:1.2},u<3?Math.PI:face(0,1.2,4,8));pose(akt,t,{sad:prog(u,3.5,1),bo:.3});
+  bone.visible=true;const pa=new THREE.Vector3();akt.g.updateMatrixWorld();pa.copy(akt.head.localToWorld(new THREE.Vector3(0,-.22,.85)));bone.position.copy(pa);bone.position.y-=.05;bone.rotation.y=akt.g.rotation.y;
+  doorM.emissiveIntensity=prog(u,1.8,.6)*1.2;yurtLight.intensity=prog(u,1.8,.6)*40;
+  if(u<3.6)cam(L3([13,4.5,14],[11,3.5,10],prog(u,0,3.6)),[3,1,4]);
+  else {cam(L3([2.8,1.9,5.6],[2,1.6,4.4],prog(u,3.6,3.9)),[0,1.4,1.2]);red.intensity=lerp(0,12,prog(u,3.8,.8));red.position.set(1.5,3,3.5);}
+ }else{ // 8. Енді Қара күзетеді
+  env('sunrise');const u=t-54;setGate(0);akt.g.visible=false;
+  sheeps.forEach((o,i)=>{if(i>5){o.g.visible=false;return;}const p=field(i);place(o,p,p.h);sheepPose(o,t,0);});
+  place(kara,{x:-.5,z:2.2},.4);pose(kara,t,{wag:1,headX:-.1,headY:Math.sin(t*.7)*.25,bo:2});
+  const a=lerp(-.3,.5,prog(u,0,6));cam([Math.sin(a)*7-.5,lerp(1.8,4.5,prog(u,0,6)),Math.cos(a)*7+2.2],[-.5,1.4,2.2]);
+ }
+ sun.target.position.set(0,0,0);R.render(S,C);sub(t);}});
+</script>
