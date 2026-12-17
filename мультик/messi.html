@@ -1,8 +1,8 @@
 <!doctype html><html lang="kk"><meta charset="utf-8"><meta name="viewport" content="width=device-width"><link rel="stylesheet" href="../lib/base.css">
 <style>
-#ttl{position:absolute;left:60px;right:60px;top:285px;text-align:center;z-index:6;color:#fff;transform-origin:50% 50%}
+#ttl{position:absolute;left:60px;right:60px;top:360px;text-align:center;z-index:6;color:#fff;transform-origin:50% 50%}
 #ttl b{display:block;font:900 108px/1.04 M;color:#FFD21F;letter-spacing:-2px}
-#ttl i{display:block;font:900 70px/1.1 M;font-style:normal}
+#ttl i{display:block;font:900 62px/1.1 M;font-style:normal}
 #ttl.dark i{color:#0B2545}#ttl.dark b{color:#0B2545}
 .lbl{font-family:M;font-weight:900;fill:#0B2545}
 </style>
@@ -79,6 +79,9 @@
 </g>
 <g id="ball"><use href="#ballDef" transform="scale(46)"/></g>
 <g id="nameBar" opacity="0"><rect x="-330" y="-55" width="660" height="110" rx="55" fill="#FFD21F"/><text y="22" text-anchor="middle" font-family="M" font-weight="900" font-size="60" fill="#0B2545">ЛИОНЕЛЬ МЕССИҰЛЫ</text></g>
+<g id="outro" opacity="0"><rect width="1080" height="1920" fill="url(#night)"/><g id="oBeams" opacity=".6"><path d="M120 120L0 1500L330 1500Z" fill="url(#beam)"/><path d="M960 120L750 1500L1080 1500Z" fill="url(#beam)"/></g>
+ <g id="cards"></g><g id="oMap" opacity="0"><path id="oKz" fill="#F4FCFF" stroke="#FFD21F" stroke-width="7" stroke-linejoin="round"/><g id="oStars"></g></g>
+ <g id="typer" opacity="0"><rect x="-430" y="-75" width="860" height="150" rx="75" fill="#fff"/><path d="M-360 -30H-300V20H-330L-350 40V20H-360Z" fill="#00AFCA"/><text id="typeT" x="-270" y="22" font-family="M" font-weight="900" font-size="60" fill="#0B2545"></text><rect id="caret" y="-38" width="8" height="76" fill="#00AFCA"/></g></g>
 <g id="confetti"></g>
 </svg>
 <div id="ttl"></div>
@@ -129,9 +132,9 @@ const team=tpos.map(([x,y,s],i)=>{const g=mk('g',{opacity:0},$('team'));g.innerH
 // конфетти
 const conf=[];for(let i=0;i<70;i++)conf.push({e:mk('rect',{width:18,height:30,rx:4,fill:['#FFD21F','#00AFCA','#fff','#75AADB'][i%4]},$('confetti')),x:rnd(i)*1080,sp:300+rnd(i+50)*300,ph:rnd(i+99)*10,d:rnd(i+7)*1.2});
 // тақырыптар
-const heads=[[0.3,4.3,'<b>МЕССИ</b><i>ҚАЗАҚСТАНДА ТУСА?</i>'],[4.5,7.2,'<b>8 × АЛТЫН ДОП</b>'],[7.25,9.0,'<b>ӘЛЕМ</b><i>ЧЕМПИОНЫ</i>'],[9.1,13.3,'<i>МИЛЛИОНДАҒАН</i><b>ЖАНКҮЙЕР</b>'],[13.6,17.3,'<i>ТУҒАН ЖЕРІ</i><b>АРГЕНТИНА</b>',1],
+const heads=[[0.3,4.3,'<b>МЕССИ</b><i>ҚАЗАҚСТАНДА ДҮНИЕГЕ КЕЛСЕ?</i>'],[4.8,7.2,'<b>8 × АЛТЫН ДОП</b>'],[7.25,9.0,'<b>ӘЛЕМ</b><i>ЧЕМПИОНЫ</i>'],[9.1,13.3,'<i>МИЛЛИОНДАҒАН</i><b>ЖАНКҮЙЕР</b>'],[13.6,17.3,'<i>ДҮНИЕГЕ КЕЛГЕН ЖЕРІ</i><b>АРГЕНТИНА</b>',1],
  [17.6,22.2,'<i>АЛ ЕГЕР...</i><b>ҚАЗАҚСТАН?</b>'],[22.2,38.0,'<i>МЕССИ ҚАЙ</i><b>ҚАЛАДАН?</b>'],[38.0,43.3,'<i>ӘР ҚАЛАНЫҢ</i><b>ӨЗ ЖҰЛДЫЗЫ</b>'],[43.4,46.0,'<i>ӘР ҚАЛАНЫҢ</i><b>ӨЗ ЖҰЛДЫЗЫ</b>'],[46.0,50.2,'<i>СІЗ ҚАЙ</i><b>ҚАЛАДАНСЫЗ?</b>'],[50.3,54.4,'<i>КӨП ЖАЗЫЛҒАН ҚАЛА —</i><b>МЕССИДІҢ ҚАЛАСЫ</b>'],
- [54.6,57.8,'<i>КЕЛЕСІ МЕССИ —</i><b>СІЗДІҢ ҚАЛАДАН</b>'],[57.9,62.5,'<i>ҚАЗАҚСТАН ҚҰРАМАСЫН</i><b>БІРГЕ ҚҰРАЙЫҚ!</b>']];
+ [54.6,57.8,'<i>КЕЛЕСІ МЕССИ —</i><b>СІЗДІҢ ҚАЛАДАН</b>'],[57.9,60.9,'<i>ҚАЗАҚСТАН ҚҰРАМАСЫН</i><b>ҚҰРАЙЫҚ!</b>'],[61.0,73.1,'<i>КЕЛЕСІ ҚАЙ ОЙЫНШЫ</i><b>ҚАЗАҚСТАНДА?</b>'],[73.3,75.9,'<i>ӨЗ ҚАЛАҢДЫ</i><b>ЖАЗЫП КЕТ!</b>'],[76.0,80.5,'<i>МЕССИ — СЕНІҢ</i><b>ҚАЛАҢНАН!</b>']];
 let lastH=-1;const H=$("ttl");
 function head(t){let k=heads.findIndex(h=>t>=h[0]&&t<h[1]);if(k<0){H.style.opacity=0;return;}const h=heads[k];
  if(k!==lastH){const same=lastH>=0&&heads[lastH][2]===h[2];H.innerHTML=h[2];H.className=h[3]?'dark':'';lastH=k;}
@@ -146,7 +149,19 @@ const sg=document.createElement('div');sg.style.cssText='position:absolute;left:
 function sub(t){const s=subs.find(s=>t>=s[0]&&t<s[1]);if(!s){sd.style.opacity=0;return;}
  const ws=s[3];sd.innerHTML=ws.map(w=>`<span style="color:${t>=w.t?'#FFD21F':'#fff'}">${w.w}</span>`).join(' ');sd.style.opacity=Math.min(prog(t,s[0],.12),1);}
 const speaking=t=>words.some(w=>t>=w.t&&t<w.t+w.d);
-const DUR=62.5;
+// соңы: келесі ойыншы
+const PL=[['РОНАЛДУ',7,'#D7263D'],['МБАППЕ',10,'#1D3B8B'],['ХОЛАНД',9,'#6CABDD'],['ЛАМИН ЯМАЛ',19,'#A50044']];
+const plT=words.filter(w=>w.p===19&&!/^(ма|ме|па)\?$/.test(w.w)&&w.w!=='Әлде');const plOn=[plT[0].t,plT[1].t,plT[2].t,plT[3].t];
+const cards=PL.map(([n,num,c],i)=>{const g=mk('g',{opacity:0},$('cards'));const fr=mk('rect',{x:-210,y:-250,width:420,height:500,rx:40,fill:'#fff',stroke:'#FFD21F','stroke-width':0},g);
+ mk('path',{d:'M-120 -170L-50 -195Q0 -165 50 -195L120 -170L160 -90L105 -60V90H-105V-60L-160 -90Z',fill:c},g);
+ const nt=mk('text',{y:40,'text-anchor':'middle','font-family':'M','font-weight':900,'font-size':110,fill:'#fff'},g);nt.textContent=num;
+ const q=mk('text',{y:-60,'text-anchor':'middle','font-family':'M','font-weight':900,'font-size':0,fill:'#FFD21F'},g);
+ const nm=mk('text',{y:185,'text-anchor':'middle','font-family':'M','font-weight':900,'font-size':n.length>8?50:62,fill:'#0B2545'},g);nm.textContent=n;
+ return {g,fr,x:i%2?770:310,y:i<2?850:1290,i};});
+$('oKz').setAttribute('d',KZ);
+const oStars=CITIES.map(([n,x,y])=>{const u=mk('use',{href:'#star',fill:'#FFD21F',stroke:'#0B2545','stroke-width':.08},$('oStars'));return {u,x,y};});
+const typeCities=['Алматы','Шымкент','Тараз','Ақтөбе','Астана','Орал'];
+const DUR=80.5;
 start({dur:DUR,fps:30,draw(t){
  head(t);sub(t);
  // фон
@@ -187,7 +202,7 @@ start({dur:DUR,fps:30,draw(t){
  const cupP=pop(t,7.3,.6);op('cup',t>7.1&&t<9.0?1-prog(t,8.6,.4):0);tr('cup',`translate(540 ${lerp(1500,1180,cupP)}) scale(${.9*cupP}) rotate(${Math.sin(t*4)*2})`);
  // Аргентина
  const aIn=pop(t,13.5,.7),aOut=prog(t,18.8,1.0);op('arG',t>13.3?(1-aOut):0);
- tr('arG',`translate(${540*(1-aIn)+lerp(0,-240,aOut)} ${960*(1-aIn)+lerp(0,520,aOut)}) scale(${aIn*lerp(1,.45,aOut)})`);
+ tr('arG',`translate(0 ${70*aIn}) translate(${540*(1-aIn)+lerp(0,-240,aOut)} ${960*(1-aIn)+lerp(0,520,aOut)}) scale(${aIn*lerp(1,.45,aOut)})`);
  const rp=pop(t,14.6,.5);tr('ros',`translate(${ROS[0]} ${ROS[1]}) scale(${rp*(1+.12*Math.sin(t*6))}) rotate(${t*30})`);
  $('rosT').setAttribute('x',ROS[0]+50);$('rosT').setAttribute('y',ROS[1]+14);$('rosT').textContent='Росарио';op('rosT',prog(t,14.8,.3));
  // ұшу доғасы
@@ -224,7 +239,21 @@ start({dur:DUR,fps:30,draw(t){
  team.forEach(m=>{const p=pop(t,55.0+m.i*.22,.5);m.g.setAttribute('opacity',t>55?Math.min(1,p):0);const j=t>57.9?Math.abs(Math.sin(t*7+m.i))*20:0;
   m.g.setAttribute('transform',`translate(${m.x} ${m.y-j}) scale(${m.s*p})`);});
  const nb=pop(t,56.0,.5);op('nameBar',t>55.9?1:0);tr('nameBar',`translate(540 1440) scale(${nb})`);
- conf.forEach((c,i)=>{const lt=t-58.0-c.d;if(lt<0){c.e.setAttribute('opacity',0);return;}c.e.setAttribute('opacity',1);
+
+ // соңы
+ const oIn=prog(t,60.6,.6);op('outro',oIn);
+ const cOut=prog(t,72.9,.5);
+ cards.forEach(c=>{const p=pop(t,61.3+c.i*.25,.5),on=plOn[c.i],hl=prog(t,on-.05,.25)*(1-prog(t,(plOn[c.i+1]||73)-.1,.3));
+  c.g.setAttribute('opacity',t>61.3?Math.min(1,p)*(1-cOut):0);c.fr.setAttribute('stroke-width',hl*16);
+  const dim=t>plOn[0]-.1&&hl<.5?.55:1;c.g.setAttribute('opacity',(t>61.3?Math.min(1,p)*(1-cOut):0)*(t>plOn[0]-.1&&t<72.9?Math.max(dim,hl):1));
+  c.g.setAttribute('transform',`translate(${c.x} ${c.y+Math.sin(t*2+c.i)*8-cOut*200}) scale(${.82*p+hl*.1}) rotate(${hl*Math.sin(t*9)*3})`);});
+ const mp=pop(t,73.3,.7);op('oMap',t>73.2?Math.min(1,mp):0);tr('oMap',`translate(540 ${880}) scale(${.9*mp}) translate(-540 -870)`);
+ oStars.forEach((s,i)=>{const k=(1+.25*Math.sin(t*6+i))*pop(t,73.5+i*.06,.4);s.u.setAttribute('transform',`translate(${s.x} ${s.y}) scale(${24*k}) rotate(${t*40+i*20})`);});
+ const ty=pop(t,74.0,.5);op('typer',t>73.9?Math.min(1,ty):0);tr('typer',`translate(540 ${1330}) scale(${ty})`);
+ if(t>74.3){const per=1.6,k=Math.floor((t-74.3)/per),ph=(t-74.3)%per,c=typeCities[k%typeCities.length];const n=Math.min(c.length,Math.floor(ph/.09));
+  $('typeT').textContent=c.slice(0,ph>1.35?Math.max(0,c.length-Math.floor((ph-1.35)/.04)):n);}else $('typeT').textContent='';
+ $('caret').setAttribute('x',-270+$('typeT').getComputedTextLength()+8);op('caret',Math.floor(t*3)%2?1:0);
+ conf.forEach((c,i)=>{const lt=(t>75.9?t-76.0:t-58.0)-c.d;if(lt<0){c.e.setAttribute('opacity',0);return;}c.e.setAttribute('opacity',1);
   c.e.setAttribute('transform',`translate(${c.x+Math.sin(lt*3+c.ph)*40} ${-40+lt*c.sp}) rotate(${lt*200+c.ph*30})`);});
 }});
 </script>
