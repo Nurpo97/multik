@@ -1,0 +1,53 @@
+<!doctype html><html lang="kk"><meta charset="utf-8"><link rel="stylesheet" href="../lib/base.css">
+<style>#ttl{position:absolute;left:40px;right:40px;top:340px;text-align:center;z-index:6}#ttl b{display:block;font:900 170px/1 M;color:#FFD21F;letter-spacing:-3px}#ttl i{display:block;font:900 96px/1.1 M;color:#fff;font-style:normal}
+#cta{position:absolute;left:0;right:0;top:1715px;text-align:center;z-index:6}#cta span{display:inline-block;background:#FFD21F;color:#0B2545;font:900 64px M;padding:22px 54px;border-radius:70px}</style>
+<body><svg viewBox="0 0 1080 1920"><defs>
+ <linearGradient id="night" x2="0" y2="1"><stop stop-color="#06122B"/><stop offset=".55" stop-color="#0E3570"/><stop offset="1" stop-color="#145BA8"/></linearGradient>
+ <linearGradient id="arsky" x2="0" y2="1"><stop stop-color="#5FBF86"/><stop offset="1" stop-color="#E3F4E8"/></linearGradient>
+ <linearGradient id="kzsky" x2="0" y2="1"><stop stop-color="#0098B8"/><stop offset=".6" stop-color="#00AFCA"/><stop offset="1" stop-color="#7FDCEB"/></linearGradient>
+ <radialGradient id="gold" cx=".35" cy=".3" r=".8"><stop stop-color="#FFF4B0"/><stop offset=".45" stop-color="#FFD21F"/><stop offset="1" stop-color="#B88400"/></radialGradient>
+ <linearGradient id="beam" x2="0" y2="1"><stop stop-color="#fff" stop-opacity=".35"/><stop offset="1" stop-color="#fff" stop-opacity="0"/></linearGradient>
+ <clipPath id="torsoClip"><rect x="-115" y="-70" width="230" height="245" rx="80"/></clipPath>
+ <path id="star" d="M0 -1L.2245 -.309L.951 -.309L.3633 .118L.5878 .809L0 .382L-.5878 .809L-.3633 .118L-.951 -.309L-.2245 -.309Z"/>
+ <g id="ballDef"><circle r="1" fill="#fff" stroke="#0B2545" stroke-width=".06"/><path d="M0 -.32L.3 -.1L.19 .26L-.19 .26L-.3 -.1Z" fill="#0B2545"/><path d="M0 -1L0 -.32M.3 -.1L.92 -.3M.19 .26L.55 .8M-.19 .26L-.55 .8M-.3 -.1L-.92 -.3" stroke="#0B2545" stroke-width=".06"/><path d="M-.15 -.98L.15 -.98L0 -.85ZM.85 -.5L.98 -.15L.8 -.25ZM-.85 -.5L-.98 -.15L-.8 -.25Z" fill="#0B2545"/></g>
+ <g id="gballDef"><circle r="1" fill="url(#gold)"/><path d="M0 -.32L.3 -.1L.19 .26L-.19 .26L-.3 -.1Z" fill="#B88400" opacity=".7"/><path d="M0 -1L0 -.32M.3 -.1L.92 -.3M.19 .26L.55 .8M-.19 .26L-.55 .8M-.3 -.1L-.92 -.3" stroke="#B88400" stroke-width=".05" opacity=".7"/><ellipse cx="-.35" cy="-.45" rx=".22" ry=".12" fill="#fff" opacity=".7" transform="rotate(-35 -.35 -.45)"/></g>
+</defs>
+<rect width="1080" height="1920" fill="url(#kzsky)"/>
+<g id="sun" transform="translate(540 1260) scale(.9)"></g>
+<g transform="translate(540 830) scale(.82) translate(-540 -870)"><path id="kz" fill="#F4FCFF" stroke="#FFD21F" stroke-width="7" stroke-linejoin="round" opacity=".95"/><g id="st"></g><g id="ky"><use href="#star" transform="scale(40)" fill="#FFD21F" stroke="#0B2545" stroke-width=".05"/></g><g id="kyM"><rect x="-105" y="-42" width="210" height="84" rx="42" fill="#75AADB" stroke="#fff" stroke-width="6"/><text y="17" text-anchor="middle" font-family="M" font-weight="900" font-size="46" fill="#fff">МЕССИ</text></g></g>
+<g transform="translate(540 1335) scale(1.0)"><g id="hero">
+ <ellipse cx="0" cy="335" rx="150" ry="22" fill="#000" opacity=".28"/>
+ <rect x="-108" y="150" width="216" height="80" rx="20" fill="#0B2545"/>
+ <g id="legL"><rect x="-80" y="200" width="54" height="80" rx="24" fill="#E7B68D"/><rect x="-82" y="250" width="58" height="70" rx="14" class="sock" fill="#D7263D"/><ellipse cx="-58" cy="325" rx="44" ry="20" fill="#111"/></g>
+ <g id="legR"><rect x="26" y="200" width="54" height="80" rx="24" fill="#E7B68D"/><rect x="24" y="250" width="58" height="70" rx="14" class="sock" fill="#D7263D"/><ellipse cx="58" cy="325" rx="44" ry="20" fill="#111"/></g>
+ <g id="armL"><rect x="-160" y="-50" width="58" height="120" rx="26" class="sleeve" fill="#D7263D"/><rect x="-153" y="40" width="44" height="120" rx="22" fill="#E7B68D"/><circle cx="-131" cy="165" r="26" fill="#E7B68D"/></g>
+ <g id="armR"><rect x="102" y="-50" width="58" height="120" rx="26" class="sleeve" fill="#D7263D"/><rect x="109" y="40" width="44" height="120" rx="22" fill="#E7B68D"/><circle cx="131" cy="165" r="26" fill="#E7B68D"/></g>
+ <g clip-path="url(#torsoClip)">
+  <g id="jAR"><rect x="-115" y="-70" width="230" height="245" fill="#D7263D"/><rect x="-115" y="-70" width="40" height="245" fill="#0E7A3E"/><path d="M-40 -70L0 -30L40 -70" stroke="#FFD21F" stroke-width="10" fill="none"/><text y="95" text-anchor="middle" font-family="M" font-weight="900" font-size="120" fill="#fff">7</text></g>
+  <g id="jKZ" opacity="0"><rect x="-115" y="-70" width="230" height="245" fill="#00AFCA"/><path d="M-115 -10Q0 30 115 -10V10Q0 50 -115 10Z" fill="#FFD21F"/><text y="120" text-anchor="middle" font-family="M" font-weight="900" font-size="120" fill="#FFD21F">7</text></g>
+ </g>
+ <rect x="-28" y="-95" width="56" height="40" fill="#D9A47A"/>
+ <g id="head">
+  <circle cy="-200" r="125" fill="#E7B68D"/><circle cx="-124" cy="-195" r="24" fill="#D9A47A"/><circle cx="124" cy="-195" r="24" fill="#D9A47A"/>
+  <path d="M-124 -210Q-135 -330 -40 -352Q30 -372 95 -335Q140 -300 124 -210Q112 -262 70 -275Q10 -290 -50 -272Q-105 -262 -124 -210Z" fill="#1E1410"/><path d="M-40 -352Q20 -395 90 -350Q40 -358 -40 -352Z" fill="#1E1410"/>
+  
+  <path d="M-80 -232L-30 -228M30 -228L80 -232" stroke="#1E1410" stroke-width="13" stroke-linecap="round"/>
+  <g id="eyes"><ellipse cx="-50" cy="-195" rx="15" ry="18" fill="#1A1A1A"/><ellipse cx="50" cy="-195" rx="15" ry="18" fill="#1A1A1A"/><circle cx="-45" cy="-201" r="5" fill="#fff"/><circle cx="55" cy="-201" r="5" fill="#fff"/></g>
+  <path d="M-12 -170Q0 -140 12 -170" stroke="#C98F66" stroke-width="7" fill="none" stroke-linecap="round"/>
+  <ellipse id="mouth" cy="-118" rx="32" ry="10" fill="#7A2E2E"/></g>
+</g>
+</g>
+<g transform="translate(860 1230) rotate(-10)"><text text-anchor="middle" font-family="M" font-weight="900" font-size="110" fill="#D7263D">СИУУ!</text></g>
+</svg><div id="ttl"><b>РОНАЛДУ</b><i>ҚАЙ ҚАЛАДАН?</i></div><div id="cta"><span>Қалаңызды жазыңыз 👇</span></div>
+<script type="module">
+import {start} from '../lib/mult.js';import {KZ,CITIES} from './messi_geo.js';
+const $=i=>document.getElementById(i),NS='http://www.w3.org/2000/svg',mk=(t,a,p)=>{const e=document.createElementNS(NS,t);for(const k in a)e.setAttribute(k,a[k]);p.append(e);return e;};
+$('kz').setAttribute('d',KZ);
+for(const [n,x,y] of CITIES){if(n==='Қызылорда'){$('ky').setAttribute('transform',`translate(${x} ${y})`);$('kyM').setAttribute('transform',`translate(${x+20} ${y-90}) scale(.85)`);continue;}mk('use',{href:'#star',fill:'#FFD21F',stroke:'#0B2545','stroke-width':.08,transform:`translate(${x} ${y}) scale(20)`},$('st'));}
+for(let k=0;k<32;k++)mk('path',{d:'M-14 -230L0 -330L14 -230Z',fill:'#FFD21F',opacity:.9,transform:`rotate(${k*360/32})`},$('sun'));
+mk('circle',{r:210,fill:'#FFD21F',opacity:.95},$('sun'));
+// Сиуу позасы
+$('armL').setAttribute('transform','rotate(40 -131 -30)');$('armR').setAttribute('transform','rotate(-40 131 -30)');
+$('mouth').setAttribute('ry',22);
+start({dur:1,draw(){}});
+</script>
