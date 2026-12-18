@@ -45,7 +45,7 @@
  <text id="rosT" class="lbl" font-size="52"></text></g>
 <path id="arc" fill="none" stroke="#fff" stroke-width="8" stroke-dasharray="4 26" stroke-linecap="round"/>
 <g id="flyBall"><use href="#ballDef" transform="scale(40)"/></g>
-<g id="kzG" opacity="0"><path id="kzP" fill="#F4FCFF" stroke="#FFD21F" stroke-width="7" stroke-linejoin="round"/><g id="stars"></g></g>
+<g id="kzG" opacity="0"><path id="kzP" fill="#F4FCFF" stroke="#FFD21F" stroke-width="7" stroke-linejoin="round"/><g id="stars"></g><g id="kyM" opacity="0"><rect x="-105" y="-42" width="210" height="84" rx="42" fill="#75AADB" stroke="#fff" stroke-width="6"/><text y="17" text-anchor="middle" font-family="M" font-weight="900" font-size="46" fill="#fff">МЕССИ</text></g></g>
 <g id="card"></g>
 <g id="bubbles"></g>
 <!-- финал -->
@@ -80,11 +80,14 @@
 <g id="ball"><use href="#ballDef" transform="scale(46)"/></g>
 <g id="siuu" opacity="0"><text text-anchor="middle" font-family="M" font-weight="900" font-size="120" fill="#FFD21F">СИУУ!</text></g>
 <g id="nameBar" opacity="0"><rect x="-450" y="-55" width="900" height="110" rx="55" fill="#FFD21F"/><text y="20" text-anchor="middle" font-family="M" font-weight="900" font-size="54" fill="#0B2545">КРИШТИАНУ РОНАЛДҰЛЫ</text></g>
+<g id="schema" opacity="0"><rect width="1080" height="1920" fill="#0F5A2E"/>
+ <g fill="none" stroke="#fff" stroke-width="6" opacity=".7"><rect x="90" y="640" width="900" height="900" rx="10"/><path d="M90 640H990"/><path d="M340 1540V1400H740V1540M450 1540V1490H630V1490V1540"/><path d="M340 640V780H740V640"/><circle cx="540" cy="640" r="110"/></g>
+ <g id="schP"></g><text id="f433" x="540" y="975" text-anchor="middle" font-family="M" font-weight="900" font-size="64" fill="#FFD21F">4 – 3 – 3</text></g>
 <g id="outro" opacity="0"><rect width="1080" height="1920" fill="url(#night)"/><g id="oBeams" opacity=".6"><path d="M120 120L0 1500L330 1500Z" fill="url(#beam)"/><path d="M960 120L750 1500L1080 1500Z" fill="url(#beam)"/></g>
- <g id="cards"></g><g id="oMap" opacity="0"><path id="oKz" fill="#F4FCFF" stroke="#FFD21F" stroke-width="7" stroke-linejoin="round"/><g id="oStars"></g></g>
+ <g id="cards"></g><g id="oMap" opacity="0"><path id="oKz" fill="#F4FCFF" stroke="#FFD21F" stroke-width="7" stroke-linejoin="round"/><g id="oStars"></g><g id="okyM" opacity="0"><rect x="-105" y="-42" width="210" height="84" rx="42" fill="#75AADB" stroke="#fff" stroke-width="6"/><text y="17" text-anchor="middle" font-family="M" font-weight="900" font-size="46" fill="#fff">МЕССИ</text></g></g>
  <g id="typer" opacity="0"><rect x="-430" y="-75" width="860" height="150" rx="75" fill="#fff"/><path d="M-360 -30H-300V20H-330L-350 40V20H-360Z" fill="#00AFCA"/><text id="typeT" x="-270" y="22" font-family="M" font-weight="900" font-size="60" fill="#0B2545"></text><rect id="caret" y="-38" width="8" height="76" fill="#00AFCA"/></g></g>
 <g id="intro"><rect width="1080" height="1920" fill="url(#kzsky)"/><g id="iMap"><path id="iKz" fill="#F4FCFF" stroke="#FFD21F" stroke-width="7" stroke-linejoin="round"/><g id="iStars"></g>
- <g id="kyz"><use href="#star" transform="scale(60)" fill="#FFD21F" stroke="#0B2545" stroke-width=".05"/></g><text id="kyzT" class="lbl" font-size="58" text-anchor="middle">Қызылорда</text></g>
+ <g id="kyz"><use href="#star" transform="scale(95)" fill="#FFD21F" stroke="#0B2545" stroke-width=".05"/></g><text id="kyzT" class="lbl" font-size="58" text-anchor="middle">Қызылорда</text><g id="kyzM" opacity="0"><rect x="-105" y="-42" width="210" height="84" rx="42" fill="#75AADB" stroke="#fff" stroke-width="6"/><text y="17" text-anchor="middle" font-family="M" font-weight="900" font-size="46" fill="#fff">МЕССИ</text></g></g>
  <g id="j10"><path d="M-120 -170L-50 -195Q0 -165 50 -195L120 -170L160 -90L105 -60V90H-105V-60L-160 -90Z" fill="#fff" stroke="#0B2545" stroke-width="10" stroke-linejoin="round"/><rect x="-60" y="-180" width="36" height="270" fill="#75AADB"/><rect x="24" y="-180" width="36" height="270" fill="#75AADB"/><text y="40" text-anchor="middle" font-family="M" font-weight="900" font-size="110" fill="#0B2545">10</text></g>
  <g id="j7"><path d="M-120 -170L-50 -195Q0 -165 50 -195L120 -170L160 -90L105 -60V90H-105V-60L-160 -90Z" fill="#D7263D"/><text y="45" text-anchor="middle" font-family="M" font-weight="900" font-size="130" fill="#fff">7</text></g></g>
 <g id="confetti"></g>
@@ -168,10 +171,17 @@ const cards=PL.map(([n,num,c],i)=>{const g=mk('g',{opacity:0},$('cards'));const 
  const nm=mk('text',{y:185,'text-anchor':'middle','font-family':'M','font-weight':900,'font-size':n.length>8?50:62,fill:'#0B2545'},g);nm.textContent=n;
  return {g,fr,x:i%2?770:310,y:i<2?850:1290,i};});
 $('oKz').setAttribute('d',KZ);
-const oStars=CITIES.map(([n,x,y])=>{const u=mk('use',{href:'#star',fill:'#FFD21F',stroke:'#0B2545','stroke-width':.08},$('oStars'));return {u,x,y};});
+const oStars=CITIES.map(([n,x,y])=>{if(n==='Қызылорда')$('okyM').dataset.xy=x+','+y;const u=mk('use',{href:'#star',fill:'#FFD21F',stroke:'#0B2545','stroke-width':.08},$('oStars'));return {u,x,y};});
 const typeCities=['Алматы','Шымкент','Тараз','Ақтөбе','Астана','Орал'];
 const iStars=CITIES.filter(c=>c[0]!=='Қызылорда').map(([n,x,y])=>{const u=mk('use',{href:'#star',fill:'#fff',stroke:'#0B2545','stroke-width':.08,transform:`translate(${x} ${y}) scale(16)`},$('iStars'));return u;});
 const KY=CITIES.find(c=>c[0]==='Қызылорда');
+// 4-3-3: шабуыл жоғарыға
+const SP=[[540,1450,1,'',0],[210,1270,2,'',1],[420,1300,4,'',1],[660,1300,5,'',1],[870,1270,3,'',1],[290,1060,6,'',2],[540,1100,8,'',2],[790,1060,14,'',2],[220,820,11,'',3],[540,760,7,'РОНАЛДУ',4],[860,820,10,'МЕССИ',5]];
+const sch=SP.map(([x,y,n,nm,row],i)=>{const g=mk('g',{opacity:0},$('schP'));const star=nm?mk('use',{href:'#star',fill:'#FFD21F',opacity:.9,transform:'scale(95)'},g):null;
+ mk('circle',{r:nm?62:50,fill:nm==='МЕССИ'?'#75AADB':nm?'#D7263D':(i===0?'#FFD21F':'#00AFCA'),stroke:'#fff','stroke-width':7},g);
+ const tx=mk('text',{y:nm?20:17,'text-anchor':'middle','font-family':'M','font-weight':900,'font-size':nm?58:48,fill:i===0?'#0B2545':'#fff'},g);tx.textContent=n;
+ if(nm){mk('rect',{x:-120,y:72,width:240,height:62,rx:31,fill:'#FFD21F'},g);const l=mk('text',{y:116,'text-anchor':'middle','font-family':'M','font-weight':900,'font-size':40,fill:'#0B2545'},g);l.textContent=nm;}
+ return {g,x,y,row,star,nm};});
 const DUR=TL.dur;
 start({dur:DUR,fps:30,draw(tR){
  const t=warp(tR);head(t);sub(tR);
@@ -179,7 +189,7 @@ start({dur:DUR,fps:30,draw(tR){
  op('intro',1-prog(t,-0.45,.45));$('intro').style.display=t<0.05?'':'none';
  const im=pop(t,-6.8,.6);tr('iMap',`translate(540 ${880}) scale(${.93*im}) translate(-540 -870)`);
  tr('kyz',`translate(${KY[1]} ${KY[2]}) scale(${pop(t,-6.3,.5)*(1+.12*Math.sin(t*6))}) rotate(${t*30})`);
- $('kyzT').setAttribute('x',KY[1]);$('kyzT').setAttribute('y',KY[2]+120);op('kyzT',prog(t,-6.0,.3));
+ $('kyzT').setAttribute('x',KY[1]);$('kyzT').setAttribute('y',KY[2]+150);tr('kyzM',`translate(${KY[1]+250} ${KY[2]}) scale(${pop(t,-5.0,.5)})`);op('kyzM',t>-5.0?1:0);op('kyzT',prog(t,-6.0,.3));
  const j10=pop(t,-5.6,.5),jOut=prog(t,-3.3,.5);tr('j10',`translate(${KY[1]+lerp(0,-700,jOut)} ${KY[2]-170}) scale(${.55*j10}) rotate(${Math.sin(t*3)*6-jOut*40})`);
  const j7=pop(t,-2.9,.6);tr('j7',`translate(${lerp(1400,540,j7)} 1330) scale(${1.0*j7}) rotate(${Math.sin(t*3)*5})`);
  // фон
@@ -244,7 +254,10 @@ start({dur:DUR,fps:30,draw(tR){
   s.s.setAttribute('transform',`scale(${sc}) rotate(${active?t*40:0})`);s.s.setAttribute('fill',lit>.5?'#FFD21F':'#fff');
   s.g.setAttribute('transform',`translate(${s.x} ${s.y})`);
   const lo=s.feat?(active?prog(t,s.on,.3):0):(t>=s.on?prog(t,s.on,.25)*(1-prog(t,s.on+1.1,.4)):0);s.lb.setAttribute('opacity',lo);
-  s.lb.setAttribute('y',-sc-10);s.lb.setAttribute('font-size',active?50:40);}
+  s.lb.setAttribute('y',-sc-10);s.lb.setAttribute('font-size',active?50:40);
+  if(s.n==='Түркістан'){s.lb.setAttribute('x',150);s.lb.setAttribute('y',60);}
+  if(s.n==='Қызылорда'){const b=pop(t,20.6,.5);s.s.setAttribute('transform',`scale(${36*b*(1+.1*Math.sin(t*5))}) rotate(${t*25})`);s.s.setAttribute('fill','#FFD21F');s.lb.setAttribute('opacity',0);
+   tr('kyM',`translate(${s.x+20} ${s.y-95}) scale(${.8*pop(t,21.0,.5)})`);op('kyM',t>21?1:0);}}
  // карточка
  for(const n in feat){const [a,b,k]=feat[n];const c=cardG[k];const p=pop(t,a,.5),o=1-prog(t,b-.1,.3);c.g.setAttribute('opacity',t>a&&t<b+.3?o:0);
   c.g.setAttribute('transform',`translate(540 ${lerp(1500,1330,p)}) scale(${.85+.15*p})`);
@@ -260,15 +273,22 @@ start({dur:DUR,fps:30,draw(tR){
   m.g.setAttribute('transform',`translate(${m.x} ${m.y-j}) scale(${m.s*p})`);});
  const nb=pop(t,56.0,.5);op('nameBar',t>55.9?1:0);tr('nameBar',`translate(540 1440) scale(${nb})`);
 
+ // схема
+ const sIn=prog(t,58.0,.4);op('schema',sIn*(1-prog(t,60.65,.3)));$('schema').style.display=t>57.9&&t<61.1?'':'none';
+ sch.forEach(p=>{const a=58.3+p.row*.32,k=pop(t,a,.45);p.g.setAttribute('opacity',t>a?1:0);
+  const pulse=p.nm?1+.06*Math.sin(t*7):1;p.g.setAttribute('transform',`translate(${p.x} ${p.y}) scale(${k*pulse})`);
+  if(p.star)p.star.setAttribute('transform',`scale(${95*prog(t,a+.2,.4)}) rotate(${t*30})`);});
+ op('f433',prog(t,58.2,.3));
  // соңы
- const oIn=prog(t,60.6,.6);op('outro',oIn);
+ const oIn=prog(t,60.7,.4);op('outro',oIn);
  const cOut=prog(t,72.9,.5);
  cards.forEach(c=>{const p=pop(t,61.3+c.i*.25,.5),on=plOn[c.i],hl=prog(t,on-.05,.25)*(1-prog(t,(plOn[c.i+1]||73)-.1,.3));
   c.g.setAttribute('opacity',t>61.3?Math.min(1,p)*(1-cOut):0);c.fr.setAttribute('stroke-width',hl*16);
   const dim=t>plOn[0]-.1&&hl<.5?.55:1;c.g.setAttribute('opacity',(t>61.3?Math.min(1,p)*(1-cOut):0)*(t>plOn[0]-.1&&t<72.9?Math.max(dim,hl):1));
   c.g.setAttribute('transform',`translate(${c.x} ${c.y+Math.sin(t*2+c.i)*8-cOut*200}) scale(${.82*p+hl*.1}) rotate(${hl*Math.sin(t*9)*3})`);});
  const mp=pop(t,73.3,.7);op('oMap',t>73.2?Math.min(1,mp):0);tr('oMap',`translate(540 ${880}) scale(${.9*mp}) translate(-540 -870)`);
- oStars.forEach((s,i)=>{const k=(1+.25*Math.sin(t*6+i))*pop(t,73.5+i*.06,.4);s.u.setAttribute('transform',`translate(${s.x} ${s.y}) scale(${24*k}) rotate(${t*40+i*20})`);});
+ oStars.forEach((s,i)=>{const k=(1+.25*Math.sin(t*6+i))*pop(t,73.5+i*.06,.4)*(s.x===KY[1]?1.6:1);s.u.setAttribute('transform',`translate(${s.x} ${s.y}) scale(${24*k}) rotate(${t*40+i*20})`);});
+ tr('okyM',`translate(${KY[1]+20} ${KY[2]-95}) scale(${.8*pop(t,74.2,.5)})`);op('okyM',t>74.2?1:0);
  const ty=pop(t,74.0,.5);op('typer',t>73.9?Math.min(1,ty):0);tr('typer',`translate(540 ${1330}) scale(${ty})`);
  if(t>74.3){const per=1.6,k=Math.floor((t-74.3)/per),ph=(t-74.3)%per,c=typeCities[k%typeCities.length];const n=Math.min(c.length,Math.floor(ph/.09));
   $('typeT').textContent=c.slice(0,ph>1.35?Math.max(0,c.length-Math.floor((ph-1.35)/.04)):n);}else $('typeT').textContent='';
