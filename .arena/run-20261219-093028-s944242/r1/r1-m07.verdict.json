@@ -1,0 +1,11 @@
+{
+  "match": "r1-m07",
+  "scores": {
+    "a002": {"correctness": 8, "completeness": 8, "specificity": 8, "robustness": 9, "clarity": 8, "fatal": false},
+    "a010": {"correctness": 8, "completeness": 9, "specificity": 9, "robustness": 9, "clarity": 8, "fatal": false}
+  },
+  "winner": "a010",
+  "reason": "Both fixed every attack and keep the apple facts carefully hedged, but a010 has a real set-up-and-payoff twist (a 'guest' who turns out to be a distant descendant, shown through a shezhire, with scene 5 deliberately misleading), plus an exact on-screen text and subtitle layout and fallback rules, while a002's twist (pulling back to reveal Almaty) is weak and it never says how subtitles work.",
+  "survived": ["twist given away early in scene 5: moved to the end, with scene 5 now misleading", "picture said child instead of grandchild: replaced by a shezhire with a long multi-generation line", "overclaim 'атасы — Қазақстаннан': now 'still grows in Kazakhstan's mountains', other countries listed", "more than 3 words on screen: caption only for the first 1.2 s, then the subtitle, never both", "several main motions in one shot: secondary motions now timed after the main one", "voice lines too long: cut to at most 1.8 words per second"],
+  "standing": {"a002": ["scene 8 still has two character motions at once (turning to camera and waving), minor"], "a010": []}
+}

@@ -1,0 +1,11 @@
+{
+  "match": "r1-m08",
+  "scores": {
+    "a005": {"correctness": 8, "completeness": 9, "specificity": 9, "robustness": 8, "clarity": 8, "fatal": false},
+    "a006": {"correctness": 8, "completeness": 9, "specificity": 9, "robustness": 9, "clarity": 8, "fatal": false}
+  },
+  "winner": "a006",
+  "reason": "Both fixed every attack on timing, safe zone and motion, but a006's twist keeps the answer hidden until scene 7 (scene 6 only asks the question) and ends on a role reversal, whereas a005 states the key fact on screen and in the voice in scene 6 and its twist is mostly the tree coming alive.",
+  "survived": ["twist given away in scene 6 and ending on the conservation call (fixed: scene 6 is now only a question, the ending is the bow)", "several main motions per scene (fixed: one named motion per scene, the rest only static poses)", "yellow outside the palette (fixed with a per-element colour table)", "hook voice line too long for 3 s (fixed with a 4-word line, a backup line and a fixed 3,0 s hook)", "undefined extra apples (fixed: faceless props)"],
+  "standing": {"a005": ["partly standing: the ancestor fact ('Сиверс алмасы', 'негізгі атасы') is stated in scene 6 before the twist, so only the tree coming alive is a surprise"], "a006": []}
+}

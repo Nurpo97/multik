@@ -1,0 +1,21 @@
+{
+  "match": "r1-m02",
+  "scores": {
+    "a003": {"correctness": 8, "completeness": 9, "specificity": 8, "robustness": 9, "clarity": 9, "fatal": false},
+    "a009": {"correctness": 7, "completeness": 9, "specificity": 9, "robustness": 8, "clarity": 8, "fatal": false}
+  },
+  "winner": "a003",
+  "reason": "a003 genuinely fixed all six attacks and has no new layout errors, while a009's fix for the scene-1 start position creates a new one: the 420 px character centred at y 520 sits under the y≈420 caption at 0.2 s, and its closing line 'Тегің — Қазақстаннан' overstates a Tian Shan–wide origin, the same overclaim a003 was attacked for and fixed.",
+  "survived": [
+    "twist given away early: Almaty is now hidden until scene 7 and the title is neutral",
+    "scene 7 multi-motion: split into scene 7 (lights) and scene 8 (head on shoulder)",
+    "scene 4 voice too long: cut to 4 words, timings recomputed per scene",
+    "palette beyond 3 colours: background, night sky and city lights now defined as shades of the 3",
+    "character placement in scenes 5-8 and emblem corner: fixed positions, peaks below y 420",
+    "Almaty overclaim in voice: now 'ата-тегі осы таулардан басталған', with a Tian Shan hedge in the facts"
+  ],
+  "standing": {
+    "a003": [],
+    "a009": ["new: hook caption at y≈420 overlaps Жылтыр's face (centre y 520, height 420) from 0.2 s until it lands at 0.8 s", "closing voice/text 'Тегің — Қазақстаннан' states the Tian Shan-wide ancestor as specifically Kazakh"]
+  }
+}

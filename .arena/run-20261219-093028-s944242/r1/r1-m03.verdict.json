@@ -1,0 +1,11 @@
+{
+  "match": "r1-m03",
+  "scores": {
+    "a001": {"correctness": 9, "completeness": 9, "specificity": 9, "robustness": 9, "clarity": 8, "fatal": false},
+    "a014": {"correctness": 9, "completeness": 9, "specificity": 8, "robustness": 8, "clarity": 9, "fatal": false}
+  },
+  "winner": "a001",
+  "reason": "Both revisions fixed their fact errors, but a001 fixes all seven attacks cleanly: it maps every element to exactly three colours, budgets voice words per scene and keeps one main motion per scene. a014 still widens its palette with white, black and two dark shades, and its twist scene has two motions in a row.",
+  "survived": ["false Almaty-name causal claim removed", "'all world apples' overclaim narrowed to domestic apple", "text box moved inside x 70-950", "voice lines re-budgeted to fit scene lengths", "extra motions cut to one per scene", "reveal moved to the end with an unnamed ancestor", "3-colour palette fully mapped, night scene cut"],
+  "standing": {"a001": [], "a014": ["3-colour rule loosened with white/black neutrals and extra dark shades (minor)", "scene 6 still has two main motions in sequence: label flip, then branch sway (minor)"]}
+}

@@ -1,0 +1,19 @@
+{
+  "match": "r1-m06",
+  "scores": {
+    "a015": {"correctness": 9, "completeness": 9, "specificity": 9, "robustness": 9, "clarity": 8, "fatal": false},
+    "a004": {"correctness": 8, "completeness": 7, "specificity": 8, "robustness": 9, "clarity": 8, "fatal": false}
+  },
+  "winner": "a015",
+  "reason": "Both fixed every attack, but a015 decides always-on 1–3-word subtitles synced to the voice, sizes each line by syllables with a 40 s reserve rule, and gives a computed map projection, while a004 shows only one title per scene (muted viewers lose the voice-over) and paces lines by words, leaving lines 3 and 7 at about 4.7 syllables/s with little slack.",
+  "survived": [
+    "map overstated Kazakhstan-only origin: now Tian Shan glow across KZ/KG/CN, voice says 'Қазақстанға да'",
+    "missing colours: full hex colour map derived from 3 base hues plus white/black",
+    "voice too long for slots: rewritten to 125 syllables, hook 8 syllables, 37.5 s with per-line counts",
+    "subtitles undecided / 6 words on screen: subtitles always on, only text, 1–3 words in one band",
+    "simultaneous motions: sequential sub-times per scene",
+    "'Алматы = алма' false equation and early reveal: removed, name only in scene 8",
+    "ambiguous hook and unframed map: hook 'Алмаңыздың атасы кім?', Mercator lon 0–95 lat 25–60 (Kazakhstan ≈380 px, checked)"
+  ],
+  "standing": {"a015": [], "a004": []}
+}

@@ -1,0 +1,14 @@
+{
+  "match": "r1-m01",
+  "scores": {
+    "a007": {"correctness": 8, "completeness": 8, "specificity": 8, "robustness": 9, "clarity": 8, "fatal": false},
+    "a011": {"correctness": 8, "completeness": 9, "specificity": 9, "robustness": 8, "clarity": 8, "fatal": false}
+  },
+  "winner": "a011",
+  "reason": "Both fixed their attacks, but a011 keeps the twist hidden until 25–31 s and times every voice line and blink exactly, while a007 tells the viewer the whole fact (Kazakh mountains, Sievers apple, ancestor) in scenes 5–7, so its final 'grandmother' twist is mostly expected.",
+  "survived": ["early twist reveal: fixed, kinship at 25.5 s and Kazakhstan named only at 31 s", "multiple main motions: split into sequential sub-beats", "voice too long: cut to 45 words with per-line syllable timing", "blink schedule clashes: rescheduled for on-screen moments only", "extra colours: every tint mixed from the 3 base hexes"],
+  "standing": {
+    "a007": [],
+    "a011": ["minor: end text 'Атасы — Қазақстанда' is looser than the hedged voice line, though not false"]
+  }
+}

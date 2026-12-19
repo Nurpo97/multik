@@ -1,0 +1,14 @@
+{
+  "match": "r1-m05",
+  "scores": {
+    "a013": {"correctness": 7, "completeness": 8, "specificity": 8, "robustness": 6, "clarity": 8, "fatal": false},
+    "a012": {"correctness": 8, "completeness": 9, "specificity": 9, "robustness": 9, "clarity": 8, "fatal": false}
+  },
+  "winner": "a012",
+  "reason": "a012 fixed all five attacks and delivers a silent-readable double twist (Natural Earth map reveal at 27 s plus «Алма → Алматы») with exact sub-timings and a caption plate, while a013's attack-3 fix moves Алмаш to y 1400 in the 10–13,5 s scene so the 1350–1490 caption plate sits over the character's face, breaking «бетті жаппайды».",
+  "survived": ["Kazakhstan revealed too early: Kazakhstan now first named at 27 s, no map or place name before", "white text on gold unreadable: fixed with #00303A plate in a reserved band", "several main motions per scene: sequential sub-timings added", "Almaty etymology stated as fact: hedged with «деп айтылады»", "trunk/moss/shade colours undefined: exact hex values given"],
+  "standing": {
+    "a013": ["new flaw from the attack-3 fix: at 10–13,5 s Алмаш (≈360 px tall, centre y 1400) sits under the caption plate y 1350–1490, so the text covers its face", "17–20 s camera pull-back runs with the apples rolling in (minor)"],
+    "a012": ["white eyes add a fourth colour outside the 3-colour palette (minor)"]
+  }
+}

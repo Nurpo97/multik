@@ -1,0 +1,11 @@
+{
+  "match": "r1-m04",
+  "scores": {
+    "a008": {"correctness": 8, "completeness": 9, "specificity": 9, "robustness": 9, "clarity": 8, "fatal": false},
+    "a016": {"correctness": 8, "completeness": 9, "specificity": 9, "robustness": 8, "clarity": 8, "fatal": false}
+  },
+  "winner": "a008",
+  "reason": "Both fixed every attack, but a008 now has strictly sequential timed beats and fully specified, checked map extents (Mercator crops verified to give a ~540 px route), while a016 still leaves its Eurasia map extent unspecified and keeps small overlapping motions (spiral spin with pupil move, mouth-sync with bow).",
+  "survived": ["twist revealed early (now hidden until scene 6)", "multiple simultaneous motions (now sequential timed beats)", "tiny world-map route / no extent (cropped Mercator extent given)", "undefined biter in hook (replaced by fall-in hook)", "wrong 8:1 contrast (corrected to 7.18:1)", "red-only-on-apples rule broken (Almaty marker is now an apple)"],
+  "standing": {"a008": [], "a016": ["minor residue of one-main-motion: scene 3 spiral rotation overlaps pupil move, scene 8 phase C mouth-sync plus bow"]}
+}
