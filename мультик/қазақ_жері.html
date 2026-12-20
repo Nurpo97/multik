@@ -70,6 +70,33 @@ firstRow['Kazakh Khanate'].a=1465;firstRow['Kazakhstan'].a=1991;firstRow['Gökt�
 for(const r of D.rows){if(r.n==='Union of Soviet Socialist Republics'&&r.b===1991)r.b=1990;
  let A=0;for(const p of r.g){const q=p[0];for(let i=0,j=q.length-1;i<q.length;j=i++)A+=(q[j][0]+q[i][0])*(q[j][1]-q[i][1]);}r.A=Math.abs(A/2);}
 const rowsAt=y=>D.rows.filter(r=>y>=r.a&&y<=r.b).sort((a,b)=>b.A-a.A);
+// ---------- Жылжу (морф): шекара біртіндеп жайылады не кішірейеді ----------
+for(const r of D.rows){r.p=new Path2D();let x0=1e9,y0=1e9,x1=-1e9,y1=-1e9;for(const pl of r.g)for(const ring of pl){ring.forEach((q,i)=>{i?r.p.lineTo(q[0],q[1]):r.p.moveTo(q[0],q[1]);x0=Math.min(x0,q[0]);y0=Math.min(y0,q[1]);x1=Math.max(x1,q[0]);y1=Math.max(y1,q[1]);});r.p.closePath();}
+ r.bb=[x0,y0,x1,y1];r.c=r.l?[r.l[0],r.l[1]]:[(x0+x1)/2,(y0+y1)/2];r.R=Math.max(...[[x0,y0],[x1,y0],[x0,y1],[x1,y1]].map(([x,y])=>Math.hypot(x-r.c[0],y-r.c[1])))+4;}
+const SN=[...new Set(D.rows.flatMap(r=>[r.a,r.b+1]))].filter(v=>v>=-700&&v<=2031).sort((a,b)=>a-b);
+const stC=new Map(),stateAt=s=>{if(!stC.has(s)){const m=new Map();for(const r of D.rows)if(s>=r.a&&s<=r.b){const o=m.get(r.n);if(!o||r.A>o.A)m.set(r.n,r);}stC.set(s,m);}return stC.get(s);};
+const mk=()=>{const x=document.createElement('canvas');x.width=MW;x.height=Math.ceil(MH);return [x,x.getContext('2d')];};
+const [L1,g1]=mk(),[L2,g2]=mk(),[M,gm]=mk();
+// mask: A аймағы r пиксельге кеңейтілген (r<0 болмайды); A жоқ болса — шеңбер
+const mask=(A,r,C,cr)=>{gm.globalCompositeOperation='source-over';gm.clearRect(0,0,MW,MH);gm.fillStyle='#000';gm.strokeStyle='#000';
+ if(A){gm.fill(A.p,'evenodd');if(r>0.5){gm.lineWidth=2*r;gm.lineJoin='round';gm.stroke(A.p);}}else if(cr>0.5){gm.beginPath();gm.arc(C[0],C[1],cr,0,7);gm.fill();}};
+const clipBy=(g,A,r,C,cr)=>{mask(A,r,C,cr);g.globalCompositeOperation='destination-in';g.drawImage(M,0,0);g.globalCompositeOperation='source-over';};
+// A күйінен B күйіне k үлесімен өткен аймақ L1-ге салынады
+function morph(A,B,k,clr){g1.clearRect(0,0,MW,MH);g1.fillStyle=clr;
+ const R=A&&B?Math.hypot(Math.max(A.bb[2],B.bb[2])-Math.min(A.bb[0],B.bb[0]),Math.max(A.bb[3],B.bb[3])-Math.min(A.bb[1],B.bb[1])):0;
+ if(B){g1.fill(B.p,'evenodd');clipBy(g1,A,k*R,B.c,k*B.R);}
+ if(A){g2.clearRect(0,0,MW,MH);g2.fillStyle=clr;g2.fill(A.p,'evenodd');clipBy(g2,B,(1-k)*R,A.c,(1-k)*A.R);g1.drawImage(L2,0,0);}
+ return L1;}
+// Атауы ауысқан мемлекет (сол жерде басқасы пайда болды/жойылды) — жайылмай, түсі баяу ауысады
+const ov=(a,b)=>{const w=Math.min(a.bb[2],b.bb[2])-Math.max(a.bb[0],b.bb[0]),h=Math.min(a.bb[3],b.bb[3])-Math.max(a.bb[1],b.bb[1]);if(w<=0||h<=0)return 0;const ar=r=>(r.bb[2]-r.bb[0])*(r.bb[3]-r.bb[1]);return w*h/Math.min(ar(a),ar(b));};
+const repl=(R,other,same)=>{for(const [n,q] of other)if(!same.has(n)&&ov(R,q)>0.45)return true;return false;};
+// Уақыт бойынша: әр өзгеріс жыл санағышы сол жылға жеткенде басталып, ~1 с созылады
+let ST=null;const tOf=yr=>{let a=0,b=DUR;for(let n=0;n<40;n++){const m=(a+b)/2;if(yearAt(m)>=yr)b=m;else a=m;}return b;};
+function frameState(t){if(!ST)ST=SN.filter(v=>v<=2026).map(v=>tOf(v));
+ let i=-1;for(let n=0;n<ST.length;n++)if(ST[n]<=t)i=n;else break;
+ if(i<=0)return {A:stateAt(SN[0]),B:stateAt(SN[0]),k:0};
+ const dm=Math.min(1.1,(i+1<ST.length?ST[i+1]:1e9)-ST[i]);
+ return {A:stateAt(SN[i-1]),B:stateAt(SN[i]),k:dm>0?ease((t-ST[i])/dm):1};}
 // Деректе шекарасы жоқ тайпалар: тек атауы (шамамен орны)
 const TXT=[[-700,-171,'Сақ тайпалары',76,44.6],[-700,-171,'Сақтар',63,46.5],[-200,450,'Қаңлы',67,43.6],[766,940,'Қарлұқтар',77.5,44.3],[1100,1205,'Наймандар',83.6,48.4],[1600,1847,'Кіші жүз',55.5,48.3,1],[1600,1847,'Орта жүз',74,51,1],[1600,1847,'Ұлы жүз',78.5,44.2,1],[1430,1520,'Ақ Орда ұлыстары',-1,0]].filter(x=>x[3]>0);
 // Кеңес кезеңі және Алаш: қазіргі шекара бойынша (шамамен)
@@ -126,6 +153,7 @@ const stopAt=t=>{for(let i=S.length-1;i>=0;i--)if(t>=S[i].t-0.35)return i;return
 
 // ---------- Базалық карта (бір рет) ----------
 const path=(ctx,ps)=>{for(const p of ps)for(const r of p){r.forEach((q,i)=>i?ctx.lineTo(q[0],q[1]):ctx.moveTo(q[0],q[1]));ctx.closePath();}};
+const KZP=new Path2D();for(const pl of D.kzb)for(const ring of pl){ring.forEach((q,i)=>i?KZP.lineTo(q[0],q[1]):KZP.moveTo(q[0],q[1]));KZP.closePath();}
 const base=document.createElement('canvas');base.width=MW;base.height=Math.ceil(MH);{const b=base.getContext('2d');
  const g=b.createLinearGradient(0,0,0,MH);g.addColorStop(0,'#173452');g.addColorStop(1,'#10263f');b.fillStyle=g;b.fillRect(0,0,MW,MH);
  b.fillStyle='#3b4a44';b.beginPath();path(b,D.land);b.fill('evenodd');}
@@ -147,27 +175,40 @@ function draw(t){
  c.translate(0,0);c.globalAlpha=prog(t,0,1.2);
  c.drawImage(base,0,0);
  const act=rowsAt(Y),focus=st&&t>=st.t-0.35?st[2]:'';
- for(const r of act){const kz=r.kz>=0.03,fc=col(r.n);
-  c.globalAlpha=prog(t,0,1.2)*(kz?0.86:0.55)*(1-0.6*fin);c.fillStyle=fc;c.beginPath();path(c,r.g);c.fill('evenodd');
-  c.globalAlpha=prog(t,0,1.2)*(kz?0.7:0.35)*(1-0.6*fin);c.strokeStyle='#f4f1e8';c.lineWidth=kz?1.8:1.1;c.stroke();}
+ const FS=frameState(t),names=[...new Set([...FS.A.keys(),...FS.B.keys()])],al0=prog(t,0,1.2)*(1-0.6*fin),items=[];
+ names.map(n=>{const A=FS.A.get(n),B=FS.B.get(n);return {n,A,B,s:Math.max(A?A.A:0,B?B.A:0),kz:Math.max(A?A.kz:0,B?B.kz:0),fd:A&&!B?repl(A,FS.B,FS.A):B&&!A?repl(B,FS.A,FS.B):false};}).sort((a,b)=>b.s-a.s).forEach(o=>{
+  const {A,B,n}=o,k=FS.k,kz=o.kz>=0.03,clr=col(n),fa=al0*(kz?0.86:0.55),sa=al0*(kz?0.7:0.35);
+  c.strokeStyle='#f4f1e8';c.lineWidth=kz?1.8:1.1;
+  if(A===B||(A&&k===0)||(!A&&k===0&&!B)){const R=A||B;c.globalAlpha=fa;c.fillStyle=clr;c.fill(R.p,'evenodd');c.globalAlpha=sa;c.stroke(R.p);o.r=R;o.a=1;o.l=R.l;}
+  else if(B&&k>=1){c.globalAlpha=fa;c.fillStyle=clr;c.fill(B.p,'evenodd');c.globalAlpha=sa;c.stroke(B.p);o.r=B;o.a=1;o.l=B.l;}
+  else if(o.fd){const R=A||B,w=A?1-k:k;c.globalAlpha=fa*w;c.fillStyle=clr;c.fill(R.p,'evenodd');c.globalAlpha=sa*w;c.stroke(R.p);o.r=R;o.a=w;o.l=R.l;}
+  else if(A||B){c.globalAlpha=fa;c.drawImage(morph(A,B,k,clr),0,0);
+   if(A){c.globalAlpha=sa*(1-prog(k,0,0.25));c.stroke(A.p);}if(B){c.globalAlpha=sa*prog(k,0.75,0.25);c.stroke(B.p);}
+   o.r=k<0.5?(A||B):(B||A);o.a=A&&B?1:B?k:1-k;o.l=A&&B&&A.l&&B.l?[lerp(A.l[0],B.l[0],k),lerp(A.l[1],B.l[1],k),lerp(A.l[2],B.l[2],k)]:(o.r.l);}
+  if(o.r)items.push(o);});
  c.globalAlpha=prog(t,0,1.2);
- const ko=KZO(Y);if(ko){c.globalAlpha=0.9;c.fillStyle=ko[1];c.beginPath();path(c,D.kzb);c.fill('evenodd');c.strokeStyle='#fff';c.lineWidth=2.2;c.stroke();c.globalAlpha=1;}
+ // Алаш / АКСР / КСР: түсі жұмсақ ауысады, алғаш пайда болғанда ортадан жайылады
+ {const [cx,cy]=P(67,48.3),CH=[1917,1920,1936,1991];let ch=null;for(const v of CH)if(tOf(v)<=t)ch=v;
+  const drawK=(ko,a,rad)=>{if(!ko)return;g1.clearRect(0,0,MW,MH);g1.fillStyle=ko[1];g1.fill(KZP,'evenodd');if(rad!=null)clipBy(g1,null,0,[cx,cy],rad);c.globalAlpha=0.9*a;c.drawImage(L1,0,0);c.globalAlpha=a;c.strokeStyle='#fff';c.lineWidth=2.2;c.stroke(KZP);c.globalAlpha=1;};
+  if(ch){const f=ease((t-tOf(ch))/1.2),k0=KZO(ch-1),k1=KZO(ch);
+   if(!k0)drawK(k1,f);else if(!k1)drawK(k0,1-f);else{drawK(k0,1);drawK(k1,f);}}}
+ const ko=KZO(Y);
  // финал: Қазақстан
  if(fin>0){c.globalAlpha=fin;c.fillStyle='#00AFCA';c.beginPath();path(c,D.kzb);c.fill('evenodd');c.globalAlpha=1;}
  water(c,y);
  // қазіргі шекара (пунктир)
  c.setLineDash([10,8]);c.lineDashOffset=-t*6;c.strokeStyle=`rgba(254,197,12,${0.75+0.25*fin})`;c.lineWidth=2.6+2*fin;c.beginPath();path(c,D.kzb);c.stroke();c.setLineDash([]);
  // жаңа мемлекетті жарқырату
- if(focus){const g=act.filter(r=>nm(r.n,Y)&&(focus.startsWith(nm(r.n,Y).split(' ')[0])||nm(r.n,Y).startsWith(focus.split(' ')[0])));
-  const pl=0.5+0.5*Math.sin((t-st.t)*4);for(const r of g){c.strokeStyle=`rgba(254,197,12,${0.5+0.5*pl})`;c.lineWidth=4;c.beginPath();path(c,r.g);c.stroke();}}
+ if(focus&&FS.k===0){const g=items.filter(o=>nm(o.n,Y)&&(focus.startsWith(nm(o.n,Y).split(' ')[0])||nm(o.n,Y).startsWith(focus.split(' ')[0])));
+  const pl=0.5+0.5*Math.sin((t-st.t)*4);for(const o of g){c.globalAlpha=1;c.strokeStyle=`rgba(254,197,12,${0.5+0.5*pl})`;c.lineWidth=4;c.stroke(o.r.p);}}
  // атаулар
- if(fin<1){c.globalAlpha=prog(t,0.6,1)*(1-fin);const used=[];
+ if(fin<1){const LA=prog(t,0.6,1)*(1-fin);c.globalAlpha=LA;const used=[];
   const put=(txt,x,yy,sz,clr,it)=>{const w=txt.length*sz*0.6;if(x-w/2<6||x+w/2>MW-6||yy<20||yy>MH-14)return;if(used.some(u=>Math.abs(u[0]-x)<(u[2]+w)/2&&Math.abs(u[1]-yy)<(u[3]+sz)/2+2))return;used.push([x,yy,w,sz]);label(c,txt,x,yy,sz,clr,it);};
-  const f0=focus.split(' ')[0],L=act.filter(r=>r.l&&nm(r.n,Y)&&!(ko&&r.kz>0.8)).sort((a,b)=>(f0&&nm(b.n,Y).startsWith(f0))-(f0&&nm(a.n,Y).startsWith(f0))||(b.kz>=0.03)-(a.kz>=0.03)||b.l[2]-a.l[2]);
+  const f0=focus.split(' ')[0],L=items.filter(r=>r.l&&r.a>0.35&&nm(r.n,Y)&&!(ko&&r.kz>0.8)).sort((a,b)=>(f0&&nm(b.n,Y).startsWith(f0))-(f0&&nm(a.n,Y).startsWith(f0))||(b.kz>=0.03)-(a.kz>=0.03)||b.l[2]-a.l[2]);
   if(ko){const [x,yy]=P(67,48.3);put(ko[0],x,yy,46,'#fff');}
   if(fin===0&&Y>=1991){const [x,yy]=P(67,48.3);put('Қазақстан',x,yy,48,'#fff');}
   for(const x of TXT)if(Y>=x[0]&&Y<=x[1]){const [a,b]=P(x[3],x[4]);put(x[2],a,b,x[5]?34:30,x[5]?'#FEC50C':'#ffe9b0',true);}
-  const fw=focus.split(' ')[0];for(const r of L){const kz=r.kz>=0.03,hi=fw&&nm(r.n,Y).startsWith(fw),sz=hi?44:Math.round(clamp(9+Math.sqrt(r.l[2])*2.6,20,44)*(kz?1:0.72));put(nm(r.n,Y),r.l[0],r.l[1],sz,kz?'#fff':'rgba(225,232,240,.72)');}
+  const fw=focus.split(' ')[0];for(const r of L){const kz=r.kz>=0.03,hi=fw&&nm(r.n,Y).startsWith(fw),sz=hi?44:Math.round(clamp(9+Math.sqrt(r.l[2])*2.6,20,44)*(kz?1:0.72));c.globalAlpha=LA*clamp((r.a-0.35)/0.4);put(nm(r.n,Y),r.l[0],r.l[1],sz,kz?'#fff':'rgba(225,232,240,.72)');}c.globalAlpha=LA;
   c.globalAlpha=1;}
  c.restore();
  // карта жиегі
@@ -182,10 +223,10 @@ function draw(t){
  $('ct').textContent=st?st[2]:'';$('cs').textContent=st?st[3]:'';$('card').style.opacity=co;$('card').style.transform=`translateY(${(1-ease(co))*14}px)`;
  $('ct').style.color=st&&(st[0]===1465||st[0]===1991)?'#FEC50C':'#fff';
  // шартты белгілер: Қазақстан жерінің қаншасын алып жатыр
- const lg=act.filter(r=>r.kz>=0.03&&nm(r.n,Y)).sort((a,b)=>b.kz-a.kz),seen=new Set(),items=[];
- if(ko)items.push([ko[0],ko[1]]);for(const x of TXT)if(Y>=x[0]&&Y<=x[1]&&!x[5]&&!seen.has(x[2].split(' ')[0])){seen.add(x[2].split(' ')[0]);items.push([x[2],'#ffe9b0']);}
- for(const r of lg){const n=nm(r.n,Y);if(!seen.has(n)){seen.add(n);items.push([n,col(r.n)]);}}
- const html=items.slice(0,6).map(([n,cl])=>`<span><b style="background:${cl}"></b>${n}</span>`).join('');
+ const lg=act.filter(r=>r.kz>=0.03&&nm(r.n,Y)).sort((a,b)=>b.kz-a.kz),seen=new Set(),li=[];
+ if(ko)li.push([ko[0],ko[1]]);for(const x of TXT)if(Y>=x[0]&&Y<=x[1]&&!x[5]&&!seen.has(x[2].split(' ')[0])){seen.add(x[2].split(" ")[0]);li.push([x[2],'#ffe9b0']);}
+ for(const r of lg){const n=nm(r.n,Y);if(!seen.has(n)){seen.add(n);li.push([n,col(r.n)]);}}
+ const html=li.slice(0,6).map(([n,cl])=>`<span><b style="background:${cl}"></b>${n}</span>`).join('');
  const L=$('leg');if(L.dataset.h!==html){L.innerHTML=html;L.dataset.h=html;}L.style.opacity=prog(t,T_IN-0.4,0.5)*(1-fin);
  $('fin').style.opacity=prog(t,T_FIN+2.2,1.2);$('fin').style.transform=`scale(${lerp(0.9,1,ease(prog(t,T_FIN+2.2,1.6)))})`;
  $('note').style.opacity=1-fin;
