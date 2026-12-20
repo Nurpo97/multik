@@ -56,6 +56,20 @@ kg=kg.difference(wus).buffer(0)
 big=max(kg.geoms,key=lambda x:x.area) if hasattr(kg,'geoms') else kg;q=polylabel(big,0.1)
 rows.append({'n':'Kangju','a':-200,'b':450,'kz':round(kg.intersection(KZ).area/KA,3),'g':polys(kg),'l':px(q.x,q.y)+[round(kg.area,1)]})
 print('Kangju kz',rows[-1]['kz'])
+# Үш жүз (шамамен): Қазақ хандығының 1700 жылғы аумағын тарихи өңірлер бойынша бөлу
+kh=[shape(f['geometry']).buffer(0) for f in cl['features'] if f['properties']['Name']=='Kazakh Khanate' and f['properties']['FromYear']<=1700<=f['properties']['ToYear']][0]
+kh=kh.union(KZ).buffer(0)  # қазақ жері: хандық аумағы + қазіргі шекара
+uly=Polygon([(66.3,36),(66.3,43.9),(68.5,44.6),(72,45.2),(74.5,46.3),(80,46.6),(92,46.6),(92,36)])
+kishi=Polygon([(40,36),(40,60),(61.2,60),(61.2,47.5),(62.4,46.2),(63.4,44.8),(64.5,43.4),(64.5,36)])
+Z={}
+Z['Uly']=kh.intersection(uly);Z['Kishi']=kh.intersection(kishi);Z['Orta']=kh.difference(uly).difference(kishi)
+ZJ={}
+for k,g in Z.items():
+    g=g.buffer(0);big=max(g.geoms,key=lambda x:x.area) if hasattr(g,'geoms') else g;q=polylabel(big,0.1)
+    ZJ[k]={'g':polys(g),'l':px(q.x,q.y)+[round(g.area,1)],'kz':round(g.intersection(KZ).area/KA,3)}
+g=unary_union(list(Z.values())).buffer(0);big=max(g.geoms,key=lambda x:x.area) if hasattr(g,'geoms') else g;q=polylabel(big,0.1)
+ZJ['All']={'g':polys(g),'l':px(q.x,q.y)+[round(g.area,1)],'kz':round(g.intersection(KZ).area/KA,3)}
+print({k:v['kz'] for k,v in ZJ.items()})
 json.dump({'W':1080,'H':round(MH,1),'K':K,'view':[LO0,LO1,LA0,LA1],'land':polys(land),'lakes':polys(lakes),'hist':polys(hist) if hist else [],
- 'riv':[l for r in riv for l in lines(r)],'kzb':polys(KZ),'rows':rows},open(OUT,'w'),ensure_ascii=False,separators=(',',':'))
+ 'riv':[l for r in riv for l in lines(r)],'kzb':polys(KZ),'zhuz':ZJ,'rows':rows},open(OUT,'w'),ensure_ascii=False,separators=(',',':'))
 print(len(rows),'rows',os.path.getsize(OUT)//1024,'KB','map h',MH)
