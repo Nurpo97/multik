@@ -45,6 +45,17 @@ for f in cl['features']:
         if isinstance(big,Polygon):
             q=polylabel(big,0.1);lab=px(q.x,q.y)+[round(vis.area,1)]
     rows.append({'n':p['Name'],'a':p['FromYear'],'b':p['ToYear'],'kz':round(sh,3),'g':polys(gv),'l':lab})
+# Қаңлы мемлекеті (б.з.д. III ғ. — б.з. V ғ.): Cliopatria-да жоқ, сондықтан аумағы шамамен
+# Сырдарияның орта және төменгі ағысы (Natural Earth өзені бойынша) + Қаратау мен Талас өңірі.
+from shapely.geometry import LineString as LS
+syr=unary_union([shape(f['geometry']) for f in L('ne_50m_rivers_lake_centerlines.json')['features'] if (f['properties'].get('name') or '')=='Syr Darya']).intersection(box(61.2,38,71.6,48))
+kg=unary_union([syr.buffer(1.9),LS([(66.5,43.6),(69.5,43.4),(72.3,42.7)]).buffer(1.0)])
+kg=kg.buffer(0.5).buffer(-0.5).intersection(land).difference(lakes)
+wus=unary_union([shape(f['geometry']).buffer(0) for f in cl['features'] if f['properties']['Name']=='Wusun'])
+kg=kg.difference(wus).buffer(0)
+big=max(kg.geoms,key=lambda x:x.area) if hasattr(kg,'geoms') else kg;q=polylabel(big,0.1)
+rows.append({'n':'Kangju','a':-200,'b':450,'kz':round(kg.intersection(KZ).area/KA,3),'g':polys(kg),'l':px(q.x,q.y)+[round(kg.area,1)]})
+print('Kangju kz',rows[-1]['kz'])
 json.dump({'W':1080,'H':round(MH,1),'K':K,'view':[LO0,LO1,LA0,LA1],'land':polys(land),'lakes':polys(lakes),'hist':polys(hist) if hist else [],
  'riv':[l for r in riv for l in lines(r)],'kzb':polys(KZ),'rows':rows},open(OUT,'w'),ensure_ascii=False,separators=(',',':'))
 print(len(rows),'rows',os.path.getsize(OUT)//1024,'KB','map h',MH)

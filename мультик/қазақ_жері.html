@@ -31,7 +31,7 @@ const MY=322,MW=D.W,MH=D.H,K=D.K,[LO0,LO1,LA0,LA1]=D.view,CS=Math.cos(47*Math.PI
 const P=(lon,lat)=>[(lon-LO0)*CS*K,(LA1-lat)*K];
 
 // ---------- Атаулар (қазақша) және түстер ----------
-const N={'Scythia':'Сақтар (скифтер)','Achaemenid Empire':'Ахемен империясы','Yuezhi':'Юэчжи','Xiongnu':'Ғұн империясы','Wusun':'Үйсін мемлекеті','Xianbei':'Сяньби',
+const N={'Scythia':'Сақтар (скифтер)','Achaemenid Empire':'Ахемен империясы','Yuezhi':'Юэчжи','Xiongnu':'Ғұн империясы','Wusun':'Үйсін мемлекеті','Kangju':'Қаңлы мемлекеті','Xianbei':'Сяньби',
 'Rouran Khaganate':'Жужан қағанаты','Hephthalites':'Эфталиттер','Göktürk Khaganate':'Түрік қағанаты','Western Göktürks':'Батыс Түрік қағанаты','Eastern Göktürks':'Шығыс Түрік қағанаты',
 'Khazaria':'Хазар қағанаты','Tang Dynasty':'Таң империясы','Türgesh':'Түргеш қағанаты','Uyghur Khaganate':'Ұйғыр қағанаты','Oghuz Turks':'Оғыз мемлекеті',
 'Kara-Khanids':'Қарахан мемлекеті','Eastern Kara-Khanids':'Шығыс Қарахан','Western Karakhanid Khanate':'Батыс Қарахан','Samanid Empire':'Саманилер','Seljuk Dynasty':'Салжұқтар',
@@ -51,7 +51,7 @@ const N={'Scythia':'Сақтар (скифтер)','Achaemenid Empire':'Ахем
 'Mongolian People\'s Republic':'Моңғолия','Rashidun Caliphate':'Араб халифаты','Durrani Empire':'Ауған мемлекеті','Kingdom of Afghanistan':'Ауғанстан','Emirate of Afghanistan':'Ауғанстан',
 'Pahlavi Dynasty':'Иран','Khalkha Mongols':'Халха','East Turkestan Republic':'Шығыс Түркістан','Kievan Rus\'':'Киев Русі','Neo-Assyrian Empire':'Ассирия','Great Mongol State':'Моңғолия',
 'Republic of Turkey':'Түркия','Republic of Azerbaijan':'Әзербайжан','Tibet':'Тибет','Timurid Emirates':'Темір әулеті'};
-const COL={'Scythia':'#d08a3c','Achaemenid Empire':'#8a6fb0','Xiongnu':'#c4523a','Wusun':'#d9a441','Yuezhi':'#9c7a4a','Rouran Khaganate':'#7f9a4c','Hephthalites':'#b06a8e',
+const COL={'Scythia':'#d08a3c','Achaemenid Empire':'#8a6fb0','Xiongnu':'#c4523a','Wusun':'#d9a441','Kangju':'#8e6fd8','Yuezhi':'#9c7a4a','Rouran Khaganate':'#7f9a4c','Hephthalites':'#b06a8e',
 'Göktürk Khaganate':'#3fa7d6','Western Göktürks':'#2f8fc0','Eastern Göktürks':'#5a7fb8','Türgesh':'#e0b43a','Uyghur Khaganate':'#6aa36f','Tang Dynasty':'#c9564b',
 'Kimek-Kipchak confederation':'#5fae8c','Oghuz Turks':'#d98c4a','Kara-Khanids':'#9b6bc4','Eastern Kara-Khanids':'#9b6bc4','Western Karakhanid Khanate':'#7e58a8','Khazaria':'#a8875a',
 'Samanid Empire':'#4f9e9a','Seljuk Dynasty':'#b85a5a','Great Seljuk Empire':'#b85a5a','Khwarezmid Dynasty':'#c07a3a','Khwarezmid Empire':'#c07a3a','Kara-Khitans':'#c94f7c',
@@ -98,7 +98,7 @@ function frameState(t){if(!ST)ST=SN.filter(v=>v<=2026).map(v=>tOf(v));
  const dm=Math.min(1.1,(i+1<ST.length?ST[i+1]:1e9)-ST[i]);
  return {A:stateAt(SN[i-1]),B:stateAt(SN[i]),k:dm>0?ease((t-ST[i])/dm):1};}
 // Деректе шекарасы жоқ тайпалар: тек атауы (шамамен орны)
-const TXT=[[-700,-171,'Сақ тайпалары',76,44.6],[-700,-171,'Сақтар',63,46.5],[-200,450,'Қаңлы',67,43.6],[766,940,'Қарлұқтар',77.5,44.3],[1100,1205,'Наймандар',83.6,48.4],[1600,1847,'Кіші жүз',55.5,48.3,1],[1600,1847,'Орта жүз',74,51,1],[1600,1847,'Ұлы жүз',78.5,44.2,1],[1430,1520,'Ақ Орда ұлыстары',-1,0]].filter(x=>x[3]>0);
+const TXT=[[-700,-171,'Сақ тайпалары',76,44.6],[-700,-171,'Сақтар',63,46.5],[766,940,'Қарлұқтар',77.5,44.3],[1100,1205,'Наймандар',83.6,48.4],[1600,1847,'Кіші жүз',55.5,48.3,1],[1600,1847,'Орта жүз',74,51,1],[1600,1847,'Ұлы жүз',78.5,44.2,1],[1430,1520,'Ақ Орда ұлыстары',-1,0]].filter(x=>x[3]>0);
 // Кеңес кезеңі және Алаш: қазіргі шекара бойынша (шамамен)
 const KZO=y=>y>=1917&&y<1920?['Алаш Орда','#2a9d8f']:y>=1920&&y<1936?['Қазақ АКСР','#d0634f']:y>=1936&&y<1991?['Қазақ КСР','#e0755f']:null;
 
@@ -107,7 +107,8 @@ const S=[
 [-700,4.2,'Сақтар','Ұлы даланың алғашқы билеушілері'],
 [-530,4.2,'Тұмар патшайым','Парсы патшасы Кирді жеңді'],
 [-200,4.2,'Ғұн империясы','Мөде қаған ғұндарды біріктірді'],
-[-160,4.2,'Үйсін мен Қаңлы','Жетісуда — үйсіндер, Сырда — қаңлылар'],
+[-160,4.2,'Үйсін мемлекеті','Жетісуды үйсіндер биледі'],
+[-100,4.6,'Қаңлы мемлекеті','Сырдария бойындағы қуатты мемлекет'],
 [402,3.4,'Жужан қағанаты','Шығыстан келген көшпелілер'],
 [480,3.4,'Эфталиттер','«Ақ ғұндар» оңтүстікті биледі'],
 [552,5,'Түрік қағанаты','Бумын қаған құрды'],
