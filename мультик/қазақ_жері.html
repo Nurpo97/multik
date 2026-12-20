@@ -71,7 +71,7 @@ for(const r of D.rows){if(r.n==='Union of Soviet Socialist Republics'&&r.b===199
  let A=0;for(const p of r.g){const q=p[0];for(let i=0,j=q.length-1;i<q.length;j=i++)A+=(q[j][0]+q[i][0])*(q[j][1]-q[i][1]);}r.A=Math.abs(A/2);}
 const rowsAt=y=>D.rows.filter(r=>y>=r.a&&y<=r.b).sort((a,b)=>b.A-a.A);
 // Деректе шекарасы жоқ тайпалар: тек атауы (шамамен орны)
-const TXT=[[-700,-171,'Сақ тайпалары',76,44.6],[-700,-171,'Сақтар',63,46.5],[-200,450,'Қаңлы',67,43.6],[766,940,'Қарлұқтар',77.5,44.3],[1100,1205,'Наймандар',83.6,48.4],[1430,1520,'Ақ Орда ұлыстары',-1,0]].filter(x=>x[3]>0);
+const TXT=[[-700,-171,'Сақ тайпалары',76,44.6],[-700,-171,'Сақтар',63,46.5],[-200,450,'Қаңлы',67,43.6],[766,940,'Қарлұқтар',77.5,44.3],[1100,1205,'Наймандар',83.6,48.4],[1600,1847,'Кіші жүз',55.5,48.3,1],[1600,1847,'Орта жүз',74,51,1],[1600,1847,'Ұлы жүз',78.5,44.2,1],[1430,1520,'Ақ Орда ұлыстары',-1,0]].filter(x=>x[3]>0);
 // Кеңес кезеңі және Алаш: қазіргі шекара бойынша (шамамен)
 const KZO=y=>y>=1917&&y<1920?['Алаш Орда','#2a9d8f']:y>=1920&&y<1936?['Қазақ АКСР','#d0634f']:y>=1936&&y<1991?['Қазақ КСР','#e0755f']:null;
 
@@ -99,6 +99,7 @@ const S=[
 [1430,4,'Әбілқайыр хандығы','Көшпелі өзбектер мемлекеті'],
 [1465,6.5,'Қазақ хандығы құрылды!','Керей мен Жәнібек хандар'],
 [1511,4.2,'Қасым хан','Халық саны миллионға жетті'],
+[1600,5,'Үш жүзге бөліну','Ұлы жүз, Орта жүз, Кіші жүз'],
 [1643,4.2,'Орбұлақ шайқасы','Жәңгір хан жоңғарларды тоқтатты'],
 [1680,4.2,'Тәуке хан','«Жеті жарғы» заңдары'],
 [1723,4.6,'Ақтабан шұбырынды','Жоңғар шапқыншылығы'],
@@ -165,7 +166,7 @@ function draw(t){
   const f0=focus.split(' ')[0],L=act.filter(r=>r.l&&nm(r.n,Y)&&!(ko&&r.kz>0.8)).sort((a,b)=>(f0&&nm(b.n,Y).startsWith(f0))-(f0&&nm(a.n,Y).startsWith(f0))||(b.kz>=0.03)-(a.kz>=0.03)||b.l[2]-a.l[2]);
   if(ko){const [x,yy]=P(67,48.3);put(ko[0],x,yy,46,'#fff');}
   if(fin===0&&Y>=1991){const [x,yy]=P(67,48.3);put('Қазақстан',x,yy,48,'#fff');}
-  for(const x of TXT)if(Y>=x[0]&&Y<=x[1]){const [a,b]=P(x[3],x[4]);put(x[2],a,b,30,'#ffe9b0',true);}
+  for(const x of TXT)if(Y>=x[0]&&Y<=x[1]){const [a,b]=P(x[3],x[4]);put(x[2],a,b,x[5]?34:30,x[5]?'#FEC50C':'#ffe9b0',true);}
   const fw=focus.split(' ')[0];for(const r of L){const kz=r.kz>=0.03,hi=fw&&nm(r.n,Y).startsWith(fw),sz=hi?44:Math.round(clamp(9+Math.sqrt(r.l[2])*2.6,20,44)*(kz?1:0.72));put(nm(r.n,Y),r.l[0],r.l[1],sz,kz?'#fff':'rgba(225,232,240,.72)');}
   c.globalAlpha=1;}
  c.restore();
@@ -182,7 +183,7 @@ function draw(t){
  $('ct').style.color=st&&(st[0]===1465||st[0]===1991)?'#FEC50C':'#fff';
  // шартты белгілер: Қазақстан жерінің қаншасын алып жатыр
  const lg=act.filter(r=>r.kz>=0.03&&nm(r.n,Y)).sort((a,b)=>b.kz-a.kz),seen=new Set(),items=[];
- if(ko)items.push([ko[0],ko[1]]);for(const x of TXT)if(Y>=x[0]&&Y<=x[1]&&!seen.has(x[2].split(' ')[0])){seen.add(x[2].split(' ')[0]);items.push([x[2],'#ffe9b0']);}
+ if(ko)items.push([ko[0],ko[1]]);for(const x of TXT)if(Y>=x[0]&&Y<=x[1]&&!x[5]&&!seen.has(x[2].split(' ')[0])){seen.add(x[2].split(' ')[0]);items.push([x[2],'#ffe9b0']);}
  for(const r of lg){const n=nm(r.n,Y);if(!seen.has(n)){seen.add(n);items.push([n,col(r.n)]);}}
  const html=items.slice(0,6).map(([n,cl])=>`<span><b style="background:${cl}"></b>${n}</span>`).join('');
  const L=$('leg');if(L.dataset.h!==html){L.innerHTML=html;L.dataset.h=html;}L.style.opacity=prog(t,T_IN-0.4,0.5)*(1-fin);
