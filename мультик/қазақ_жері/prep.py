@@ -75,10 +75,11 @@ rows[:]=[r for r in rows if not (r['n']=='Türgesh' and r['a']<704)] ; rows[:]=[
 # Үш жүз (шамамен): Қазақ хандығының 1700 жылғы аумағын тарихи өңірлер бойынша бөлу
 kh=[shape(f['geometry']).buffer(0) for f in cl['features'] if f['properties']['Name']=='Kazakh Khanate' and f['properties']['FromYear']<=1700<=f['properties']['ToYear']][0]
 kh=kh.union(KZ).buffer(0)  # қазақ жері: хандық аумағы + қазіргі шекара
-uly=Polygon([(66.3,36),(66.3,43.9),(68.5,44.6),(72,45.2),(74.5,46.3),(80,46.6),(92,46.6),(92,36)])
+uly=Polygon([(65.6,36),(65.6,42.4),(67.3,43.6),(69.6,44.4),(72,45.1),(74.5,46.3),(78,46.7),(80.5,46.9),(92,46.9),(92,36)])
 kishi=Polygon([(40,36),(40,60),(61.2,60),(61.2,47.5),(62.4,46.2),(63.4,44.8),(64.5,43.4),(64.5,36)])
 Z={}
 Z['Uly']=kh.intersection(uly);Z['Kishi']=kh.intersection(kishi);Z['Orta']=kh.difference(uly).difference(kishi)
+Z['UlyJ']=Z['Uly'].intersection(box(74.2,30,95,60))  # Жетісу
 ZJ={}
 for k,g in Z.items():
     g=g.buffer(0);big=max(g.geoms,key=lambda x:x.area) if hasattr(g,'geoms') else g;q=polylabel(big,0.1)
