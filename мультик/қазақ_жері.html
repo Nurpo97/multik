@@ -1,0 +1,193 @@
+<!doctype html><html lang="kk"><meta charset="utf-8"><meta name="viewport" content="width=device-width"><link rel="stylesheet" href="../lib/base.css">
+<style>
+#title{position:absolute;left:70px;top:178px;width:760px;z-index:6;font:900 50px/1.08 M;color:#fff}
+#title small{display:block;font:700 30px/1.2 M;color:#9fb4cc;margin-top:10px}
+#yr{position:absolute;left:0;right:0;top:1092px;text-align:center;z-index:6;color:#FEC50C;font:900 128px/1 M;letter-spacing:1px}
+#yr i{font-style:normal;font-size:58px;color:#ffd75e;margin-right:16px;vertical-align:18px}
+#card{position:absolute;left:70px;right:70px;top:1240px;text-align:center;z-index:6}
+#ct{font:900 60px/1.05 M;color:#fff}
+#cs{font:700 36px/1.25 M;color:#b9c9dc;margin-top:12px}
+#leg{position:absolute;left:60px;right:60px;top:1420px;z-index:6;display:flex;flex-wrap:wrap;justify-content:center;gap:12px 14px}
+#leg span{display:inline-flex;align-items:center;gap:10px;background:rgba(255,255,255,.08);border-radius:12px;padding:9px 16px 8px;font:700 28px/1 M;color:#e6eef7;white-space:nowrap}
+#leg b{width:22px;height:22px;border-radius:6px;display:inline-block}
+#note{position:absolute;left:0;right:0;top:1640px;text-align:center;z-index:6;font:700 22px/1.35 M;color:rgba(255,255,255,.42)}
+#fin{position:absolute;left:0;right:0;top:1120px;text-align:center;z-index:8;opacity:0}
+#fin .a{font:900 118px/1 M;color:#fff;letter-spacing:4px}
+#fin .b{font:900 150px/1 M;color:#FEC50C;margin-top:14px}
+#hook{position:absolute;left:70px;right:70px;top:1250px;text-align:center;z-index:7;font:900 66px/1.12 M;color:#fff;opacity:0}
+</style>
+<body>
+<canvas id="cv" width="1080" height="1920"></canvas>
+<div id="title">Қазақ жеріндегі мемлекеттер<small>б.з.д. VII ғасыр — 2026 жыл</small></div>
+<div id="yr"></div><div id="card"><div id="ct"></div><div id="cs"></div></div><div id="leg"></div>
+<div id="hook">Бұл жерді кімдер<br>билеген?</div>
+<div id="fin"><div class="a">ҚАЗАҚСТАН</div><div class="b">2026</div></div>
+<div id="note">Шекаралар шамамен · Деректер: Cliopatria (Seshat), Natural Earth</div>
+<script type="module">
+import {start,prog,ease,lerp,clamp,rnd} from '../lib/mult.js';
+const D=await fetch('қазақ_жері/data.json').then(r=>r.json());
+const $=i=>document.getElementById(i),cv=$('cv'),c=cv.getContext('2d');
+const MY=322,MW=D.W,MH=D.H,K=D.K,[LO0,LO1,LA0,LA1]=D.view,CS=Math.cos(47*Math.PI/180);
+const P=(lon,lat)=>[(lon-LO0)*CS*K,(LA1-lat)*K];
+
+// ---------- Атаулар (қазақша) және түстер ----------
+const N={'Scythia':'Сақтар (скифтер)','Achaemenid Empire':'Ахемен империясы','Yuezhi':'Юэчжи','Xiongnu':'Ғұн империясы','Wusun':'Үйсін мемлекеті','Xianbei':'Сяньби',
+'Rouran Khaganate':'Жужан қағанаты','Hephthalites':'Эфталиттер','Göktürk Khaganate':'Түрік қағанаты','Western Göktürks':'Батыс Түрік қағанаты','Eastern Göktürks':'Шығыс Түрік қағанаты',
+'Khazaria':'Хазар қағанаты','Tang Dynasty':'Таң империясы','Türgesh':'Түргеш қағанаты','Uyghur Khaganate':'Ұйғыр қағанаты','Oghuz Turks':'Оғыз мемлекеті',
+'Kara-Khanids':'Қарахан мемлекеті','Eastern Kara-Khanids':'Шығыс Қарахан','Western Karakhanid Khanate':'Батыс Қарахан','Samanid Empire':'Саманилер','Seljuk Dynasty':'Салжұқтар',
+'Great Seljuk Empire':'Салжұқтар','Khwarezmid Dynasty':'Хорезмшахтар','Khwarezmid Empire':'Хорезмшахтар','Kara-Khitans':'Қарақытай','Mongol Empire':'Моңғол империясы',
+'Golden Horde':'Алтын Орда','Chagatai Khanate':'Шағатай ұлысы','Blue Horde':'Көк Орда','White Horde':'Ақ Орда','Timurid Empire':'Әмір Темір мемлекеті','Nogai Horde':'Ноғай Ордасы',
+'Moghulistan':'Моғолстан','Eastern Moghulistan':'Моғолстан','Western Moghulistan':'Батыс Моғолстан','Kazakh Khanate':'Қазақ хандығы','Shaybanids':'Шайбанилер',
+'Khanate of Bukhara':'Бұхар хандығы','Tsardom of Russia':'Мәскеу патшалығы','Dzungar Khanate':'Жоңғар хандығы','Russian Empire':'Ресей империясы','Qing Dynasty':'Цин империясы',
+'Khanate of Khiva':'Хиуа хандығы','Khanate of Kokand':'Қоқан хандығы','Russian Republic':'Ресей Республикасы','Russian State':'Ресей мемлекеті','Republics of the Soviet Union':'Кеңес республикалары',
+'Union of Soviet Socialist Republics':'КСРО','Kazakhstan':'Қазақстан','Russian Federation':'Ресей','People\'s Republic of China':'Қытай','Republic of China':'Қытай','Republic of Uzbekistan':'Өзбекстан',
+'Turkmenistan':'Түрікменстан','Kyrgyzstan':'Қырғызстан','Republic of Tajikistan':'Тәжікстан','Mongolia':'Моңғолия','Islamic Republic of Iran':'Иран','Afghanistan':'Ауғанстан',
+'Parthian Empire':'Парфия','Sasanian Empire':'Сасанилер','Han Dynasty':'Хань империясы','Kushan Empire':'Кушан империясы','Seleucid Empire':'Селевкидтер','Macedonian Empire':'Ескендір империясы',
+'Greco-Bactrian Kingdom':'Грек-Бактрия','Abbasid Caliphate':'Аббасидтер халифаты','Umayyad Caliphate':'Омейядтар халифаты','Tibetan Empire':'Тибет','Ilkhanate':'Хулагу ұлысы',
+'Yuan Dynasty':'Юань империясы','Northern Yuan':'Моңғолдар','Four Oirats':'Ойраттар','Oirat Confederation':'Ойраттар','Safavid Dynasty':'Сефевидтер','Qajar Dynasty':'Иран',
+'Afsharid Iran':'Иран','Ottoman Empire':'Осман империясы','Kalmyk Khanate':'Қалмақ хандығы','Khanate of Kazan':'Қазан хандығы','Astrakhan Khanate':'Астрахан хандығы',
+'Grand Principality of Moscow':'Мәскеу княздігі','Emirate of Bukhara':'Бұхар әмірлігі','Median Kingdom':'Мидия','Ghaznavid Empire':'Ғазнауилер','Mughal Empire':'Ұлы Моғолдар',
+'Kidarites':'Кидариттер','Huns':'Ғұндар','Hunnic Empire':'Ғұндар','Qocho Kingdom':'Ұйғырлар','Yenisei Kyrgyz':'Енисей қырғыздары','Volga Bulgaria':'Еділ Бұлғариясы',
+'Mongolian People\'s Republic':'Моңғолия','Rashidun Caliphate':'Араб халифаты','Durrani Empire':'Ауған мемлекеті','Kingdom of Afghanistan':'Ауғанстан','Emirate of Afghanistan':'Ауғанстан',
+'Pahlavi Dynasty':'Иран','Khalkha Mongols':'Халха','East Turkestan Republic':'Шығыс Түркістан','Kievan Rus\'':'Киев Русі','Neo-Assyrian Empire':'Ассирия','Great Mongol State':'Моңғолия',
+'Republic of Turkey':'Түркия','Republic of Azerbaijan':'Әзербайжан','Tibet':'Тибет','Timurid Emirates':'Темір әулеті'};
+const COL={'Scythia':'#d08a3c','Achaemenid Empire':'#8a6fb0','Xiongnu':'#c4523a','Wusun':'#d9a441','Yuezhi':'#9c7a4a','Rouran Khaganate':'#7f9a4c','Hephthalites':'#b06a8e',
+'Göktürk Khaganate':'#3fa7d6','Western Göktürks':'#2f8fc0','Eastern Göktürks':'#5a7fb8','Türgesh':'#e0b43a','Uyghur Khaganate':'#6aa36f','Tang Dynasty':'#c9564b',
+'Kimek-Kipchak confederation':'#5fae8c','Oghuz Turks':'#d98c4a','Kara-Khanids':'#9b6bc4','Eastern Kara-Khanids':'#9b6bc4','Western Karakhanid Khanate':'#7e58a8','Khazaria':'#a8875a',
+'Samanid Empire':'#4f9e9a','Seljuk Dynasty':'#b85a5a','Great Seljuk Empire':'#b85a5a','Khwarezmid Dynasty':'#c07a3a','Khwarezmid Empire':'#c07a3a','Kara-Khitans':'#c94f7c',
+'Mongol Empire':'#b8502e','Golden Horde':'#e2a92b','Chagatai Khanate':'#5e8fd0','Blue Horde':'#4b72c9','White Horde':'#b3a67c','Timurid Empire':'#3f9a6b','Timurid Emirates':'#3f9a6b',
+'Khanate of Sibir':'#c98a3a','Nogai Horde':'#8fae4a','Moghulistan':'#b55d9f','Eastern Moghulistan':'#b55d9f','Western Moghulistan':'#c27ab0','Shaybanids':'#a86e3e',
+'Kazakh Khanate':'#00AFCA','Khanate of Bukhara':'#8e6b48','Tsardom of Russia':'#5c8a5a','Dzungar Khanate':'#9a4fa0','Russian Empire':'#5e8f63','Qing Dynasty':'#d4b14a',
+'Khanate of Khiva':'#b0704a','Khanate of Kokand':'#c58b4f','Russian Republic':'#6f8f6a','Russian State':'#7b8f80','Republics of the Soviet Union':'#b5453e',
+'Union of Soviet Socialist Republics':'#b5453e','Kazakhstan':'#00AFCA','Russian Federation':'#5e7f9a',"People's Republic of China":'#b8704f'};
+const hc=s=>{let h=0;for(const ch of s)h=(h*31+ch.charCodeAt(0))>>>0;return h;};
+const col=n=>COL[n]||`hsl(${hc(n)%360} 22% ${30+hc(n+'x')%10}%)`;
+const nm=(n,y)=>n==='Kimek-Kipchak confederation'?(y<1050?'Қимақ қағанаты':'Қыпшақ хандығы'):n==='Khanate of Sibir'?(y<1469?'Әбілқайыр хандығы':'Сібір хандығы'):N[n];
+
+// ---------- Деректерді түзету (тарихи күндер) ----------
+const firstRow={};D.rows.forEach(r=>{if(!firstRow[r.n]||r.a<firstRow[r.n].a)firstRow[r.n]=r;if(r.b>=2024)r.b=2030;});
+firstRow['Kazakh Khanate'].a=1465;firstRow['Kazakhstan'].a=1991;firstRow['Göktürk Khaganate'].a=552;
+for(const r of D.rows){if(r.n==='Union of Soviet Socialist Republics'&&r.b===1991)r.b=1990;
+ let A=0;for(const p of r.g){const q=p[0];for(let i=0,j=q.length-1;i<q.length;j=i++)A+=(q[j][0]+q[i][0])*(q[j][1]-q[i][1]);}r.A=Math.abs(A/2);}
+const rowsAt=y=>D.rows.filter(r=>y>=r.a&&y<=r.b).sort((a,b)=>b.A-a.A);
+// Деректе шекарасы жоқ тайпалар: тек атауы (шамамен орны)
+const TXT=[[-700,-171,'Сақ тайпалары',76,44.6],[-700,-171,'Сақтар',63,46.5],[-200,450,'Қаңлы',67,43.6],[766,940,'Қарлұқтар',77.5,44.3],[1100,1205,'Наймандар',83.6,48.4],[1430,1520,'Ақ Орда ұлыстары',-1,0]].filter(x=>x[3]>0);
+// Кеңес кезеңі және Алаш: қазіргі шекара бойынша (шамамен)
+const KZO=y=>y>=1917&&y<1920?['Алаш Орда','#2a9d8f']:y>=1920&&y<1936?['Қазақ АКСР','#d0634f']:y>=1936&&y<1991?['Қазақ КСР','#e0755f']:null;
+
+// ---------- Аялдамалар: жыл, ұстау (с), тақырып, түсініктеме ----------
+const S=[
+[-700,4.2,'Сақтар','Ұлы даланың алғашқы билеушілері'],
+[-530,4.2,'Тұмар патшайым','Парсы патшасы Кирді жеңді'],
+[-200,4.2,'Ғұн империясы','Мөде қаған ғұндарды біріктірді'],
+[-160,4.2,'Үйсін мен Қаңлы','Жетісуда — үйсіндер, Сырда — қаңлылар'],
+[402,3.4,'Жужан қағанаты','Шығыстан келген көшпелілер'],
+[480,3.4,'Эфталиттер','«Ақ ғұндар» оңтүстікті биледі'],
+[552,5,'Түрік қағанаты','Бумын қаған құрды'],
+[603,4,'Батыс Түрік қағанаты','Қағанат екіге бөлінді'],
+[704,4,'Түргеш қағанаты','Ордасы — Суяб қаласы'],
+[751,3.6,'Атлах шайқасы','Арабтар Таң әскерін жеңді'],
+[766,4,'Қарлұқ қағанаты','Жетісуды қарлұқтар биледі'],
+[850,4,'Оғыздар мен қимақтар','Сыр бойында — оғыздар, солтүстікте — қимақтар'],
+[960,4,'Қарахан мемлекеті','Ислам мемлекеттік дінге айналды'],
+[1050,4.4,'Қыпшақ хандығы','Дала «Дешті Қыпшақ» атанды'],
+[1141,4,'Қарақытай','Қатуан шайқасында салжұқтарды жеңді'],
+[1219,4.6,'Моңғол шапқыншылығы','Отырар жарты жыл қорғанды'],
+[1294,4,'Алтын Орда','Жошы ұлысы — дала империясы'],
+[1363,4,'Ақ Орда','Ордасы — Сығанақ қаласы'],
+[1395,4,'Әмір Темір','Яссыда Ясауи кесенесін салдырды'],
+[1430,4,'Әбілқайыр хандығы','Көшпелі өзбектер мемлекеті'],
+[1465,6.5,'Қазақ хандығы құрылды!','Керей мен Жәнібек хандар'],
+[1511,4.2,'Қасым хан','Халық саны миллионға жетті'],
+[1643,4.2,'Орбұлақ шайқасы','Жәңгір хан жоңғарларды тоқтатты'],
+[1680,4.2,'Тәуке хан','«Жеті жарғы» заңдары'],
+[1723,4.6,'Ақтабан шұбырынды','Жоңғар шапқыншылығы'],
+[1730,4.2,'Аңырақай шайқасы','Қазақ жасағы жоңғарларды жеңді'],
+[1731,4,'Ресей ықпалы басталды','Кіші жүз Ресейдің қол астына кірді'],
+[1771,4.2,'Абылай хан','Үш жүздің ханы болып сайланды'],
+[1847,5,'Кенесары хан','Соңғы хан қаза тапты'],
+[1917,5,'Алаш Орда','Әлихан Бөкейхан бастаған ұлттық үкімет'],
+[1920,4.2,'Қазақ АКСР','Кеңес Ресейі құрамында'],
+[1932,4.4,'Ашаршылық','Миллионнан астам адам қаза тапты'],
+[1936,4.2,'Қазақ КСР','КСРО-ның одақтас республикасы'],
+[1949,4,'Семей полигоны','456 ядролық сынақ жасалды'],
+[1961,4,'Байқоңыр','Гагарин ғарышқа ұшты'],
+[1986,4.2,'Желтоқсан көтерілісі','Жастар алаңға шықты'],
+[1991,6.5,'ТӘУЕЛСІЗДІК!','1991 жылғы 16 желтоқсан'],
+[1997,4,'Жаңа елорда','Астана — бас қала'],
+[2026,0,'','']];
+const T_IN=4,DUR=240,T_FIN=229;
+// жол уақыты: жыл айырмасының түбіріне пропорционал
+{const H=S.reduce((a,s)=>a+s[1],0),w=S.slice(1).map((s,i)=>Math.sqrt(s[0]-S[i][0])),W=w.reduce((a,b)=>a+b,0),free=T_FIN-T_IN-H-S.length*0.9;
+ let t=T_IN;S.forEach((s,i)=>{s.t=t;t+=s[1];s.e=t;if(i<w.length)t+=0.9+free*w[i]/W;});}
+const yearAt=t=>{if(t<=S[0].e)return S[0][0];for(let i=0;i<S.length-1;i++){const a=S[i],b=S[i+1];if(t<=b.t){const k=ease((t-a.e)/(b.t-a.e));return lerp(a[0],b[0],k);}if(t<=b.e)return b[0];}return 2026;};
+const stopAt=t=>{for(let i=S.length-1;i>=0;i--)if(t>=S[i].t-0.35)return i;return -1;};
+
+// ---------- Базалық карта (бір рет) ----------
+const path=(ctx,ps)=>{for(const p of ps)for(const r of p){r.forEach((q,i)=>i?ctx.lineTo(q[0],q[1]):ctx.moveTo(q[0],q[1]));ctx.closePath();}};
+const base=document.createElement('canvas');base.width=MW;base.height=Math.ceil(MH);{const b=base.getContext('2d');
+ const g=b.createLinearGradient(0,0,0,MH);g.addColorStop(0,'#173452');g.addColorStop(1,'#10263f');b.fillStyle=g;b.fillRect(0,0,MW,MH);
+ b.fillStyle='#3b4a44';b.beginPath();path(b,D.land);b.fill('evenodd');}
+const water=(ctx,y)=>{ctx.fillStyle='#173452';ctx.beginPath();path(ctx,D.lakes);ctx.fill('evenodd');
+ const h=1-prog(y,1965,25);if(h>0&&D.hist.length){ctx.globalAlpha=h;ctx.beginPath();path(ctx,D.hist);ctx.fill('evenodd');ctx.globalAlpha=1;}
+ ctx.strokeStyle='rgba(110,170,230,.45)';ctx.lineWidth=1.6;ctx.beginPath();for(const l of D.riv)l.forEach((q,i)=>i?ctx.lineTo(q[0],q[1]):ctx.moveTo(q[0],q[1]));ctx.stroke();};
+const label=(ctx,txt,x,y,sz,clr,it)=>{ctx.font=`${it?'italic ':''}900 ${sz}px M`;ctx.textAlign='center';ctx.textBaseline='middle';
+ ctx.shadowColor='rgba(0,0,0,.55)';ctx.shadowBlur=10;ctx.fillStyle=clr;ctx.fillText(txt,x,y);ctx.shadowBlur=0;};
+
+// ---------- Сурет ----------
+function draw(t){
+ const y=yearAt(t),Y=Math.round(y),si=stopAt(t),st=S[Math.max(si,0)];
+ const fin=prog(t,T_FIN+0.3,2.2);
+ c.fillStyle='#0b1524';c.fillRect(0,0,1080,1920);
+ c.save();c.beginPath();c.rect(0,MY,MW,MH);c.clip();
+ // жәй камера қозғалысы + соңында Қазақстанға жақындау
+ const [kx,ky]=P(67,48.2),z=1.02+0.02*Math.sin(t*0.09)+0.18*ease(fin);
+ c.translate(MW/2,MY+MH/2);c.scale(z,z);c.translate(-MW/2+lerp(0,MW/2-kx,fin),-MH/2+lerp(0,MH/2-ky,fin));
+ c.translate(0,0);c.globalAlpha=prog(t,0,1.2);
+ c.drawImage(base,0,0);
+ const act=rowsAt(Y),focus=st&&t>=st.t-0.35?st[2]:'';
+ for(const r of act){const kz=r.kz>=0.03,fc=col(r.n);
+  c.globalAlpha=prog(t,0,1.2)*(kz?0.86:0.55)*(1-0.6*fin);c.fillStyle=fc;c.beginPath();path(c,r.g);c.fill('evenodd');
+  c.globalAlpha=prog(t,0,1.2)*(kz?0.7:0.35)*(1-0.6*fin);c.strokeStyle='#f4f1e8';c.lineWidth=kz?1.8:1.1;c.stroke();}
+ c.globalAlpha=prog(t,0,1.2);
+ const ko=KZO(Y);if(ko){c.globalAlpha=0.9;c.fillStyle=ko[1];c.beginPath();path(c,D.kzb);c.fill('evenodd');c.strokeStyle='#fff';c.lineWidth=2.2;c.stroke();c.globalAlpha=1;}
+ // финал: Қазақстан
+ if(fin>0){c.globalAlpha=fin;c.fillStyle='#00AFCA';c.beginPath();path(c,D.kzb);c.fill('evenodd');c.globalAlpha=1;}
+ water(c,y);
+ // қазіргі шекара (пунктир)
+ c.setLineDash([10,8]);c.lineDashOffset=-t*6;c.strokeStyle=`rgba(254,197,12,${0.75+0.25*fin})`;c.lineWidth=2.6+2*fin;c.beginPath();path(c,D.kzb);c.stroke();c.setLineDash([]);
+ // жаңа мемлекетті жарқырату
+ if(focus){const g=act.filter(r=>nm(r.n,Y)&&(focus.startsWith(nm(r.n,Y).split(' ')[0])||nm(r.n,Y).startsWith(focus.split(' ')[0])));
+  const pl=0.5+0.5*Math.sin((t-st.t)*4);for(const r of g){c.strokeStyle=`rgba(254,197,12,${0.5+0.5*pl})`;c.lineWidth=4;c.beginPath();path(c,r.g);c.stroke();}}
+ // атаулар
+ if(fin<1){c.globalAlpha=prog(t,0.6,1)*(1-fin);const used=[];
+  const put=(txt,x,yy,sz,clr,it)=>{const w=txt.length*sz*0.6;if(x-w/2<6||x+w/2>MW-6||yy<20||yy>MH-14)return;if(used.some(u=>Math.abs(u[0]-x)<(u[2]+w)/2&&Math.abs(u[1]-yy)<(u[3]+sz)/2+2))return;used.push([x,yy,w,sz]);label(c,txt,x,yy,sz,clr,it);};
+  const f0=focus.split(' ')[0],L=act.filter(r=>r.l&&nm(r.n,Y)&&!(ko&&r.kz>0.8)).sort((a,b)=>(f0&&nm(b.n,Y).startsWith(f0))-(f0&&nm(a.n,Y).startsWith(f0))||(b.kz>=0.03)-(a.kz>=0.03)||b.l[2]-a.l[2]);
+  if(ko){const [x,yy]=P(67,48.3);put(ko[0],x,yy,46,'#fff');}
+  if(fin===0&&Y>=1991){const [x,yy]=P(67,48.3);put('Қазақстан',x,yy,48,'#fff');}
+  for(const x of TXT)if(Y>=x[0]&&Y<=x[1]){const [a,b]=P(x[3],x[4]);put(x[2],a,b,30,'#ffe9b0',true);}
+  const fw=focus.split(' ')[0];for(const r of L){const kz=r.kz>=0.03,hi=fw&&nm(r.n,Y).startsWith(fw),sz=hi?44:Math.round(clamp(9+Math.sqrt(r.l[2])*2.6,20,44)*(kz?1:0.72));put(nm(r.n,Y),r.l[0],r.l[1],sz,kz?'#fff':'rgba(225,232,240,.72)');}
+  c.globalAlpha=1;}
+ c.restore();
+ // карта жиегі
+ const fg=c.createLinearGradient(0,MY+MH-60,0,MY+MH);fg.addColorStop(0,'rgba(11,21,36,0)');fg.addColorStop(1,'rgba(11,21,36,1)');c.fillStyle=fg;c.fillRect(0,MY+MH-60,MW,60);
+ const fg2=c.createLinearGradient(0,MY,0,MY+40);fg2.addColorStop(0,'rgba(11,21,36,1)');fg2.addColorStop(1,'rgba(11,21,36,0)');c.fillStyle=fg2;c.fillRect(0,MY,MW,40);
+
+ // ---------- Мәтін ----------
+ $('title').style.opacity=prog(t,0.2,0.8)*(1-fin);
+ $('hook').style.opacity=Math.min(prog(t,0.4,0.5),1-prog(t,T_IN-0.6,0.5));$('hook').style.transform=`scale(${lerp(0.94,1,prog(t,0.4,0.8))})`;
+ $('yr').innerHTML=Y<0?`<i>б.з.д.</i>${-Y}`:String(Y);$('yr').style.opacity=prog(t,T_IN-0.6,0.5)*(1-fin);
+ let co=0;if(si>=0&&st[2]){co=Math.min(prog(t,st.t-0.35,0.35),1-prog(t,st.e+0.1,0.3));}
+ $('ct').textContent=st?st[2]:'';$('cs').textContent=st?st[3]:'';$('card').style.opacity=co;$('card').style.transform=`translateY(${(1-ease(co))*14}px)`;
+ $('ct').style.color=st&&(st[0]===1465||st[0]===1991)?'#FEC50C':'#fff';
+ // шартты белгілер: Қазақстан жерінің қаншасын алып жатыр
+ const lg=act.filter(r=>r.kz>=0.03&&nm(r.n,Y)).sort((a,b)=>b.kz-a.kz),seen=new Set(),items=[];
+ if(ko)items.push([ko[0],ko[1]]);for(const x of TXT)if(Y>=x[0]&&Y<=x[1]&&!seen.has(x[2].split(' ')[0])){seen.add(x[2].split(' ')[0]);items.push([x[2],'#ffe9b0']);}
+ for(const r of lg){const n=nm(r.n,Y);if(!seen.has(n)){seen.add(n);items.push([n,col(r.n)]);}}
+ const html=items.slice(0,6).map(([n,cl])=>`<span><b style="background:${cl}"></b>${n}</span>`).join('');
+ const L=$('leg');if(L.dataset.h!==html){L.innerHTML=html;L.dataset.h=html;}L.style.opacity=prog(t,T_IN-0.4,0.5)*(1-fin);
+ $('fin').style.opacity=prog(t,T_FIN+2.2,1.2);$('fin').style.transform=`scale(${lerp(0.9,1,ease(prog(t,T_FIN+2.2,1.6)))})`;
+ $('note').style.opacity=1-fin;
+}
+window.STOPS=S.map(s=>[s[0],+s.t.toFixed(1)]);start({dur:DUR,draw});
+</script>

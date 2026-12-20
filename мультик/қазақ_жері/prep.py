@@ -1,0 +1,50 @@
+# Ашық деректерден карта жинау: Cliopatria (Seshat, CC BY) + Natural Earth.
+# python3 prep.py <геодеректер папкасы>  ->  data.json
+import json,sys,math,os
+from shapely.geometry import shape,box,mapping,Polygon,MultiPolygon,LineString,MultiLineString
+from shapely.ops import polylabel,unary_union
+G=sys.argv[1];OUT=os.path.join(os.path.dirname(os.path.abspath(__file__)),'data.json')
+LO0,LO1,LA0,LA1=44,90,36,57;CS=math.cos(math.radians(47));K=1080/((LO1-LO0)*CS);MH=(LA1-LA0)*K
+V=box(LO0-6,LA0-5,LO1+6,LA1+5);VIS=box(LO0,LA0,LO1,LA1)
+px=lambda lon,lat:[round((lon-LO0)*CS*K,1),round((LA1-lat)*K,1)]
+def polys(g):
+    g=g.simplify(0.035,preserve_topology=True)
+    if g.is_empty:return []
+    gs=[g] if isinstance(g,Polygon) else [x for x in getattr(g,'geoms',[]) if isinstance(x,Polygon)]
+    out=[]
+    for p in gs:
+        if p.area<0.02:continue
+        out.append([[px(*c) for c in r.coords] for r in [p.exterior,*p.interiors]])
+    return out
+def lines(g):
+    gs=[g] if isinstance(g,LineString) else list(getattr(g,'geoms',[]))
+    return [[px(*c) for c in l.simplify(0.03).coords] for l in gs if isinstance(l,LineString)]
+L=lambda f:json.load(open(os.path.join(G,f)))
+ne=L('ne_50m_admin_0_countries.json')
+KZ=[shape(f['geometry']) for f in ne['features'] if f['properties']['ADM0_A3']=='KAZ'][0];KA=KZ.area
+land=unary_union([shape(f['geometry']).buffer(0).intersection(V) for f in L('ne_50m_land.json')['features'] if shape(f['geometry']).intersects(V)])
+lakes=unary_union([shape(f['geometry']).buffer(0).intersection(V) for f in L('ne_50m_lakes.json')['features'] if shape(f['geometry']).intersects(V)])
+hist=[shape(f['geometry']).buffer(0).intersection(V) for f in L('ne_50m_lakes_historic.json')['features'] if shape(f['geometry']).intersects(V)]
+riv=[shape(f['geometry']).intersection(V) for f in L('ne_50m_rivers_lake_centerlines.json')['features'] if shape(f['geometry']).intersects(V) and (f['properties'].get('scalerank') or 9)<=6]
+# Ескі Арал теңізі (1960 жылға дейінгі көлемі): lakes_historic ішінде болса
+hist=unary_union(hist) if hist else None
+cl=L('cliopatria.geojson')
+rows=[];keep={}
+for f in cl['features']:
+    p=f['properties']
+    if p['Type']!='POLITY' or p['ToYear']<-700:continue
+    g=shape(f['geometry'])
+    if not g.intersects(V):continue
+    g=g.buffer(0);gv=g.intersection(V)
+    if gv.area<0.3:continue
+    sh=g.intersection(KZ).area/KA
+    vis=g.intersection(VIS)
+    lab=None
+    if vis.area>1.5:
+        big=max(vis.geoms,key=lambda x:x.area) if hasattr(vis,'geoms') else vis
+        if isinstance(big,Polygon):
+            q=polylabel(big,0.1);lab=px(q.x,q.y)+[round(vis.area,1)]
+    rows.append({'n':p['Name'],'a':p['FromYear'],'b':p['ToYear'],'kz':round(sh,3),'g':polys(gv),'l':lab})
+json.dump({'W':1080,'H':round(MH,1),'K':K,'view':[LO0,LO1,LA0,LA1],'land':polys(land),'lakes':polys(lakes),'hist':polys(hist) if hist else [],
+ 'riv':[l for r in riv for l in lines(r)],'kzb':polys(KZ),'rows':rows},open(OUT,'w'),ensure_ascii=False,separators=(',',':'))
+print(len(rows),'rows',os.path.getsize(OUT)//1024,'KB','map h',MH)
