@@ -1,0 +1,166 @@
+<!doctype html><html lang="kk"><meta charset="utf-8"><meta name="viewport" content="width=device-width"><link rel="stylesheet" href="../lib/base.css">
+<script type="importmap">{"imports":{"three":"../node_modules/three/build/three.module.min.js"}}</script>
+<style>
+#top{position:absolute;left:0;right:0;top:350px;text-align:center;z-index:6}
+#year{font:900 150px/1 M;color:#FEC50C;letter-spacing:2px;text-shadow:0 6px 30px rgba(0,0,0,.55)}
+#ev{display:inline-block;margin-top:18px;background:rgba(8,18,36,.82);color:#fff;font:900 50px/1 M;padding:16px 30px 15px;border-radius:18px}
+#subs{position:absolute;left:80px;right:80px;top:1430px;z-index:7;text-align:center}
+#subs span{display:inline-block;background:rgba(8,14,26,.88);padding:12px 26px;border-radius:16px;font:900 60px/1.15 M;color:#fff}
+#subs b{color:#FEC50C}
+.lab{position:absolute;z-index:5;transform:translate(-50%,-100%);font:900 34px/1 M;color:#fff;background:rgba(8,18,36,.8);padding:9px 16px 8px;border-radius:12px;white-space:nowrap}
+.lab.g{color:#FEC50C}
+#note{position:absolute;left:0;right:0;bottom:200px;text-align:center;font:700 22px/1.3 M;color:rgba(255,255,255,.55);z-index:6}
+#flash{position:absolute;inset:0;background:#fff;opacity:0;z-index:4;pointer-events:none}
+</style>
+<body>
+<div id="top"><div id="year"></div><div id="ev"></div></div>
+<div id="subs"></div><div id="note">Тарихи шекаралар шамамен · Карта: Natural Earth</div><div id="flash"></div>
+<script type="module">
+import * as THREE from 'three';import {start,prog,ease,lerp,clamp,rnd,W,H} from '../lib/mult.js';
+const [G,TL]=await Promise.all(['хандық/geo.json','хандық/timeline_v1.json'].map(f=>fetch(f).then(r=>r.json())));
+const SC={END:{t0:1e9,dur:0}};TL.scenes.forEach(s=>SC[s.id]=s);const T0=id=>SC[id].t0,T1=id=>SC[id].t0+SC[id].dur;
+const R0=10,D2R=Math.PI/180;
+const sph=(lon,lat,r=R0)=>{const ph=(lon+180)*D2R,th=(90-lat)*D2R;return new THREE.Vector3(-Math.cos(ph)*Math.sin(th)*r,Math.cos(th)*r,Math.sin(ph)*Math.sin(th)*r);};
+
+// ---------- Сахна ----------
+const RN=new THREE.WebGLRenderer({antialias:true,preserveDrawingBuffer:true});RN.setPixelRatio(1);RN.setSize(W,H,false);RN.shadowMap.enabled=true;document.body.prepend(RN.domElement);
+const S=new THREE.Scene();S.background=new THREE.Color('#050b18');const C=new THREE.PerspectiveCamera(40,W/H,.3,400);
+S.add(new THREE.HemisphereLight('#ffffff','#334466',1.6));const DL=new THREE.DirectionalLight('#fff4e0',2.2);DL.castShadow=true;DL.shadow.mapSize.set(1024,1024);S.add(DL);S.add(DL.target);
+
+// Жұлдыздар (тұрақты, rnd арқылы)
+{const p=[];for(let i=0;i<2500;i++){const u=rnd(i)*2-1,a=rnd(i+9999)*Math.PI*2,r=180,s=Math.sqrt(1-u*u);p.push(Math.cos(a)*s*r,u*r,Math.sin(a)*s*r);}
+ const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.Float32BufferAttribute(p,3));S.add(new THREE.Points(g,new THREE.PointsMaterial({color:'#cfd8ff',size:.55,sizeAttenuation:true,fog:false})));}
+
+// Жер шары текстурасы
+const path=(ctx,rings,X,Y)=>{for(const r of rings){r.forEach((q,i)=>{const x=X(q[0]),y=Y(q[1]);i?ctx.lineTo(x,y):ctx.moveTo(x,y);});ctx.closePath();}};
+const gc=document.createElement('canvas');gc.width=4096;gc.height=2048;{const c=gc.getContext('2d'),X=l=>(l+180)/360*4096,Y=b=>(90-b)/180*2048;
+ const og=c.createLinearGradient(0,0,0,2048);og.addColorStop(0,'#0c2442');og.addColorStop(.5,'#0f3158');og.addColorStop(1,'#0c2442');c.fillStyle=og;c.fillRect(0,0,4096,2048);
+ c.strokeStyle='rgba(120,170,230,.10)';c.lineWidth=2;for(let l=-180;l<=180;l+=15){c.beginPath();c.moveTo(X(l),0);c.lineTo(X(l),2048);c.stroke();}for(let b=-75;b<=75;b+=15){c.beginPath();c.moveTo(0,Y(b));c.lineTo(4096,Y(b));c.stroke();}
+ c.fillStyle='#3d5a4c';c.beginPath();for(const p of G.land)path(c,p,X,Y);c.fill('evenodd');
+ c.strokeStyle='rgba(150,200,170,.35)';c.lineWidth=1.5;c.beginPath();for(const p of G.land)path(c,[p[0]],X,Y);c.stroke();
+ c.fillStyle='#0f3158';c.beginPath();for(const p of G.lakes)path(c,p,X,Y);c.fill('evenodd');}
+const gtex=new THREE.CanvasTexture(gc);gtex.colorSpace=THREE.SRGBColorSpace;gtex.anisotropy=8;
+const globe=new THREE.Mesh(new THREE.SphereGeometry(R0,160,120),new THREE.MeshStandardMaterial({map:gtex,roughness:1,metalness:0}));globe.receiveShadow=true;S.add(globe);
+// Атмосфера
+const atm=new THREE.Mesh(new THREE.SphereGeometry(R0*1.06,96,64),new THREE.ShaderMaterial({transparent:true,side:THREE.BackSide,depthWrite:false,uniforms:{},vertexShader:'varying vec3 n,v;void main(){n=normalize(normalMatrix*normal);vec4 p=modelViewMatrix*vec4(position,1.);v=normalize(-p.xyz);gl_Position=projectionMatrix*p;}',fragmentShader:'varying vec3 n,v;void main(){float k=pow(clamp(1.0-abs(dot(n,v))*1.0,0.,1.),3.);gl_FragColor=vec4(.35,.65,1.,1.)*k*1.4;}'}));S.add(atm);
+
+// Ірі елдер (соңғы сахна) — жеке қабат
+const wc=document.createElement('canvas');wc.width=4096;wc.height=2048;{const c=wc.getContext('2d'),X=l=>(l+180)/360*4096,Y=b=>(90-b)/180*2048;
+ for(const [k,ps] of Object.entries(G.countries)){if(k==='KAZ')continue;c.fillStyle='rgba(255,255,255,.28)';c.strokeStyle='rgba(255,255,255,.85)';c.lineWidth=3;c.beginPath();for(const p of ps)path(c,p,X,Y);c.fill('evenodd');c.stroke();}}
+const wtex=new THREE.CanvasTexture(wc);wtex.colorSpace=THREE.SRGBColorSpace;
+const wmat=new THREE.MeshBasicMaterial({map:wtex,transparent:true,opacity:0,depthWrite:false});S.add(new THREE.Mesh(new THREE.SphereGeometry(R0*1.002,160,120),wmat));
+
+// ---------- Аймақ қабаты (40–100° ш.б., 30–62° с.е.) ----------
+const LO0=40,LO1=100,LA0=30,LA1=62,PX=30,RW=(LO1-LO0)*PX,RH=(LA1-LA0)*PX;
+const rc=document.createElement('canvas');rc.width=RW;rc.height=RH;const ctx=rc.getContext('2d');
+const X=l=>(l-LO0)*PX,Y=b=>(LA1-b)*PX;
+const rtex=new THREE.CanvasTexture(rc);rtex.colorSpace=THREE.SRGBColorSpace;rtex.anisotropy=8;
+const rmesh=new THREE.Mesh(new THREE.SphereGeometry(R0*1.004,120,80,(LO0+180)*D2R,(LO1-LO0)*D2R,(90-LA1)*D2R,(LA1-LA0)*D2R),new THREE.MeshBasicMaterial({map:rtex,transparent:true,depthWrite:false}));S.add(rmesh);
+const inBox=p=>p[0].some(q=>q[0]>LO0-5&&q[0]<LO1+5&&q[1]>LA0-5&&q[1]<LA1+5);
+const LAND=G.land.filter(inBox),LAKES=G.lakes,KAZ=G.countries.KAZ;
+// Тарихи шекаралар (шамамен, тарихи карталар бойынша)
+const K1465=[[69.5,43.6],[70.8,45.2],[73.2,46.6],[76.8,46.9],[79.4,46.1],[80.3,44.7],[79,43.1],[76,42.6],[73,42.4],[70.6,42.7]];
+const KASYM=[[51.2,51.7],[54,51.3],[57,51.2],[60.5,52.8],[64,54.2],[68,54.8],[72,54.5],[76,53.6],[79.5,51.5],[82,49.5],[81.5,47],[80.3,44.8],[79,43],[76,42.6],[72.5,42.2],[69.5,42.6],[68,43.4],[66.4,44.3],[64.5,44.8],[61.5,46],[58.5,46.6],[56,46.3],[53.5,46.7],[51.8,47.6],[51,49.5]];
+const TAUKE=[[51.2,51.7],[54,51.3],[57,51.2],[60.5,52.8],[64,54.2],[68,54.8],[72,54.5],[76,53.6],[79,51.2],[81,49.3],[80.6,47],[80.3,44.8],[79,43],[76,42.6],[72.5,42.2],[71.2,41.6],[69.9,40.9],[68.6,41.3],[67.6,42.7],[66.4,44.1],[64.5,44.8],[61.5,46],[58.5,46.6],[56,46.3],[53.5,46.7],[51.8,47.6],[51,49.5]];
+const JUNGAR=[[88,50.5],[83,51.4],[78.5,50.6],[74.5,49.2],[71,47.6],[68.4,46.1],[66,45],[64.6,44.4],[66.2,42.9],[68.4,41.1],[70.2,40.7],[72.3,41.5],[76,42.3],[79.2,42.8],[81.8,44.4],[84.5,46.3],[88,47.5]];
+const KIRNORTH=[[45,56],[90,56],[90,46.9],[84,46.9],[80,46.4],[76,46.6],[72.5,47.2],[68.5,47],[64.5,46.6],[61.3,46.5],[58,45.8],[45,45.8]];
+const ORENBURG=[[51.3,51.4],[54.5,51.2],[56.8,51.6],[57,52.6],[55,53],[52.2,52.6]];
+const poly=(ps)=>{ctx.beginPath();ps.forEach((q,i)=>i?ctx.lineTo(X(q[0]),Y(q[1])):ctx.moveTo(X(q[0]),Y(q[1])));ctx.closePath();};
+const multi=(mp)=>{ctx.beginPath();for(const p of mp)for(const r of p)r.forEach((q,i)=>i?ctx.lineTo(X(q[0]),Y(q[1])):ctx.moveTo(X(q[0]),Y(q[1])));};
+const circ=(lon,lat,r)=>{ctx.beginPath();ctx.arc(X(lon),Y(lat),Math.max(0,r*PX),0,7);};
+const GOLD='#FEC50C',BLUE='#00AFCA';
+function shape(f,fill,a=1,edge=true,clip){if(a<=0)return;ctx.save();if(clip){clip();ctx.clip();}ctx.globalAlpha=a;f();ctx.fillStyle=fill;ctx.fill('evenodd');
+ if(edge){f();ctx.lineJoin='round';ctx.strokeStyle='rgba(255,255,255,.95)';ctx.lineWidth=5;ctx.shadowColor=fill;ctx.shadowBlur=18;ctx.stroke();}ctx.restore();}
+function rivers(hl){ctx.save();ctx.lineCap='round';for(const [n,ls] of Object.entries(G.rivers)){const h=n==='Ural'?hl:0;ctx.strokeStyle=h?`rgba(120,220,255,${.5+.5*h})`:'rgba(110,170,230,.55)';ctx.lineWidth=2.5+h*5;ctx.shadowColor='#6fd6ff';ctx.shadowBlur=h*20;ctx.beginPath();for(const l of ls)l.forEach((q,i)=>i?ctx.lineTo(X(q[0]),Y(q[1])):ctx.moveTo(X(q[0]),Y(q[1])));ctx.stroke();}ctx.restore();}
+
+function region(t){
+ ctx.clearRect(0,0,RW,RH);
+ const pulse=.5+.5*Math.sin(t*3);
+ // 1465 → Қасым → Тәуке
+ const a1=prog(t,T0('s2')+.6,1.6);const rK=lerp(0,40,prog(t,T0('s3')-.3,3.2)),rT=lerp(0,14,prog(t,T0('s4')+.2,3));
+ const grey=prog(t,T0('s7')+.3,6.2);// солтүстіктен оңтүстікке
+ const Lg=lerp(57,39,grey);
+ const sov=prog(t,T0('s8')-.2,1.2),fade91=prog(t,T0('s10')+.2,1.5);
+ const old=1-prog(t,T0('s8')-.4,1);// хандық қабаты сөнеді
+ // хандық (алтын)
+ if(old>0){
+  if(a1>0)shape(()=>poly(K1465),GOLD,.9*old,true,()=>circ(74.5,44.6,lerp(0,7,a1)));
+  if(rK>0)shape(()=>poly(KASYM),GOLD,.9*old,true,()=>circ(75,44.5,rK));
+  if(rT>0)shape(()=>poly(TAUKE),GOLD,.9*old,true,()=>circ(69,43,rT));
+  // жоңғар (қызыл)
+  const rJ=lerp(0,26,prog(t,T0('s5')+.4,3.6))*(1-.8*prog(t,T0('s6')+.3,2.8)),aJ=1-prog(t,T0('s7')+.5,1.5);
+  if(rJ>0&&aJ>0)shape(()=>poly(JUNGAR),'#D7263D',.88*aJ,true,()=>circ(89,47.5,rJ));
+  // Ресей (сұр)
+  if(grey>0)shape(()=>poly(TAUKE),'#7d8796',.95,false,()=>{ctx.rect(0,0,RW,Y(Lg));});
+  if(grey>0&&grey<1){ctx.save();ctx.globalAlpha=.9;ctx.strokeStyle='#fff';ctx.lineWidth=4;ctx.setLineDash([18,14]);ctx.beginPath();ctx.moveTo(X(48),Y(Lg));ctx.lineTo(X(88),Y(Lg));ctx.stroke();ctx.restore();}
+ }
+ // КСРО фоны
+ const ussr=prog(t,T0('s8')-.4,1)*(1-fade91);
+ if(ussr>0){ctx.save();ctx.globalAlpha=ussr*.6;const rg=ctx.createRadialGradient(X(68),Y(48),0,X(68),Y(48),24*PX);rg.addColorStop(0,'rgba(95,105,122,1)');rg.addColorStop(.7,'rgba(95,105,122,.8)');rg.addColorStop(1,'rgba(95,105,122,0)');ctx.fillStyle=rg;ctx.fillRect(0,0,RW,RH);ctx.restore();}
+ // 1920: автономия, 1936: Қазақ КСР, 1991: тәуелсіздік
+ if(sov>0){
+  const w36=prog(t,T0('s9')-.1,2.2),L36=lerp(47.5,39,w36);
+  const col=fade91>0?mix(GOLD,BLUE,fade91):GOLD;
+  shape(()=>{multi(KAZ);},col,.92*sov,false,()=>{ctx.beginPath();KIRNORTH.forEach((q,i)=>i?ctx.lineTo(X(q[0]),Y(q[1])):ctx.moveTo(X(q[0]),Y(q[1])));ctx.closePath();ctx.rect(0,0,RW,Y(L36));});
+  const orb=1-prog(t,T0('s9')+.5,1.2);if(orb>0)shape(()=>poly(ORENBURG),col,.92*sov*orb,true);
+  // шекара сызығы
+  ctx.save();ctx.beginPath();KIRNORTH.forEach((q,i)=>i?ctx.lineTo(X(q[0]),Y(q[1])):ctx.moveTo(X(q[0]),Y(q[1])));ctx.closePath();ctx.rect(0,0,RW,Y(L36));ctx.clip();
+  multi(KAZ);ctx.globalAlpha=sov;ctx.strokeStyle=fade91>0?mix('#ffffff',GOLD,fade91):'#ffffff';ctx.lineWidth=5+fade91*4;ctx.shadowColor=fade91>0?GOLD:'#fff';ctx.shadowBlur=14+fade91*26*(.6+.4*pulse);ctx.stroke();ctx.restore();
+ }
+ // жер ғана қалсын (теңіз, көл кесіледі)
+ ctx.save();ctx.globalCompositeOperation='destination-in';ctx.beginPath();for(const p of LAND)for(const r of p)r.forEach((q,i)=>i?ctx.lineTo(X(q[0]),Y(q[1])):ctx.moveTo(X(q[0]),Y(q[1])));ctx.fillStyle='#000';ctx.fill('evenodd');ctx.restore();
+ ctx.save();ctx.globalCompositeOperation='destination-out';ctx.beginPath();for(const p of LAKES)for(const r of p)r.forEach((q,i)=>i?ctx.lineTo(X(q[0]),Y(q[1])):ctx.moveTo(X(q[0]),Y(q[1])));ctx.fill('evenodd');ctx.restore();
+ rivers(prog(t,T0('s3')+.8,1)*(1-prog(t,T0('s4')+1,1)));
+ rtex.needsUpdate=true;
+}
+function mix(a,b,k){const p=s=>[1,3,5].map(i=>parseInt(s.slice(i,i+2),16)),A=p(a),B=p(b);return 'rgb('+A.map((v,i)=>Math.round(lerp(v,B[i],k))).join(',')+')';}
+
+// ---------- Түйреуіштер (3D) және жазулар ----------
+const PINS=[['Қозыбасы',73.6,44.1,'s2',null,'s3'],['Жайық',51.6,49.4,'s3',null,'s4'],['Түркістан',68.27,43.3,'s4',null,'s5'],['Ташкент',69.24,41.3,'s4',null,'s5'],['Аңырақай',74.2,44.6,'s6',null,'s7'],['Орынбор',55.1,51.77,'s8',null,'s9'],['Астана',71.45,51.17,'s10',null,'s11'],['1 · Ресей',92,58,'s11',null,'END'],['7 · Үндістан',78.5,22,'s11',null,'END'],['9 · Қазақстан',67,48.3,'s11',null,'END']];
+const pinObjs=PINS.map(([n,lon,lat,a,_,b])=>{const rank=/·/.test(n);const g=new THREE.Group();const m=new THREE.MeshStandardMaterial({color:n==='Жайық'?'#6fd6ff':'#FEC50C',roughness:.35,metalness:.3,emissive:'#3a2a00'});
+ const c=new THREE.Mesh(new THREE.ConeGeometry(.09,.42,20),m);c.rotation.x=Math.PI;c.position.y=.21;c.castShadow=true;g.add(c);const s=new THREE.Mesh(new THREE.SphereGeometry(.12,20,14),m);s.position.y=.48;s.castShadow=true;g.add(s);
+ const p=sph(lon,lat);g.position.copy(p);g.quaternion.setFromUnitVectors(new THREE.Vector3(0,1,0),p.clone().normalize());if(!rank)S.add(g);
+ const d=document.createElement('div');d.className='lab'+(n==='Жайық'?'':' g');if(rank){d.style.fontSize=n[0]==='9'?'46px':'34px';if(n[0]==='9'){d.style.background='#FEC50C';d.style.color='#0b1a2e';}}d.textContent=n;document.body.append(d);return {g,d,lon,lat,a,b};});
+
+// ---------- Камера ----------
+const K=[[0,40,18,48,0],[.6,46,24,46,0],[4.2,74.5,44.5,8.5,9],[T0('s3')-.3,75,44.5,7.5,11],[T0('s3')+3.2,66,48,12.5,12],[T0('s4')+1,67,47,12,13],[T0('s5'),68,46.5,12,14],[T0('s5')+3,73,46,11.5,14],[T0('s7'),72,46,11.5,13],[T0('s7')+4,66,48,13,11],[T0('s10')-.5,66.5,48,12.5,12],[T0('s10')+3,67,48,13,16],[T0('s11')-.4,67,47,15,12],[T0('s11')+3.4,74,45,33,0],[TL.dur,76,43,35,0]];
+function cam(t){let i=0;while(i<K.length-2&&t>K[i+1][0])i++;const a=K[i],b=K[i+1],k=ease((t-a[0])/(b[0]-a[0]));const v=a.map((x,j)=>lerp(x,b[j],k));
+ const [,lon,lat,d,tilt]=v,az=.35*Math.sin(t*.11);
+ const tgt=sph(lon,lat),pos=sph(lon+Math.sin(az)*tilt*1.2,lat-Math.cos(az)*tilt,R0+d);
+ C.position.copy(pos);C.up.set(0,1,0);C.lookAt(tgt);C.updateMatrixWorld(true);
+ // жарық камераның жоғарғы-сол жағынан
+ DL.position.copy(pos.clone().multiplyScalar(1.4).add(new THREE.Vector3(-8,14,0)));DL.target.position.copy(tgt);}
+
+// ---------- Мәтін ----------
+const YRS=[['s1','500+ ЖЫЛ',''],['s2','1465','Қазақ хандығы'],['s3','1511','Қасым хан'],['s4','1680','Тәуке хан'],['s5','1723','Ақтабан шұбырынды'],['s6','1730','Аңырақай шайқасы'],['s7','1731–1847','Ресей құрамына'],['s8','1920','Автономия'],['s9','1936','Қазақ КСР'],['s10','1991','Тәуелсіздік'],['s11','9-ОРЫН','Әлемдегі ауданы бойынша']];
+const yEl=document.getElementById('year'),eEl=document.getElementById('ev'),top=document.getElementById('top'),subs=document.getElementById('subs'),fl=document.getElementById('flash');
+// субтитр: 1–3 сөзден топтар
+const SUB={s1:[[4,'500 жыл ішінде'],[2,'қазақ жері'],[2,'қалай өзгерді?']],s2:[[7,'1465 жыл'],[3,'Керей мен Жәнібек'],[3,'Қазақ хандығын құрды']],s3:[[3,'Қасым хан тұсында'],[2,'хандықтың жері'],[3,'Жайыққа дейін жетті']],s4:[[3,'Тәуке хан тұсында'],[3,'Түркістан мен Ташкент'],[3,'хандықтың құрамында болды']],
+ s5:[[7,'1723 жыл'],[2,'Жоңғар шапқыншылығы'],[2,'Ақтабан шұбырынды']],s6:[[2,'Аңырақай шайқасында'],[2,'жау жеңілді'],[2,'жер қайтарылды']],s7:[[3,'Келесі бір ғасырда'],[3,'қазақ жері біртіндеп'],[3,'Ресей құрамына өтті'],[1,'Кенесары'],[3,'соңғы хан болды']],
+ s8:[[6,'1920 жылы'],[2,'автономия құрылды']],s9:[[7,'1936 жылы'],[3,'Қазақ КСР болды']],s10:[[7,'1991 жыл'],[3,'16 желтоқсан'],[2,'Тәуелсіз Қазақстан!']],s11:[[3,'Бүгін Қазақстан —'],[3,'әлемдегі ең үлкен'],[2,'тоғызыншы ел']]};
+const CH=[];for(const s of TL.scenes){let i=0;for(const [n,txt] of SUB[s.id]){CH.push([s.words[i][0],txt,s.id]);i+=n;}if(i!==s.words.length)console.error('SUB',s.id);}
+CH.forEach((c,i)=>{const nx=CH[i+1];const s=SC[c[2]];c[3]=nx&&nx[2]===c[2]?nx[0]:s.t0+s.dur+.25;});
+const HL=/^(\d|Кенесары|Керей|Жәнібек|Қасым|Тәуке|Жайыққа|Ақтабан|Аңырақай|Кенесары|Тәуелсіз|Қазақстан|тоғызыншы|Ресей)/;
+let lastY='',lastS='';
+start({dur:TL.dur,draw(t){
+ region(t);cam(t);
+ // ірі елдер
+ wmat.opacity=prog(t,T0('s11')+1.2,1.5)*.95;
+ // түйреуіштер
+ const cd=C.position.clone().normalize();
+ for(const p of pinObjs){const k=prog(t,T0(p.a)+(p.d.textContent.includes('·')?(p.d.textContent[0]==='9'?3.6:2.4+(p.d.textContent[0]==='7'?.4:0)):.4),.6)*(1-prog(t,T0(p.b)-.2,.5));p.g.scale.setScalar(Math.max(.001,k*(1+.4*Math.max(0,1-(t-T0(p.a)-.4)/.6))));p.g.visible=k>.001;
+  const v=sph(p.lon,p.lat,R0+.5*Math.max(k,.01)),vis=v.clone().normalize().dot(cd)>.2;v.project(C);
+  p.d.style.left=((v.x+1)/2*W)+'px';p.d.style.top=((1-v.y)/2*H-26)+'px';p.d.style.opacity=vis?k:0;}
+ // жыл
+ let cur=null;for(const y of YRS)if(t>=T0(y[0])-.15)cur=y;
+ const key=cur?cur[0]:'';if(key!==lastY){lastY=key;yEl.textContent=cur?cur[1]:'';eEl.textContent=cur?cur[2]:'';eEl.style.display=cur&&cur[2]?'inline-block':'none';}
+ if(cur){const k=prog(t,T0(cur[0])-.15,.45);top.style.opacity=k*(1-prog(t,TL.dur-.6,.5));top.style.transform=`translateY(${(1-k)*30}px) scale(${lerp(.92,1,k)})`;
+  yEl.style.color=cur[0]==='s10'||cur[0]==='s11'?'#FEC50C':cur[0]==='s5'?'#ff5a6a':cur[0]==='s7'||cur[0]==='s8'||cur[0]==='s9'?'#e8ecf2':'#FEC50C';}
+ else top.style.opacity=0;
+ // жарқыл (1991)
+ fl.style.opacity=.55*Math.max(0,1-Math.abs(t-T0('s10')-.15)/.25)*(t>T0('s10')-.1?1:0);
+ // субтитр
+ const c=CH.find(c=>t>=c[0]&&t<c[3]);const sk=c?c[1]:'';if(sk!==lastS){lastS=sk;subs.innerHTML=c?'<span>'+c[1].split(' ').map(w=>HL.test(w)?'<b>'+w+'</b>':w).join(' ')+'</span>':'';}
+ if(c)subs.style.opacity=Math.min(prog(t,c[0],.12),1-prog(t,c[3]-.1,.1));
+ RN.render(S,C);}});
+</script>

@@ -6,10 +6,11 @@ def load(f):
     a=subprocess.run([FF,'-v','error','-i',f,'-f','f32le','-ac','1','-ar',str(R),'-'],capture_output=True).stdout
     return np.frombuffer(a,np.float32)
 # әр сөйлемнен кейінгі үзіліс (анимацияға уақыт)
-gap={'s1':1.6,'s2':2.6,'s3':3.0,'s4':2.6,'s5':3.2,'s6':2.6,'s7':3.0,'s8':1.6,'s9':2.4,'s10':2.8,'s11':4.0}
+ORDER=['s1','s2','s3','s4','z1','z2','z3','z4','z5','z6','z7','z8','z9','z10','s8','s9','s10','s11']
+gap={'s1':1.6,'s2':2.4,'s3':2.6,'s4':1.8,'z1':2.8,'z2':2.6,'z3':1.8,'z4':2.0,'z5':2.0,'z6':2.2,'z7':2.8,'z8':2.4,'z9':2.2,'z10':2.0,'s8':1.6,'s9':2.4,'s10':2.8,'s11':4.0}
 t=0.5;sc=[];voice=[]
-for i in range(1,12):
-    s='s%d'%i;a=load(V+s+'.mp3');w=json.load(open(V+s+'.json'))
+for s in ORDER:
+    a=load(V+s+'.mp3');w=json.load(open(V+s+'.json'))
     sc.append({'id':s,'t0':round(t,3),'dur':round(len(a)/R,3),'words':[[round(t+x['t'],3),round(x['d'],3),x['w']] for x in w]})
     voice.append((t,a));t+=len(a)/R+gap[s]
 total=round(t,2)
