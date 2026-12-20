@@ -31,7 +31,7 @@ const MY=322,MW=D.W,MH=D.H,K=D.K,[LO0,LO1,LA0,LA1]=D.view,CS=Math.cos(47*Math.PI
 const P=(lon,lat)=>[(lon-LO0)*CS*K,(LA1-lat)*K];
 
 // ---------- Атаулар (қазақша) және түстер ----------
-const N={'Scythia':'Сақтар (скифтер)','Achaemenid Empire':'Ахемен империясы','Yuezhi':'Юэчжи','Xiongnu':'Ғұн империясы','Wusun':'Үйсін мемлекеті','Kishi':'Кіші жүз','Orta':'Орта жүз','Uly':'Ұлы жүз','Abylai':'Қазақ хандығы','Kangju':'Қаңлы мемлекеті','Xianbei':'Сяньби',
+const N={'Scythia':'Скифтер','Achaemenid Empire':'Ахемен империясы','Yuezhi':'Юэчжи','Xiongnu':'Ғұн империясы','Wusun':'Үйсін мемлекеті','Kishi':'Кіші жүз','Orta':'Орта жүз','Uly':'Ұлы жүз','Abylai':'Қазақ хандығы','Kangju':'Қаңлы мемлекеті','Saka':'Сақтар','Karluk':'Қарлұқ қағанаты','Naiman':'Найман хандығы','Xianbei':'Сяньби',
 'Rouran Khaganate':'Жужан қағанаты','Hephthalites':'Эфталиттер','Göktürk Khaganate':'Түрік қағанаты','Western Göktürks':'Батыс Түрік қағанаты','Eastern Göktürks':'Шығыс Түрік қағанаты',
 'Khazaria':'Хазар қағанаты','Tang Dynasty':'Таң империясы','Türgesh':'Түргеш қағанаты','Uyghur Khaganate':'Ұйғыр қағанаты','Oghuz Turks':'Оғыз мемлекеті',
 'Kara-Khanids':'Қарахан мемлекеті','Eastern Kara-Khanids':'Шығыс Қарахан','Western Karakhanid Khanate':'Батыс Қарахан','Samanid Empire':'Саманилер','Seljuk Dynasty':'Салжұқтар',
@@ -51,7 +51,7 @@ const N={'Scythia':'Сақтар (скифтер)','Achaemenid Empire':'Ахем
 'Mongolian People\'s Republic':'Моңғолия','Rashidun Caliphate':'Араб халифаты','Durrani Empire':'Ауған мемлекеті','Kingdom of Afghanistan':'Ауғанстан','Emirate of Afghanistan':'Ауғанстан',
 'Pahlavi Dynasty':'Иран','Khalkha Mongols':'Халха','East Turkestan Republic':'Шығыс Түркістан','Kievan Rus\'':'Киев Русі','Neo-Assyrian Empire':'Ассирия','Great Mongol State':'Моңғолия',
 'Republic of Turkey':'Түркия','Republic of Azerbaijan':'Әзербайжан','Tibet':'Тибет','Timurid Emirates':'Темір әулеті'};
-const COL={'Scythia':'#d08a3c','Achaemenid Empire':'#8a6fb0','Xiongnu':'#c4523a','Wusun':'#d9a441','Kishi':'#e2683c','Orta':'#3c7fd8','Uly':'#e9b92c','Abylai':'#00AFCA','Kangju':'#8e6fd8','Yuezhi':'#9c7a4a','Rouran Khaganate':'#7f9a4c','Hephthalites':'#b06a8e',
+const COL={'Scythia':'#a2683c','Achaemenid Empire':'#8a6fb0','Xiongnu':'#c4523a','Wusun':'#d9a441','Kishi':'#e2683c','Orta':'#3c7fd8','Uly':'#e9b92c','Abylai':'#00AFCA','Kangju':'#8e6fd8','Saka':'#d9913c','Karluk':'#6f9fd6','Naiman':'#b07ac9','Yuezhi':'#9c7a4a','Rouran Khaganate':'#7f9a4c','Hephthalites':'#b06a8e',
 'Göktürk Khaganate':'#3fa7d6','Western Göktürks':'#2f8fc0','Eastern Göktürks':'#5a7fb8','Türgesh':'#e0b43a','Uyghur Khaganate':'#6aa36f','Tang Dynasty':'#c9564b',
 'Kimek-Kipchak confederation':'#5fae8c','Oghuz Turks':'#d98c4a','Kara-Khanids':'#9b6bc4','Eastern Kara-Khanids':'#9b6bc4','Western Karakhanid Khanate':'#7e58a8','Khazaria':'#a8875a',
 'Samanid Empire':'#4f9e9a','Seljuk Dynasty':'#b85a5a','Great Seljuk Empire':'#b85a5a','Khwarezmid Dynasty':'#c07a3a','Khwarezmid Empire':'#c07a3a','Kara-Khitans':'#c94f7c',
@@ -78,7 +78,7 @@ const rowsAt=y=>D.rows.filter(r=>y>=r.a&&y<=r.b).sort((a,b)=>b.A-a.A);
 for(const r of D.rows){r.p=new Path2D();let x0=1e9,y0=1e9,x1=-1e9,y1=-1e9;for(const pl of r.g)for(const ring of pl){ring.forEach((q,i)=>{i?r.p.lineTo(q[0],q[1]):r.p.moveTo(q[0],q[1]);x0=Math.min(x0,q[0]);y0=Math.min(y0,q[1]);x1=Math.max(x1,q[0]);y1=Math.max(y1,q[1]);});r.p.closePath();}
  r.bb=[x0,y0,x1,y1];r.c=r.l?[r.l[0],r.l[1]]:[(x0+x1)/2,(y0+y1)/2];r.R=Math.max(...[[x0,y0],[x1,y0],[x0,y1],[x1,y1]].map(([x,y])=>Math.hypot(x-r.c[0],y-r.c[1])))+4;}
 const RU={Kishi:1731,Orta:1740,Uly:1846},tC={},tO=v=>tC[v]??(tC[v]=tOf(v));
-const ZS=(n,t)=>({ru:RU[n]?ease((t-tO(RU[n]))/1.2):0,dz:n==='Uly'?ease((t-tO(1723))/1.2)*(1-ease((t-tO(1758))/1.2)):0});
+const ZS=(n,t)=>({ru:RU[n]?ease((t-tO(RU[n]))/2):0,dz:n==='Uly'?ease((t-tO(1723))/2)*(1-ease((t-tO(1758))/2)):0});
 const HP={};const hatch=(pth,clr,a)=>{if(a<=0.01)return;if(!HP[clr]){const h=document.createElement('canvas');h.width=h.height=26;const g=h.getContext('2d');g.strokeStyle=clr;g.lineWidth=8;g.beginPath();for(let i=-26;i<=52;i+=26){g.moveTo(i,26);g.lineTo(i+26,0);}g.stroke();HP[clr]=c.createPattern(h,'repeat');}
  c.save();c.clip(pth,'evenodd');c.globalAlpha=a;c.fillStyle=HP[clr];c.fillRect(-200,-200,MW+400,MH+400);c.restore();};
 const SN=[...new Set(D.rows.flatMap(r=>[r.a,r.b+1]))].filter(v=>v>=-700&&v<=2031).sort((a,b)=>a-b);
@@ -98,19 +98,22 @@ function morph(A,B,k,clr){g1.clearRect(0,0,MW,MH);g1.fillStyle=clr;
 // Атауы ауысқан мемлекет (сол жерде басқасы пайда болды/жойылды) — жайылмай, түсі баяу ауысады
 const ov=(a,b)=>{const w=Math.min(a.bb[2],b.bb[2])-Math.max(a.bb[0],b.bb[0]),h=Math.min(a.bb[3],b.bb[3])-Math.max(a.bb[1],b.bb[1]);if(w<=0||h<=0)return 0;const ar=r=>(r.bb[2]-r.bb[0])*(r.bb[3]-r.bb[1]);return w*h/Math.min(ar(a),ar(b));};
 const repl=(R,other,same)=>{for(const [n,q] of other)if(!same.has(n)&&ov(R,q)>0.45)return true;return false;};
-// Уақыт бойынша: әр өзгеріс жыл санағышы сол жылға жеткенде басталып, ~1 с созылады
-let ST=null;const tOf=yr=>{let a=0,b=DUR;for(let n=0;n<40;n++){const m=(a+b)/2;if(yearAt(m)>=yr)b=m;else a=m;}return b;};
-function frameState(t){if(!ST)ST=SN.filter(v=>v<=2026).map(v=>tOf(v));
- let i=-1;for(let n=0;n<ST.length;n++)if(ST[n]<=t)i=n;else break;
- if(i<=0)return {A:stateAt(SN[0]),B:stateAt(SN[0]),k:0};
- const dm=Math.min(1.1,(i+1<ST.length?ST[i+1]:1e9)-ST[i]);
- return {A:stateAt(SN[i-1]),B:stateAt(SN[i]),k:dm>0?ease((t-ST[i])/dm):1};}
+// Уақыт: жыл ешқашан тоқтамайды; маңызды жерде баяу (1-2-3), арасында жылдам
+const tOf=yr=>TT.t[Math.max(0,Math.min(TT.t.length-1,Math.round((yr-Y0)/DY)))];
+const MH_=null;let KS=null,KT=null;
+function frameState(t){if(!KS){KS=[];KT=[];for(const v of SN){if(v<Y0||v>2026)continue;const tv=tOf(v);if(!KT.length||tv-KT[KT.length-1]>=1.8){KS.push(v);KT.push(tv);}else{KS[KS.length-1]=v;}}}
+ let i=-1;for(let n=0;n<KT.length;n++)if(KT[n]<=t)i=n;else break;
+ if(i<=0)return {A:stateAt(KS[0]),B:stateAt(KS[0]),k:0};
+ const dm=Math.min(2.4,(i+1<KT.length?KT[i+1]:1e9)-KT[i]);
+ return {A:stateAt(KS[i-1]),B:stateAt(KS[i]),k:ease((t-KT[i])/dm)};}
+const CX=document.createElement('canvas').getContext('2d'),RGB={},rgb=v=>{if(!RGB[v]){CX.fillStyle='#000';CX.fillStyle=v;const h=CX.fillStyle;RGB[v]=h[0]==='#'?[1,3,5].map(i=>parseInt(h.slice(i,i+2),16)):h.match(/[\d.]+/g).slice(0,3).map(Number);}return RGB[v];};
+const mixc=(a,b,k)=>{const x=rgb(a),y=rgb(b);return `rgb(${x.map((v,i)=>Math.round(lerp(v,y[i],k))).join(',')})`;};
 // Деректе шекарасы жоқ тайпалар: тек атауы (шамамен орны)
-const TXT=[[-700,-171,'Сақ тайпалары',76,44.6],[-700,-171,'Сақтар',63,46.5],[766,940,'Қарлұқтар',77.5,44.3],[1100,1205,'Наймандар',83.6,48.4],[1600,1717,'Кіші жүз',55.5,48.3,1],[1600,1717,'Орта жүз',74,51,1],[1600,1717,'Ұлы жүз',78.5,44.2,1],[1430,1520,'Ақ Орда ұлыстары',-1,0]].filter(x=>x[3]>0);
+const TXT=[[1600,1717,'Кіші жүз',55.5,48.3,1],[1600,1717,'Орта жүз',74,51,1],[1600,1717,'Ұлы жүз',78.5,44.2,1],[1430,1520,'Ақ Орда ұлыстары',-1,0]].filter(x=>x[3]>0);
 // Кеңес кезеңі және Алаш: қазіргі шекара бойынша (шамамен)
 const KZO=y=>y>=1917&&y<1920?['Алаш Орда','#2a9d8f']:y>=1920&&y<1936?['Қазақ АКСР','#d0634f']:y>=1936&&y<1991?['Қазақ КСР','#e0755f']:null;
 
-// ---------- Аялдамалар: жыл, ұстау (с), тақырып, түсініктеме ----------
+// ---------- Оқиғалар: жыл, оқу уақыты (с), тақырып, түсініктеме ----------
 const S=[
 [-700,4.2,'Сақтар','Ұлы даланың алғашқы билеушілері'],
 [-530,4.2,'Тұмар патшайым','Парсы патшасы Кирді жеңді'],
@@ -140,17 +143,18 @@ const S=[
 [1680,4.2,'Тәуке хан','«Жеті жарғы» заңдары'],
 [1718,5,'Хандық үшке бөлінді','Әр жүз өз ханын сайлады'],
 [1723,4.8,'Ақтабан шұбырынды','Ұлы жүз жоңғарлар билігінде қалды'],
-[1730,4.2,'Аңырақай шайқасы','Қазақ жасағы жоңғарларды жеңді'],
+[1729,4.2,'Аңырақай шайқасы','Қазақ жасағы жоңғарларды жеңді',0.42],
 [1731,4.8,'Кіші жүз Ресейге қосылды','Әбілқайыр хан Ресей қол астына кірді'],
 [1740,4.8,'Орта жүз Ресейге қосылды','Әбілмәмбет пен Абылай ант берді'],
 [1758,4.4,'Жоңғар хандығы құлады','Ұлы жүз жоңғарлардан құтылды'],
 [1771,5.6,'Абылай хан','Үш жүз қайта бірікті'],
 [1781,5,'Абылай қайтыс болды','Ел қайтадан үшке бөлінді'],
 [1824,4.2,'Хандар билігі жойылды','Ресей Орта және Кіші жүзде хандықты жойды'],
+[1837,4.6,'Кенесары хан','Соңғы ханның көтерілісі (1837–1847)'],
 [1846,4.8,'Ұлы жүз Ресейге қосылды','Үш жүз де Ресей құрамына кірді'],
-[1847,4.6,'Кенесары хан','Соңғы хан қаза тапты'],
-[1917,5,'Алаш Орда','Әлихан Бөкейхан бастаған ұлттық үкімет'],
-[1920,4.2,'Қазақ АКСР','Кеңес Ресейі құрамында'],
+
+[1917,5,'Алаш Орда','Әлихан Бөкейхан бастаған ұлттық үкімет',0.6],
+[1920,4.2,'Қазақ АКСР','Алғашқы атауы — Қырғыз АКСР'],
 [1932,4.4,'Ашаршылық','Миллионнан астам адам қаза тапты'],
 [1936,4.2,'Қазақ КСР','КСРО-ның одақтас республикасы'],
 [1949,4,'Семей полигоны','456 ядролық сынақ жасалды'],
@@ -158,13 +162,17 @@ const S=[
 [1986,4.2,'Желтоқсан көтерілісі','Жастар алаңға шықты'],
 [1991,6.5,'ТӘУЕЛСІЗДІК!','1991 жылғы 16 желтоқсан'],
 [1997,4,'Жаңа елорда','Астана — бас қала'],
-[2026,0,'','']];
-const T_IN=4,DUR=240,T_FIN=229;
-// жол уақыты: жыл айырмасының түбіріне пропорционал
-{const H=S.reduce((a,s)=>a+s[1],0),w=S.slice(1).map((s,i)=>Math.sqrt(s[0]-S[i][0])),W=w.reduce((a,b)=>a+b,0),free=T_FIN-T_IN-H-S.length*0.9;
- let t=T_IN;S.forEach((s,i)=>{s.t=t;t+=s[1];s.e=t;if(i<w.length)t+=0.9+free*w[i]/W;});}
-const yearAt=t=>{if(t<=S[0].e)return S[0][0];for(let i=0;i<S.length-1;i++){const a=S[i],b=S[i+1];if(t<=b.t){const k=ease((t-a.e)/(b.t-a.e));return lerp(a[0],b[0],k);}if(t<=b.e)return b[0];}return 2026;};
-const stopAt=t=>{for(let i=S.length-1;i>=0;i--)if(t>=S[i].t-0.35)return i;return -1;};
+];
+const T_IN=3,Y0=-700,DY=0.02,VMIN=0.8,ACC=3;
+const BASE=y=>y<0?40:y<600?34:y<1200?24:y<1460?15:y<1700?11:y<1850?6:y<1917?10:5;
+// жылдамдық (жыл/с): оқиғаға жақындағанда баяулайды, оқу кезінде VMIN, сосын қайта үдейді
+const vAt=y=>{let v=BASE(y);for(const e of S){const vm=e[4]||VMIN,H=vm*e[1]*0.75,d=y-e[0];const g=d<0?vm+ACC*(-d):d<=H?vm:vm+ACC*(d-H);if(g<v)v=g;}return v;};
+const TT={t:[]};{let tt=T_IN;for(let y=Y0;y<=2026+DY/2;y+=DY){TT.t.push(tt);tt+=DY/vAt(y);}}
+const T_FIN=TT.t[TT.t.length-1],DUR=Math.ceil(T_FIN+9);
+const yearAt=t=>{const A=TT.t;if(t<=A[0])return Y0;if(t>=A[A.length-1])return 2026;let a=0,b=A.length-1;while(b-a>1){const m=(a+b)>>1;if(A[m]<=t)a=m;else b=m;}return Y0+(a+(t-A[a])/(A[b]-A[a]))*DY;};
+S.forEach((s,i)=>{s.t=tOf(s[0]-0.4);s.e=tOf(s[0]+(s[4]||VMIN)*s[1]*0.75)+0.6;});
+S.forEach((s,i)=>{if(i+1<S.length)s.e=Math.min(s.e,S[i+1].t-0.5);});
+const stopAt=t=>{for(let i=S.length-1;i>=0;i--)if(t>=S[i].t-0.35&&t<=S[i].e+0.45)return i;return -1;};
 
 // ---------- Базалық карта (бір рет) ----------
 const path=(ctx,ps)=>{for(const p of ps)for(const r of p){r.forEach((q,i)=>i?ctx.lineTo(q[0],q[1]):ctx.moveTo(q[0],q[1]));ctx.closePath();}};
@@ -180,7 +188,7 @@ const label=(ctx,txt,x,y,sz,clr,it)=>{ctx.font=`${it?'italic ':''}900 ${sz}px M`
 
 // ---------- Сурет ----------
 function draw(t){
- const y=yearAt(t),Y=Math.round(y),si=stopAt(t),st=S[Math.max(si,0)];
+ const y=yearAt(t),Y=Math.floor(y+1e-6),si=stopAt(t),st=si>=0?S[si]:null;
  const fin=prog(t,T_FIN+0.3,2.2);
  c.fillStyle='#0b1524';c.fillRect(0,0,1080,1920);
  c.save();c.beginPath();c.rect(0,MY,MW,MH);c.clip();
@@ -190,23 +198,27 @@ function draw(t){
  c.translate(0,0);c.globalAlpha=prog(t,0,1.2);
  c.drawImage(base,0,0);
  const act=rowsAt(Y),focus=st&&t>=st.t-0.35?st[2]:'';
- const FS=frameState(t),names=[...new Set([...FS.A.keys(),...FS.B.keys()])],al0=prog(t,0,1.2)*(1-0.6*fin),items=[];
- names.map(n=>{const A=FS.A.get(n),B=FS.B.get(n);return {n,A,B,s:Math.max(A?A.A:0,B?B.A:0),kz:Math.max(A?A.kz:0,B?B.kz:0),fd:A&&!B?repl(A,FS.B,FS.A):B&&!A?repl(B,FS.A,FS.B):false};}).sort((a,b)=>b.s-a.s).forEach(o=>{
-  const {A,B,n}=o,k=FS.k,kz=o.kz>=0.03,clr=col(n),fa=al0*(kz?0.86:0.55),sa=al0*(kz?0.7:0.35);
+ const FS=frameState(t),al0=prog(t,0,1.2)*(1-0.6*fin),items=[],An=[...FS.A.keys()],Bn=[...FS.B.keys()];
+ // ауысқан мемлекеттер жұбы: жаңасы ескісінің орнынан жайылады, түсі біртіндеп ауысады
+ const gone=An.filter(n=>!FS.B.has(n)),born=Bn.filter(n=>!FS.A.has(n)),used=new Set(),pair=new Map();
+ if(FS.k>0&&FS.k<1)for(const n of born.sort((a,b)=>FS.B.get(b).A-FS.B.get(a).A)){let best=null,bv=0.3;for(const m of gone)if(!used.has(m)){const v=ov(FS.B.get(n),FS.A.get(m));if(v>bv){bv=v;best=m;}}if(best){used.add(best);pair.set(n,best);}}
+ const objs=[];for(const n of new Set([...An,...Bn])){if(used.has(n))continue;const pm=pair.get(n),A=pm?FS.A.get(pm):FS.A.get(n),B=FS.B.get(n);
+  objs.push({n:pm&&FS.k<0.5?pm:n,A,B,ca:col(pm||n),cb:col(n),s:Math.max(A?A.A:0,B?B.A:0),kz:Math.max(A?A.kz:0,B?B.kz:0),pr:!!pm});}
+ objs.sort((a,b)=>b.s-a.s).forEach(o=>{
+  const {A,B,n}=o,k=FS.k,kz=o.kz>=0.03,clr=k<=0?o.ca:k>=1?o.cb:mixc(o.ca,o.cb,k),fa=al0*(kz?0.86:0.55),sa=al0*(kz?0.7:0.35);
   c.strokeStyle='#f4f1e8';c.lineWidth=kz?1.8:1.1;
-  if(A===B||(A&&k===0)||(!A&&k===0&&!B)){const R=A||B;c.globalAlpha=fa;c.fillStyle=clr;c.fill(R.p,'evenodd');c.globalAlpha=sa;c.stroke(R.p);o.r=R;o.a=1;o.l=R.l;}
-  else if(B&&k>=1){c.globalAlpha=fa;c.fillStyle=clr;c.fill(B.p,'evenodd');c.globalAlpha=sa;c.stroke(B.p);o.r=B;o.a=1;o.l=B.l;}
-  else if(o.fd){const R=A||B,w=A?1-k:k;c.globalAlpha=fa*w;c.fillStyle=clr;c.fill(R.p,'evenodd');c.globalAlpha=sa*w;c.stroke(R.p);o.r=R;o.a=w;o.l=R.l;}
-  else if(A||B){c.globalAlpha=fa;c.drawImage(morph(A,B,k,clr),0,0);
-   if(A){c.globalAlpha=sa*(1-prog(k,0,0.25));c.stroke(A.p);}if(B){c.globalAlpha=sa*prog(k,0.75,0.25);c.stroke(B.p);}
-   o.r=k<0.5?(A||B):(B||A);o.a=A&&B?1:B?k:1-k;o.l=A&&B&&A.l&&B.l?[lerp(A.l[0],B.l[0],k),lerp(A.l[1],B.l[1],k),lerp(A.l[2],B.l[2],k)]:(o.r.l);}
-  if(o.r&&o.r.z){const h=ZS(n,t),w=(o.a??1)*al0;hatch(o.r.p,'#58a35f',h.ru*w*0.95);hatch(o.r.p,'#a25ad0',h.dz*w*0.95);}
+  const plain=R=>{c.globalAlpha=fa;c.fillStyle=clr;c.fill(R.p,'evenodd');c.globalAlpha=sa;c.stroke(R.p);o.r=R;o.a=1;o.l=R.l;};
+  if(A&&A===B)plain(A);else if(k<=0){if(A)plain(A);}else if(k>=1){if(B)plain(B);}
+  else{c.globalAlpha=fa;c.drawImage(morph(A,B,k,clr),0,0);
+   if(A){c.globalAlpha=sa*(1-prog(k,0,0.3));c.stroke(A.p);}if(B){c.globalAlpha=sa*prog(k,0.7,0.3);c.stroke(B.p);}
+   o.r=k<0.5?(A||B):(B||A);o.a=A&&B?(o.pr?Math.abs(1-2*k)*0.0+1:1):B?k:1-k;o.l=A&&B&&A.l&&B.l?[lerp(A.l[0],B.l[0],k),lerp(A.l[1],B.l[1],k),lerp(A.l[2],B.l[2],k)]:(o.r.l);}
+  if(o.r&&o.r.z){const h=ZS(o.n,t),w=(o.a??1)*al0;hatch(o.r.p,'#58a35f',h.ru*w*0.95);hatch(o.r.p,'#a25ad0',h.dz*w*0.95);}
   if(o.r)items.push(o);});
  c.globalAlpha=prog(t,0,1.2);
  // Алаш / АКСР / КСР: түсі жұмсақ ауысады, алғаш пайда болғанда ортадан жайылады
  {const [cx,cy]=P(67,48.3),CH=[1917,1920,1936,1991];let ch=null;for(const v of CH)if(tOf(v)<=t)ch=v;
   const drawK=(ko,a,rad)=>{if(!ko)return;g1.clearRect(0,0,MW,MH);g1.fillStyle=ko[1];g1.fill(KZP,'evenodd');if(rad!=null)clipBy(g1,null,0,[cx,cy],rad);c.globalAlpha=0.9*a;c.drawImage(L1,0,0);c.globalAlpha=a;c.strokeStyle='#fff';c.lineWidth=2.2;c.stroke(KZP);c.globalAlpha=1;};
-  if(ch){const f=ease((t-tOf(ch))/1.2),k0=KZO(ch-1),k1=KZO(ch);
+  if(ch){const f=ease((t-tOf(ch))/2),k0=KZO(ch-1),k1=KZO(ch);
    if(!k0)drawK(k1,f);else if(!k1)drawK(k0,1-f);else{drawK(k0,1);drawK(k1,f);}}}
  const ko=KZO(Y);
  // финал: Қазақстан
@@ -219,7 +231,7 @@ function draw(t){
   const pl=0.5+0.5*Math.sin((t-st.t)*4);for(const o of g){c.globalAlpha=1;c.strokeStyle=`rgba(254,197,12,${0.5+0.5*pl})`;c.lineWidth=4;c.stroke(o.r.p);}}
  // атаулар
  if(fin<1){const LA=prog(t,0.6,1)*(1-fin);c.globalAlpha=LA;const used=[];
-  const put=(txt,x,yy,sz,clr,it)=>{const w=txt.length*sz*0.6;if(x-w/2<6||x+w/2>MW-6||yy<20||yy>MH-14)return;if(used.some(u=>Math.abs(u[0]-x)<(u[2]+w)/2&&Math.abs(u[1]-yy)<(u[3]+sz)/2+2))return;used.push([x,yy,w,sz]);label(c,txt,x,yy,sz,clr,it);return true;};
+  const put=(txt,x,yy,sz,clr,it)=>{c.font=`${it?'italic ':''}900 ${sz}px M`;const w=c.measureText(txt).width;if(yy<20||yy>MH-14)return;x=clamp(x,w/2+45,MW-w/2-45);if(used.some(u=>Math.abs(u[0]-x)<(u[2]+w)/2&&Math.abs(u[1]-yy)<(u[3]+sz)/2+2))return;used.push([x,yy,w,sz]);label(c,txt,x,yy,sz,clr,it);return true;};
   const f0=focus.split(' ')[0],L=items.filter(r=>r.l&&r.a>0.35&&nm(r.n,Y)&&!(ko&&r.kz>0.8)).sort((a,b)=>(f0&&nm(b.n,Y).startsWith(f0))-(f0&&nm(a.n,Y).startsWith(f0))||(b.kz>=0.03)-(a.kz>=0.03)||b.l[2]-a.l[2]);
   if(ko){const [x,yy]=P(67,48.3);put(ko[0],x,yy,46,'#fff');}
   if(fin===0&&Y>=1991){const [x,yy]=P(67,48.3);put('Қазақстан',x,yy,48,'#fff');}
@@ -247,5 +259,5 @@ function draw(t){
  $('fin').style.opacity=prog(t,T_FIN+2.2,1.2);$('fin').style.transform=`scale(${lerp(0.9,1,ease(prog(t,T_FIN+2.2,1.6)))})`;
  $('note').style.opacity=1-fin;
 }
-window.STOPS=S.map(s=>[s[0],+s.t.toFixed(1)]);start({dur:DUR,draw});
+window.STOPS=S.map(s=>[s[0],+s.t.toFixed(1),+(s.e-s.t).toFixed(1)]).concat([[2026,+T_FIN.toFixed(1),DUR]]);start({dur:DUR,draw});
 </script>

@@ -56,6 +56,22 @@ kg=kg.difference(wus).buffer(0)
 big=max(kg.geoms,key=lambda x:x.area) if hasattr(kg,'geoms') else kg;q=polylabel(big,0.1)
 rows.append({'n':'Kangju','a':-200,'b':450,'kz':round(kg.intersection(KZ).area/KA,3),'g':polys(kg),'l':px(q.x,q.y)+[round(kg.area,1)]})
 print('Kangju kz',rows[-1]['kz'])
+# Деректе жоқ не тым кішкене мемлекеттер (аумағы шамамен, тарихи өңірлер бойынша)
+def add_poly(n,a,b,g):
+    g=g.intersection(land).difference(lakes).buffer(0)
+    big=max(g.geoms,key=lambda x:x.area) if hasattr(g,'geoms') else g;q=polylabel(big,0.1)
+    rows.append({'n':n,'a':a,'b':b,'kz':round(g.intersection(KZ).area/KA,3),'g':polys(g),'l':px(q.x,q.y)+[round(g.area,1)]})
+    print(n,rows[-1]['kz'])
+U=lambda nm:unary_union([shape(f['geometry']).buffer(0) for f in cl['features'] if f['properties']['Name']==nm and f['properties']['ToYear']>=-700])
+saka=unary_union([LS([(59.5,45.6),(62,45.6),(66,44.1),(68.5,42.6)]),LS([(66,44.1),(70,46.6),(74,48.4),(78,49.3),(82,49.4),(85.5,48.6)]),LS([(69.5,42.9),(75,43.3),(79,44.6),(81,45.9)])]).buffer(1.9)
+saka=unary_union([Polygon(g.exterior) for g in (saka.geoms if hasattr(saka,'geoms') else [saka])])
+saka=saka.difference(U('Scythia')).difference(U('Achaemenid Empire').buffer(0.1))
+add_poly('Saka',-700,-201,saka)
+add_poly('Karluk',766,940,LS([(71.3,42.9),(73.5,42.8),(75.2,42.8),(77,43.4),(78.5,44.5),(80.5,45.6)]).buffer(1.3))
+tg=[shape(f['geometry']).buffer(0) for f in cl['features'] if f['properties']['Name']=='Türgesh' and f['properties']['FromYear']==724][0]
+add_poly('Türgesh',704,765,unary_union([tg,LS([(68.5,42.4),(71.3,42.9),(75.2,42.8),(77.5,43.6),(79.5,44.6)]).buffer(1.4)]))
+add_poly('Naiman',1100,1204,LS([(80.5,48.0),(84,48.8),(87.5,48.5),(90,47.5)]).buffer(1.6))
+rows[:]=[r for r in rows if not (r['n']=='Türgesh' and r['a']<704)] ; rows[:]=[r for r in rows if not (r['n']=='Türgesh' and r['a'] in (705,724))]
 # Үш жүз (шамамен): Қазақ хандығының 1700 жылғы аумағын тарихи өңірлер бойынша бөлу
 kh=[shape(f['geometry']).buffer(0) for f in cl['features'] if f['properties']['Name']=='Kazakh Khanate' and f['properties']['FromYear']<=1700<=f['properties']['ToYear']][0]
 kh=kh.union(KZ).buffer(0)  # қазақ жері: хандық аумағы + қазіргі шекара

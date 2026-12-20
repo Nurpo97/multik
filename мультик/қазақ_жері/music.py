@@ -1,6 +1,6 @@
 # Тыныш фон музыкасы (240 с): домбыраға ұқсас шертпе + жұмсақ аккордтар.
-import numpy as np,wave,os
-R=44100;T=240;N=T*R;t=np.arange(N)/R;mu=np.zeros(N,np.float32)
+import numpy as np,wave,os,sys
+R=44100;T=int(sys.argv[1]) if len(sys.argv)>1 else 240;N=T*R;t=np.arange(N)/R;mu=np.zeros(N,np.float32)
 f=lambda m:440*2**((m-69)/12)
 bpm=84;beat=60/bpm;bar=beat*4
 chords=[[50,57,62,65],[46,53,58,62],[48,55,60,64],[45,52,57,61]]
