@@ -1,0 +1,39 @@
+<!doctype html><html lang="kk"><meta charset="utf-8"><meta name="viewport" content="width=device-width"><link rel="stylesheet" href="../lib/base.css">
+<style>
+#t{position:absolute;left:0;right:0;top:350px;text-align:center;z-index:5}
+#t .a{font:900 136px/1 M;color:#F5C542;letter-spacing:2px;text-shadow:0 8px 30px rgba(0,0,0,.6)}
+#t .b{font:900 74px/1 M;color:#fff;margin-top:14px;letter-spacing:6px}
+#q{position:absolute;left:0;right:0;top:610px;text-align:center;z-index:5}
+#q span{display:inline-block;background:#F5C542;color:#111;font:900 40px/1 M;padding:14px 26px;border-radius:14px}
+.ph{position:absolute;right:70px;top:1180px;width:420px;height:300px;background:#fff;padding:12px 12px 34px;border-radius:8px;transform:rotate(4deg);box-shadow:0 16px 40px rgba(0,0,0,.6);z-index:5}
+.ph div{width:100%;height:100%;background:url(түркістан/фото/yasawi.jpg) center/cover}
+.ph span{position:absolute;left:12px;bottom:9px;font:700 14px M;color:#444}
+.chips{position:absolute;left:70px;top:1190px;z-index:5;display:flex;flex-direction:column;gap:18px}
+.chips div{background:rgba(12,16,26,.92);color:#fff;font:900 40px/1 M;padding:20px 26px;border-radius:18px;box-shadow:0 10px 30px rgba(0,0,0,.4)}
+.chips b{color:#F5C542}
+</style>
+<body><canvas id="c" width="1080" height="1920"></canvas>
+<div id="t"><div class="a">ТҮРКІСТАН</div><div class="b">ОБЛЫСЫ</div></div>
+<div id="q"><span>облыс туралы 10+ дерек</span></div>
+<div class="chips"><div><b>116 280</b> км²</div><div><b>2,15</b> млн адам</div><div><b>14</b> аудан</div></div>
+<div class="ph"><div></div><span>Ясауи кесенесі · Petar Milošević, CC BY-SA 4.0</span></div>
+<script type="module">
+import {start} from '../lib/mult.js';
+const G=await fetch('түркістан/geo.json').then(r=>r.json());
+const L=s=>new Promise(r=>{const i=new Image();i.onload=()=>r(i);i.src=s;});const im=await L('түркістан/sat9.jpg'),i6=await L('түркістан/sat6.jpg');
+const x=document.getElementById('c').getContext('2d');
+const WX=l=>(l+180)/360*256,WY=a=>{const r=a*Math.PI/180;return (1-Math.log(Math.tan(r)+1/Math.cos(r))/Math.PI)/2*256;};
+const l0=65.99,l1=70.95,a0=40.57,a1=46.0,box=[120,650,960,1560];
+const s=Math.min((box[2]-box[0])/(WX(l1)-WX(l0)),(box[3]-box[1])/(WY(a0)-WY(a1)));
+const cx=(WX(l0)+WX(l1))/2,cy=(WY(a0)+WY(a1))/2,P=(lo,la)=>[(WX(lo)-cx)*s+(box[0]+box[2])/2,(WY(la)-cy)*s+(box[1]+box[3])/2];
+function draw(){x.fillStyle='#0b0e15';x.fillRect(0,0,1080,1920);
+ const z=Math.log2(s),k=2**z/2**9,[dx,dy]=[(348*256/512-cx)*s+540,(180*256/512-cy)*s+(box[1]+box[3])/2];
+ const k6=2**z/2**6;x.drawImage(i6,(39*256/64-cx)*s+540,(19*256/64-cy)*s+(box[1]+box[3])/2,i6.width*k6,i6.height*k6);x.drawImage(im,dx,dy,im.width*k,im.height*k);
+ const p=new Path2D();for(const r of G.T){r.forEach((q,i)=>{const [a,b]=P(q[0],q[1]);i?p.lineTo(a,b):p.moveTo(a,b);});p.closePath();}
+ const f=new Path2D();f.rect(0,0,1080,1920);f.addPath(p);x.fillStyle='rgba(4,6,10,.62)';x.fill(f,'evenodd');
+ x.fillStyle='rgba(245,197,66,.22)';x.fill(p);x.save();x.strokeStyle='#F5C542';x.lineWidth=6;x.shadowColor='#F5C542';x.shadowBlur=24;x.lineJoin='round';x.stroke(p);x.restore();
+ const [a,b]=P(68.27,43.3);x.fillStyle='#F5C542';x.beginPath();for(let i=0;i<10;i++){const q=i*Math.PI/5-Math.PI/2,rr=i%2?13:30;x.lineTo(a+Math.cos(q)*rr,b+Math.sin(q)*rr);}x.fill();x.strokeStyle='#111';x.lineWidth=3;x.stroke();
+ let g=x.createLinearGradient(0,0,0,760);g.addColorStop(0,'rgba(8,10,16,.98)');g.addColorStop(.7,'rgba(8,10,16,.7)');g.addColorStop(1,'rgba(8,10,16,0)');x.fillStyle=g;x.fillRect(0,0,1080,760);
+ g=x.createLinearGradient(0,1300,0,1920);g.addColorStop(0,'rgba(8,10,16,0)');g.addColorStop(1,'rgba(8,10,16,.95)');x.fillStyle=g;x.fillRect(0,1300,1080,620);}
+start({dur:1,draw});
+</script>
