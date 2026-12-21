@@ -31,7 +31,7 @@ const MY=322,MW=D.W,MH=D.H,K=D.K,[LO0,LO1,LA0,LA1]=D.view,CS=Math.cos(47*Math.PI
 const P=(lon,lat)=>[(lon-LO0)*CS*K,(LA1-lat)*K];
 
 // ---------- Атаулар (қазақша) және түстер ----------
-const N={'Scythia':'Скифтер','Achaemenid Empire':'Ахемен империясы','Yuezhi':'Юэчжи','Xiongnu':'Ғұн империясы','Wusun':'Үйсін мемлекеті','Kishi':'Кіші жүз','Orta':'Орта жүз','Uly':'Ұлы жүз','Abylai':'Қазақ хандығы','Kenesary':'Кенесары хандығы','Kangju':'Қаңлы мемлекеті','Saka':'Сақтар','Karluk':'Қарлұқ қағанаты','Naiman':'Найман хандығы','Xianbei':'Сяньби',
+const N={'Scythia':'Скифтер','Achaemenid Empire':'Ахемен империясы','Yuezhi':'Юэчжи','Xiongnu':'Ғұн империясы','Wusun':'Үйсін мемлекеті','Kishi':'Кіші жүз','Orta':'Орта жүз','Uly':'Ұлы жүз','Abylai':'Қазақ хандығы','KenesaryU':'Кенесары көтерілісі','Ru_Kishi':'Ресей империясы','Ru_Orta':'Ресей империясы','Ru_Uly':'Ресей империясы','Kangju':'Қаңлы мемлекеті','Saka':'Сақтар','Karluk':'Қарлұқ қағанаты','Naiman':'Найман хандығы','Xianbei':'Сяньби',
 'Rouran Khaganate':'Жужан қағанаты','Hephthalites':'Эфталиттер','Göktürk Khaganate':'Түрік қағанаты','Western Göktürks':'Батыс Түрік қағанаты','Eastern Göktürks':'Шығыс Түрік қағанаты',
 'Khazaria':'Хазар қағанаты','Tang Dynasty':'Таң империясы','Türgesh':'Түргеш қағанаты','Uyghur Khaganate':'Ұйғыр қағанаты','Oghuz Turks':'Оғыз мемлекеті',
 'Kara-Khanids':'Қарахан мемлекеті','Eastern Kara-Khanids':'Шығыс Қарахан','Western Karakhanid Khanate':'Батыс Қарахан','Samanid Empire':'Саманилер','Seljuk Dynasty':'Салжұқтар',
@@ -51,7 +51,7 @@ const N={'Scythia':'Скифтер','Achaemenid Empire':'Ахемен импер
 'Mongolian People\'s Republic':'Моңғолия','Rashidun Caliphate':'Араб халифаты','Durrani Empire':'Ауған мемлекеті','Kingdom of Afghanistan':'Ауғанстан','Emirate of Afghanistan':'Ауғанстан',
 'Pahlavi Dynasty':'Иран','Khalkha Mongols':'Халха','East Turkestan Republic':'Шығыс Түркістан','Kievan Rus\'':'Киев Русі','Neo-Assyrian Empire':'Ассирия','Great Mongol State':'Моңғолия',
 'Republic of Turkey':'Түркия','Republic of Azerbaijan':'Әзербайжан','Tibet':'Тибет','Timurid Emirates':'Темір әулеті'};
-const COL={'Scythia':'#a2683c','Achaemenid Empire':'#8a6fb0','Xiongnu':'#c4523a','Wusun':'#d9a441','Kishi':'#e2683c','Orta':'#3c7fd8','Uly':'#e9b92c','Abylai':'#00AFCA','Kenesary':'#17b39a','Kangju':'#8e6fd8','Saka':'#d9913c','Karluk':'#6f9fd6','Naiman':'#b07ac9','Yuezhi':'#9c7a4a','Rouran Khaganate':'#7f9a4c','Hephthalites':'#b06a8e',
+const COL={'Scythia':'#a2683c','Achaemenid Empire':'#8a6fb0','Xiongnu':'#c4523a','Wusun':'#d9a441','Kishi':'#e2683c','Orta':'#3c7fd8','Uly':'#e9b92c','Abylai':'#00AFCA','KenesaryU':'#e0533a','Ru_Kishi':'#5e8f63','Ru_Orta':'#5e8f63','Ru_Uly':'#5e8f63','Kangju':'#8e6fd8','Saka':'#d9913c','Karluk':'#6f9fd6','Naiman':'#b07ac9','Yuezhi':'#9c7a4a','Rouran Khaganate':'#7f9a4c','Hephthalites':'#b06a8e',
 'Göktürk Khaganate':'#3fa7d6','Western Göktürks':'#2f8fc0','Eastern Göktürks':'#5a7fb8','Türgesh':'#e0b43a','Uyghur Khaganate':'#6aa36f','Tang Dynasty':'#c9564b',
 'Kimek-Kipchak confederation':'#5fae8c','Oghuz Turks':'#d98c4a','Kara-Khanids':'#9b6bc4','Eastern Kara-Khanids':'#9b6bc4','Western Karakhanid Khanate':'#7e58a8','Khazaria':'#a8875a',
 'Samanid Empire':'#4f9e9a','Seljuk Dynasty':'#b85a5a','Great Seljuk Empire':'#b85a5a','Khwarezmid Dynasty':'#c07a3a','Khwarezmid Empire':'#c07a3a','Kara-Khitans':'#c94f7c',
@@ -71,10 +71,12 @@ firstRow['Kazakh Khanate'].a=1465;firstRow['Kazakhstan'].a=1991;firstRow['Gökt�
 for(const r of D.rows)if(r.n==='Kazakh Khanate'){if(r.a>=1718)r.b=r.a-1;else if(r.b>=1718)r.b=1717;}
 D.zhuz.Uly.l=[...P(70.3,43.5),D.zhuz.Uly.l[2]];
 {const ZR=(n,k,a,b)=>({n,a,b,kz:D.zhuz[k].kz,g:D.zhuz[k].g,l:D.zhuz[k].l,z:1});
- for(const k of ['Kishi','Orta','Uly'])D.rows.push(ZR(k,k,1718,1770),ZR(k,k,1781,1840),ZR(k,k,1846,1847));D.rows.push(ZR('Abylai','All',1771,1780),ZR('Kenesary','All',1841,1845));}
+ const END={Kishi:1823,Orta:1821,Uly:1846};for(const k of ['Kishi','Orta','Uly'])D.rows.push(ZR(k,k,1718,1770),ZR(k,k,1781,END[k]));D.rows.push(ZR('Abylai','All',1771,1780));
+ for(const k of ['Kishi','Orta','Uly']){const r=ZR('Ru_'+k,k,END[k]+1,1847);r.l=null;r.z=3;D.rows.push(r);}}
+for(const r of D.rows)if(r.n==='KenesaryU')r.z=2;
 const UJP=new Path2D();for(const pl of D.zhuz.UlyJ.g)for(const ring of pl){ring.forEach((q,i)=>i?UJP.lineTo(q[0],q[1]):UJP.moveTo(q[0],q[1]));UJP.closePath();}
 for(const r of D.rows){if(r.n==='Union of Soviet Socialist Republics'&&r.b===1991)r.b=1990;
- let A=0;for(const p of r.g){const q=p[0];for(let i=0,j=q.length-1;i<q.length;j=i++)A+=(q[j][0]+q[i][0])*(q[j][1]-q[i][1]);}r.A=r.z?1:Math.abs(A/2);}
+ let A=0;for(const p of r.g){const q=p[0];for(let i=0,j=q.length-1;i<q.length;j=i++)A+=(q[j][0]+q[i][0])*(q[j][1]-q[i][1]);}r.A=r.z===2?0.5:r.z?1:Math.abs(A/2);}
 const rowsAt=y=>D.rows.filter(r=>y>=r.a&&y<=r.b).sort((a,b)=>b.A-a.A);
 // ---------- Жылжу (морф): шекара біртіндеп жайылады не кішірейеді ----------
 for(const r of D.rows){r.p=new Path2D();let x0=1e9,y0=1e9,x1=-1e9,y1=-1e9;for(const pl of r.g)for(const ring of pl){ring.forEach((q,i)=>{i?r.p.lineTo(q[0],q[1]):r.p.moveTo(q[0],q[1]);x0=Math.min(x0,q[0]);y0=Math.min(y0,q[1]);x1=Math.max(x1,q[0]);y1=Math.max(y1,q[1]);});r.p.closePath();}
@@ -154,9 +156,11 @@ const S=[
 [1771,5.6,'Абылай хан','Үш жүз қайта бірікті'],
 [1781,5,'Абылай қайтыс болды','Ел қайтадан үшке бөлінді',0.4],
 [1783,4.4,'Сырым Датұлы көтерілісі','Кіші жүз Ресей отаршылдығына қарсы',0.45],
-[1824,4.2,'Хандар билігі жойылды','Ресей Орта және Кіші жүзде хандықты жойды'],
-[1837,4.8,'Ұлт-азаттық көтерілістер','Исатай мен Махамбет, Кенесары'],
-[1841,5.6,'Кенесары хан','Үш жүз оны хан сайлап, ел қайта бірікті'],
+[1801,4.2,'Бөкей Ордасы','Еділ мен Жайық арасында жаңа хандық құрылды'],
+[1822,4.6,'Орта жүзде хандық жойылды','Орта жүз Ресей империясына қосып алынды',0.45],
+[1824,4.6,'Кіші жүзде хандық жойылды','Кіші жүз Ресей империясына қосып алынды',0.5],
+[1837,5,'Кенесары көтерілісі','Исатай мен Махамбет те көтерілді'],
+[1841,5,'Кенесары хан сайланды','Көтеріліс қазақ даласына кең тарады'],
 [1846,5,'Ұлы жүз Ресейге қосылды','1847 жылы Кенесары хан қаза тапты'],
 [1856,4.2,'Жанқожа батыр көтерілісі','Сыр бойында отаршылдарға қарсы'],
 [1916,4.4,'1916 жылғы көтеріліс','Амангелді Иманов бастаған ұлт-азаттық соғыс',0.2],
@@ -218,6 +222,8 @@ function draw(t){
   c.strokeStyle='#f4f1e8';c.lineWidth=kz?1.8:1.1;
   const plain=R=>{c.globalAlpha=fa;c.fillStyle=clr;c.fill(R.p,'evenodd');c.globalAlpha=sa;c.stroke(R.p);o.r=R;o.a=1;o.l=R.l;};
   if(A&&A===B)plain(A);else if(k<=0){if(A)plain(A);}else if(k>=1){if(B)plain(B);}
+  else if(A&&!B&&A.z){c.globalAlpha=fa*(1-k);c.fillStyle=clr;c.fill(A.p,'evenodd');c.globalAlpha=sa*(1-k);c.stroke(A.p);o.r=A;o.a=1-k;o.l=A.l;}
+  else if(B&&!A&&B.z===2){c.globalAlpha=fa*k*0.8;c.fillStyle=clr;c.fill(B.p,'evenodd');c.globalAlpha=sa*k;c.stroke(B.p);o.r=B;o.a=k;o.l=B.l;}
   else{c.globalAlpha=fa;c.drawImage(morph(A,B,k,clr),0,0);
    if(A){c.globalAlpha=sa*(1-prog(k,0,0.3));c.stroke(A.p);}if(B){c.globalAlpha=sa*prog(k,0.7,0.3);c.stroke(B.p);}
    o.r=k<0.5?(A||B):(B||A);o.a=A&&B?(o.pr?Math.abs(1-2*k)*0.0+1:1):B?k:1-k;o.l=A&&B&&A.l&&B.l?[lerp(A.l[0],B.l[0],k),lerp(A.l[1],B.l[1],k),lerp(A.l[2],B.l[2],k)]:(o.r.l);}
@@ -258,7 +264,7 @@ function draw(t){
  $('hook').style.opacity=Math.min(prog(t,0.4,0.5),1-prog(t,T_IN-0.6,0.5));$('hook').style.transform=`scale(${lerp(0.94,1,prog(t,0.4,0.8))})`;
  $('yr').innerHTML=Y<0?`<i>б.з.д.</i>${-Y}`:String(Y);$('yr').style.opacity=prog(t,T_IN-0.6,0.5)*(1-fin);
  let co=0;if(si>=0&&st[2]){co=Math.min(prog(t,st.t-0.35,0.35),1-prog(t,st.e+0.1,0.3));}
- $('ct').textContent=st?st[2]:'';$('cs').textContent=st?st[3]:'';$('card').style.opacity=co;$('card').style.transform=`translateY(${(1-ease(co))*14}px)`;
+ $('ct').textContent=st?st[2]:'';$('ct').style.fontSize=st&&st[2].length>21?'48px':'60px';$('cs').textContent=st?st[3]:'';$('card').style.opacity=co;$('card').style.transform=`translateY(${(1-ease(co))*14}px)`;
  $('ct').style.color=st&&(st[0]===1465||st[0]===1991)?'#FEC50C':'#fff';
  // шартты белгілер: Қазақстан жерінің қаншасын алып жатыр
  const lg=act.filter(r=>r.kz>=0.03&&nm(r.n,Y)).sort((a,b)=>b.kz-a.kz),seen=new Set(),li=[];
