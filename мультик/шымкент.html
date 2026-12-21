@@ -1,0 +1,184 @@
+<!doctype html><html lang="kk"><meta charset="utf-8"><meta name="viewport" content="width=device-width"><link rel="stylesheet" href="../lib/base.css">
+<style>
+.lab{position:absolute;left:70px;right:70px;top:400px;text-align:center;color:#fff;font:900 84px/1 M;letter-spacing:.1em;text-shadow:0 4px 30px rgba(20,25,40,.55);z-index:6;opacity:0}
+.lab i{display:block;margin:26px auto 0;width:420px;height:3px;background:linear-gradient(90deg,transparent,#F2C46B,transparent);position:relative}
+.lab i:after{content:'';position:absolute;left:50%;top:-7px;width:14px;height:14px;margin-left:-7px;background:#F2C46B;transform:rotate(45deg)}
+.lab b{display:block;margin-top:22px;font:700 44px/1 M;letter-spacing:.35em;color:#FCE7B8}
+#title{top:380px;font-size:128px;letter-spacing:.06em}
+#fade{position:absolute;inset:0;background:#0A0D14;z-index:5;opacity:0}
+</style>
+<script type="importmap">{"imports":{"three":"../node_modules/three/build/three.module.min.js"}}</script><body>
+<div id="fade"></div>
+<div class="lab" id="l1">ТӘУЕЛСІЗДІК<i></i></div>
+<div class="lab" id="l2">МЕШІТ<i></i></div>
+<div class="lab" id="l3">БАЙДІБЕК БИ<i></i></div>
+<div class="lab" id="l4">ӘЛ-ФАРАБИ<i></i></div>
+<div class="lab" id="l5">ДЕНДРОПАРК<i></i></div>
+<div class="lab" id="title">ШЫМКЕНТ<i></i><b>ҚАЗАҚСТАН</b></div>
+<script type="module">
+import * as THREE from 'three';import {RoomEnvironment} from '../node_modules/three/examples/jsm/environments/RoomEnvironment.js';
+import {start,prog,lerp,rnd,clamp,W,H} from '../lib/mult.js';
+const R=new THREE.WebGLRenderer({antialias:true,preserveDrawingBuffer:true});R.setPixelRatio(1);R.setSize(W,H,false);
+R.shadowMap.enabled=true;R.shadowMap.type=THREE.PCFSoftShadowMap;R.toneMapping=THREE.ACESFilmicToneMapping;R.toneMappingExposure=1.05;document.body.prepend(R.domElement);
+const S=new THREE.Scene();const pm=new THREE.PMREMGenerator(R);S.environment=pm.fromScene(new RoomEnvironment(),.04).texture;S.environmentIntensity=.55;
+const C=new THREE.PerspectiveCamera(48,W/H,.3,4000);
+const FOG=new THREE.Color('#CFE0EA');S.fog=new THREE.Fog(FOG,40,190);
+// аспан
+const skyU={top:{value:new THREE.Color('#5E9BD6')},bot:{value:new THREE.Color('#F4E3C8')}};
+const sky=new THREE.Mesh(new THREE.SphereGeometry(2000,32,16),new THREE.ShaderMaterial({side:THREE.BackSide,depthWrite:false,fog:false,uniforms:skyU,
+ vertexShader:'varying vec3 p;void main(){p=normalize(position);gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}',
+ fragmentShader:'uniform vec3 top,bot;varying vec3 p;void main(){float k=smoothstep(-.05,.45,p.y);gl_FragColor=vec4(mix(bot,top,k),1.);}'}));S.add(sky);
+S.add(new THREE.HemisphereLight('#EAF3FF','#6B7A55',1.1));
+const L=new THREE.DirectionalLight('#FFE4B8',3.2);L.castShadow=true;L.shadow.mapSize.set(2048,2048);L.shadow.bias=-.0004;L.shadow.normalBias=.04;S.add(L,L.target);
+const M=(c,o={})=>new THREE.MeshStandardMaterial({color:c,roughness:.8,...o});
+const GOLD=M('#E2A93E',{metalness:.85,roughness:.28}),NAVY=M('#1C2B47',{roughness:.5,metalness:.3}),TEAL=M('#1E7F86',{roughness:.45,metalness:.2}),WHITE=M('#F4F1EA'),RED=M('#D7332B',{roughness:.4});
+const sh=m=>{m.castShadow=m.receiveShadow=true;return m;};
+const mesh=(g,m,x=0,y=0,z=0,par=S)=>{const o=sh(new THREE.Mesh(g,m));o.position.set(x,y,z);par.add(o);return o;};
+// тетік (шестерня)
+const gearCache={};function gearGeo(r,n,d){const k=r+'_'+n+'_'+d;if(gearCache[k])return gearCache[k];const s=new THREE.Shape(),ri=r*.86;
+ for(let i=0;i<n*4;i++){const a=i/(n*4)*Math.PI*2,rr=(i%4<2)?r:ri;i?s.lineTo(Math.cos(a)*rr,Math.sin(a)*rr):s.moveTo(Math.cos(a)*rr,Math.sin(a)*rr);}
+ const h=new THREE.Path();h.absarc(0,0,r*.7,0,Math.PI*2,true);s.holes.push(h);const g=new THREE.ExtrudeGeometry(s,{depth:d,bevelEnabled:false,curveSegments:6});g.translate(0,0,-d/2);return gearCache[k]=g;}
+const gears=[];function gear(r,n,d,par,dir=1,spd=1){const G=new THREE.Group();mesh(gearGeo(r,n,d),GOLD,0,0,0,G);
+ for(let i=0;i<4;i++){const b=mesh(new THREE.BoxGeometry(r*1.45,r*.12,d*.7),GOLD,0,0,0,G);b.rotation.z=i*Math.PI/4;}
+ mesh(new THREE.CylinderGeometry(r*.2,r*.2,d*1.6,16),NAVY,0,0,0,G).rotation.x=Math.PI/2;par.add(G);gears.push([G,dir*spd/r]);return G;}
+// алтын тұғыр
+function pedestal(r,x,z,par=S){const P=new THREE.Group();P.position.set(x,0,z);par.add(P);
+ mesh(new THREE.CylinderGeometry(r,r*1.04,1.6,64),NAVY,0,.8,0,P);mesh(new THREE.TorusGeometry(r*1.01,.18,8,64),GOLD,0,1.55,0,P).rotation.x=Math.PI/2;
+ mesh(new THREE.CylinderGeometry(r*.92,r*.92,.3,64),TEAL,0,1.7,0,P);mesh(new THREE.TorusGeometry(r*.7,.12,8,64),GOLD,0,1.85,0,P).rotation.x=Math.PI/2;
+ const n=Math.max(4,Math.round(r*.8));for(let i=0;i<n;i++){const a=i/n*Math.PI*2,g=gear(r*.16,10,.35,P,i%2?1:-1,2);g.position.set(Math.cos(a)*r*.83,1.85+r*.12,Math.sin(a)*r*.83);g.rotation.y=-a+Math.PI/2;}
+ for(let i=0;i<n*2;i++){const a=(i+.5)/(n*2)*Math.PI*2;const d=mesh(new THREE.OctahedronGeometry(.32),GOLD,Math.cos(a)*r*1.02,.8,Math.sin(a)*r*1.02,P);}
+ return P;}
+// ---------- Жер: алып сағат дискісі ----------
+const RD=165;const disc=new THREE.Group();S.add(disc);
+mesh(new THREE.CylinderGeometry(RD,RD,10,128),NAVY,0,-5.01,0,disc);
+const gr=new THREE.Mesh(new THREE.CircleGeometry(RD-.5,128),M('#8DA66A'));gr.rotation.x=-Math.PI/2;gr.receiveShadow=true;disc.add(gr);
+for(const [y,r] of [[-.4,RD+.25],[-6,RD+.2],[-9.6,RD+.15]])mesh(new THREE.TorusGeometry(r,.45,8,160),GOLD,0,y,0,disc).rotation.x=Math.PI/2;
+for(let i=0;i<60;i++){const a=i/60*Math.PI*2,big=i%5==0;const m=mesh(new THREE.BoxGeometry(big?2.2:1,.8,big?7:3.5),GOLD,Math.cos(a)*(RD+1.8),-2.5,Math.sin(a)*(RD+1.8),disc);m.rotation.y=-a;m.rotation.z=Math.PI/2;}
+// астындағы үлкен тетіктер
+for(let i=0;i<10;i++){const a=i/10*Math.PI*2+.2,r=i%2?22:30;const g=gear(r,i%2?14:20,4,disc,i%2?1:-1,3);g.position.set(Math.cos(a)*(RD-r*.55),-14-r*.4,Math.sin(a)*(RD-r*.55));g.rotation.y=-a+Math.PI/2;}
+for(let i=0;i<5;i++){const g=gear(55-i*6,24,5,disc,i%2?1:-1,3);g.position.set(0,-22-i*6,0);g.rotation.x=Math.PI/2;}
+// жолдар
+const ROAD=M('#4B5361',{roughness:.9}),LINE=M('#EDE6D2');
+const road=(x,z,w,l,rot=0)=>{const m=new THREE.Mesh(new THREE.BoxGeometry(w,.1,l),ROAD);m.position.set(x,.06,z);m.rotation.y=rot;m.receiveShadow=true;S.add(m);return m;};
+const AVX=20;road(AVX,0,18,2*RD-10);for(let i=-1;i<=1;i+=2){const m=new THREE.Mesh(new THREE.BoxGeometry(.3,.12,2*RD-10),LINE);m.position.set(AVX+i*3,.08,0);S.add(m);}
+mesh(new THREE.BoxGeometry(1.4,.5,2*RD-12),M('#7FA35E'),AVX,.25,0);
+for(const z of [-75,-30,25,80])road(0,z,8,2*RD-30,Math.PI/2);for(const x of [-95,-45,70,115])road(x,0,7,2*RD-40);
+// аймақтар (бұл жерге үй салмаймыз)
+const ZONES=[[0,0,24],[-50,-28,22],[55,-62,26],[48,38,22],[-58,62,34]];
+const free=(x,z,p=4)=>{if(Math.hypot(x,z)>RD-8)return false;if(z<-112)return false;if(Math.abs(x-AVX)<11+p)return false;
+ for(const z0 of [-75,-30,25,80])if(Math.abs(z-z0)<4+p)return false;for(const x0 of [-95,-45,70,115])if(Math.abs(x-x0)<3.5+p)return false;
+ for(const [a,b,r] of ZONES)if(Math.hypot(x-a,z-b)<r+p)return false;return true;};
+// терезе текстурасы
+function winTex(cols,rows,base){const c=document.createElement('canvas');c.width=128;c.height=256;const g=c.getContext('2d');g.fillStyle=base;g.fillRect(0,0,128,256);
+ const cw=128/cols,rh=256/rows;for(let i=0;i<cols;i++)for(let j=0;j<rows;j++){g.fillStyle=rnd(i*7+j*13)>.85?'#F7E3A8':'#4C6680';g.fillRect(i*cw+cw*.22,j*rh+rh*.25,cw*.56,rh*.5);}
+ const t=new THREE.CanvasTexture(c);t.colorSpace=THREE.SRGBColorSpace;t.anisotropy=4;return t;}
+const blockMat=[winTex(6,9,'#FFFFFF'),winTex(4,5,'#FFFFFF')].map(m=>M('#fff',{map:m}));
+const roofMat=M('#fff');
+const dummy=new THREE.Object3D(),col=new THREE.Color();
+function inst(geo,mat,list,colors){const I=new THREE.InstancedMesh(geo,mat,list.length);list.forEach((p,i)=>{dummy.position.set(p[0],p[1],p[2]);dummy.rotation.set(0,p[6]||0,0);dummy.scale.set(p[3],p[4],p[5]);dummy.updateMatrix();I.setMatrixAt(i,dummy.matrix);if(colors)I.setColorAt(i,col.set(colors[i%colors.length]));});I.castShadow=I.receiveShadow=true;S.add(I);return I;}
+const box1=new THREE.BoxGeometry(1,1,1);box1.translate(0,.5,0);
+const roofG=new THREE.ConeGeometry(.75,1,4);roofG.rotateY(Math.PI/4);roofG.translate(0,.5,0);
+const tall=[],mid=[],house=[],roofs=[],trees=[];let n=0;
+for(let x=-158;x<=158;x+=8)for(let z=-158;z<=158;z+=8){n++;const jx=x+(rnd(n)-.5)*2,jz=z+(rnd(n+5)-.5)*2;if(!free(jx,jz))continue;
+ const d=Math.hypot(jx,jz),r=rnd(n*3.1);
+ if(d<90&&r<.45){if(r<.18)tall.push([jx,0,jz,5,16+rnd(n*2)*14,5,rnd(n)>.5?0:Math.PI/2]);else mid.push([jx,0,jz,6.5,7+rnd(n*2)*4,4.5,rnd(n)>.5?0:Math.PI/2]);}
+ else if(r<.9){const w=3+rnd(n*4)*1.5,h=2.2+rnd(n*5);for(let k=0;k<2;k++){const hx=jx+(k?2:-2),hz=jz+(rnd(n+k)-.5)*3;house.push([hx,0,hz,w,h,w*.9]);roofs.push([hx,h,hz,w*1.05,1.6,w*.95]);}}
+ for(let k=0;k<2;k++){const tx=jx+(rnd(n*9+k)-.5)*7,tz=jz+(rnd(n*11+k)-.5)*7;if(free(tx,tz,1)||(!free(tx,tz,-2)&&Math.abs(tx-AVX)>9.5&&Math.abs(tx-AVX)<12))trees.push([tx,tz,1+rnd(n+k*3)*.8]);}}
+// даңғыл бойындағы ағаштар
+for(let z=-150;z<=150;z+=5)for(const s of [-1,1]){if(Math.hypot(AVX+s*10.5,z)<RD-6)trees.push([AVX+s*10.5,z,1.1+rnd(z+s)*.4]);}
+inst(box1,blockMat[0],tall,['#F3EEE4','#E8E2D6','#F6E7D8','#DCE6EE']);inst(box1,blockMat[1],mid,['#F3E5CF','#EADCC6','#F5F0E6','#E9D3C2']);
+inst(box1,M('#fff'),house,['#F2E6D0','#E6D3B3','#F5EEE2','#E8CDB0','#DCD6C8']);inst(roofG,roofMat,roofs,['#A8483A','#8E5640','#B86A44','#6E7B86']);
+// ---------- 1. Тәуелсіздік монументі (ортада) ----------
+pedestal(14,0,0);mesh(new THREE.CylinderGeometry(9,10,1.2,8),WHITE,0,2.4,0);mesh(new THREE.CylinderGeometry(7,8,1.2,8),WHITE,0,3.6,0);
+const stele=mesh(new THREE.CylinderGeometry(1.3,2.4,26,8),WHITE,0,17.2,0);
+for(const y of [6,12,20,28])mesh(new THREE.CylinderGeometry(lerp(2.45,1.3,(y-4)/26)+.1,lerp(2.45,1.3,(y-4)/26)+.1,.5,8),GOLD,0,y,0);
+const TOP=new THREE.Group();TOP.position.y=30.2;S.add(TOP);
+mesh(new THREE.CylinderGeometry(4.2,1.4,1.4,48),NAVY,0,0,0,TOP);mesh(new THREE.TorusGeometry(4.2,.16,8,48),GOLD,0,.7,0,TOP).rotation.x=Math.PI/2;mesh(new THREE.CylinderGeometry(3.9,3.9,.15,48),TEAL,0,.72,0,TOP);
+for(let i=0;i<6;i++){const a=i/6*Math.PI*2,g=gear(1,12,.22,TOP,i%2?1:-1,1.5);g.position.set(Math.cos(a)*3,1.75,Math.sin(a)*3);g.rotation.y=-a+Math.PI/2;}
+const petals=[];const pg=new THREE.SphereGeometry(1,24,16);pg.scale(.75,1.7,.32);pg.translate(0,1.6,0);
+for(let i=0;i<6;i++){const P=new THREE.Group();P.rotation.y=i/6*Math.PI*2;P.position.y=.9;TOP.add(P);const pv=new THREE.Group();pv.position.z=.35;P.add(pv);const m=mesh(pg,i%2?RED:M('#E8483A',{roughness:.4}),0,0,0,pv);petals.push([pv,i]);
+ const e=mesh(new THREE.TorusGeometry(.72,.05,6,24,Math.PI),GOLD,0,1.6,.3,pv);e.scale.y=2.3;e.rotation.z=-Math.PI/2;}
+mesh(new THREE.CylinderGeometry(.18,.3,2.6,12),GOLD,0,2.2,0,TOP);const crown=mesh(new THREE.SphereGeometry(.55,16,12),GOLD,0,3.6,0,TOP);
+for(let i=0;i<8;i++){const a=i/8*Math.PI*2;mesh(new THREE.ConeGeometry(.1,.7,6),GOLD,Math.cos(a)*.45,4.1,Math.sin(a)*.45,TOP);}
+// ---------- 2. Мешіт ----------
+const MQ=[-50,-28];pedestal(20,MQ[0],MQ[1]);{const G=new THREE.Group();G.position.set(MQ[0],1.9,MQ[1]);S.add(G);const BL=M('#2C7DC7',{roughness:.3,metalness:.2});
+ mesh(new THREE.BoxGeometry(17,8,17),WHITE,0,4,0,G);mesh(new THREE.BoxGeometry(18,.6,18),GOLD,0,8,0,G);
+ for(const [x,z] of [[0,8.6],[8.6,0],[0,-8.6],[-8.6,0]]){for(let k=-2;k<=2;k++){const a=mesh(new THREE.BoxGeometry(x?0.3:1.6,4,x?1.6:.3),M('#2F5F8A'),x+(x?Math.sign(x)*.05:k*3),3.4,z+(z?Math.sign(z)*.05:k*3),G);}}
+ mesh(new THREE.CylinderGeometry(5.2,5.2,3,32),WHITE,0,9.8,0,G);const dm=new THREE.SphereGeometry(1,40,24,0,Math.PI*2,0,Math.PI/2);
+ mesh(dm,BL,0,11.3,0,G).scale.set(5.6,6.2,5.6);mesh(new THREE.CylinderGeometry(.12,.12,2.5,8),GOLD,0,18.6,0,G);mesh(new THREE.TorusGeometry(.6,.12,8,24,Math.PI*1.4),GOLD,0,20.2,0,G).rotation.z=.9;
+ for(const [x,z] of [[5.5,5.5],[-5.5,5.5],[5.5,-5.5],[-5.5,-5.5]]){mesh(new THREE.CylinderGeometry(1.4,1.4,1.4,20),WHITE,x,8.9,z,G);mesh(dm,BL,x,9.6,z,G).scale.set(1.7,1.9,1.7);}
+ for(const [x,z] of [[10.5,10.5],[-10.5,10.5],[10.5,-10.5],[-10.5,-10.5]]){mesh(new THREE.CylinderGeometry(.75,.95,24,12),WHITE,x,12,z,G);for(const y of [14,21])mesh(new THREE.CylinderGeometry(1.35,1.1,.7,12),GOLD,x,y,z,G);mesh(new THREE.ConeGeometry(.9,3.6,12),BL,x,25.8,z,G);mesh(new THREE.SphereGeometry(.28,10,8),GOLD,x,27.8,z,G);}}
+// ---------- 3. Байдібек би (төбеде) ----------
+const BB=[55,-62];{const hill=new THREE.Mesh(new THREE.SphereGeometry(26,48,24,0,Math.PI*2,0,Math.PI/2),M('#7E9A5C'));hill.scale.y=.55;hill.position.set(BB[0],-.3,BB[1]);hill.receiveShadow=true;S.add(hill);
+ for(let i=0;i<9;i++){const a=i/9*Math.PI*2;const s=mesh(new THREE.BoxGeometry(2.5,.4,7),M('#D9CFBF'),BB[0]+Math.cos(a)*19,4.6,BB[1]+Math.sin(a)*19);s.rotation.y=-a;s.rotation.z=.32*(i%2?1:-1)*0;}
+ const stair=mesh(new THREE.BoxGeometry(5,.6,24),M('#D9CFBF'),BB[0],6.2,BB[1]+15);stair.rotation.x=-.5;
+ pedestal(8,BB[0],BB[1]).position.y=12.6;const G=new THREE.Group();G.position.set(BB[0],15.2,BB[1]);S.add(G);const BR=M('#B98A45',{metalness:.7,roughness:.35});
+ mesh(new THREE.BoxGeometry(5,3,5),M('#E6DED0'),0,1.5,0,G);
+ const robe=mesh(new THREE.CylinderGeometry(1.5,3.1,10,24),BR,0,8,0,G);mesh(new THREE.CylinderGeometry(1.75,1.5,2.5,24),BR,0,14,0,G);
+ for(const s of [-1,1]){const a=mesh(new THREE.CylinderGeometry(.55,.7,6,12),BR,s*2.1,12,0,G);a.rotation.z=s*.25;}
+ mesh(new THREE.SphereGeometry(1.15,20,16),BR,0,16.3,0,G);mesh(new THREE.ConeGeometry(1.35,2.8,20),BR,0,18.6,0,G);mesh(new THREE.CylinderGeometry(1.45,1.45,.5,20),GOLD,0,17.3,0,G);
+ const staff=mesh(new THREE.CylinderGeometry(.18,.18,15,8),GOLD,3.4,8.5,1,G);staff.rotation.z=-.05;}
+// таулар
+{const MT=M('#8E9DB0',{roughness:1}),SN=M('#F4F7FA',{roughness:.9});for(let i=0;i<22;i++){const a=Math.PI*(1.08+i/21*.84),r=133+rnd(i)*20,h=24+rnd(i*3)*30,w=20+rnd(i*5)*14;
+ const x=Math.cos(a)*r,z=Math.sin(a)*r;const m=mesh(new THREE.ConeGeometry(w,h,7),MT,x,h/2,z);m.rotation.y=rnd(i*7)*3;const s=mesh(new THREE.ConeGeometry(w*.34,h*.34,7),SN,x,h*.84,z);s.rotation.y=m.rotation.y;}}
+// ---------- 4. Әл-Фараби алаңы ----------
+const AF=[48,38];const jets=[];{pedestal(21,AF[0],AF[1]);const G=new THREE.Group();G.position.set(AF[0],1.9,AF[1]);S.add(G);
+ mesh(new THREE.CylinderGeometry(9,9,.9,48),M('#D9CFBF'),0,.45,4,G);const wat=mesh(new THREE.CylinderGeometry(8.3,8.3,.2,48),M('#5FB6D8',{roughness:.1,metalness:.3}),0,.95,4,G);
+ for(let i=0;i<16;i++){const a=i/16*Math.PI*2;const j=mesh(new THREE.CylinderGeometry(.12,.3,1,8),M('#D8F1FF',{roughness:.1,transparent:true,opacity:.8}),Math.cos(a)*6,1,4+Math.sin(a)*6,G);j.geometry.translate(0,.5,0);jets.push([j,i]);}
+ const cj=mesh(new THREE.CylinderGeometry(.25,.5,1,10),M('#E5F6FF',{roughness:.1,transparent:true,opacity:.85}),0,1,4,G);cj.geometry.translate(0,.5,0);jets.push([cj,-1]);
+ for(const s of [-1,1])mesh(new THREE.BoxGeometry(3,.5,12),M('#C85A6E'),s*14,.3,2,G);
+ mesh(new THREE.BoxGeometry(5,4,5),M('#E6DED0'),0,2,-10,G);mesh(new THREE.BoxGeometry(5.6,.4,5.6),GOLD,0,4.1,-10,G);const BR=M('#B98A45',{metalness:.7,roughness:.35});
+ mesh(new THREE.CylinderGeometry(1.2,2.3,7,20),BR,0,7.8,-10,G);mesh(new THREE.CylinderGeometry(1.4,1.2,1.6,20),BR,0,12,-10,G);mesh(new THREE.SphereGeometry(.95,16,12),BR,0,13.5,-10,G);
+ const tur=mesh(new THREE.SphereGeometry(1.15,16,12),BR,0,14.5,-10,G);tur.scale.y=.7;const bk=mesh(new THREE.BoxGeometry(1.6,1.1,.3),GOLD,1.2,10.5,-8.8,G);bk.rotation.y=.4;}
+// ---------- 5. Дендропарк ----------
+const DP=[-58,62];{const lake=new THREE.Mesh(new THREE.CircleGeometry(13,48),M('#4FA7C9',{roughness:.08,metalness:.4}));lake.rotation.x=-Math.PI/2;lake.scale.set(1.3,1,1);lake.position.set(DP[0]+4,.12,DP[1]);S.add(lake);
+ const br=mesh(new THREE.TorusGeometry(5,.5,8,24,Math.PI),M('#C9493A'),DP[0]+4,.1,DP[1]);br.scale.set(1,.5,1);
+ const pv=new THREE.Group();pv.position.set(DP[0]-20,0,DP[1]-14);S.add(pv);mesh(new THREE.CylinderGeometry(4,4,.6,6),M('#D9CFBF'),0,.3,0,pv);for(let i=0;i<6;i++){const a=i/6*Math.PI*2;mesh(new THREE.CylinderGeometry(.2,.2,4,6),WHITE,Math.cos(a)*3.4,2.5,Math.sin(a)*3.4,pv);}mesh(new THREE.ConeGeometry(4.6,2.6,6),TEAL,0,5.6,0,pv);
+ let k=0;for(let x=-36;x<=36;x+=3.2)for(let z=-36;z<=36;z+=3.2){k++;const tx=DP[0]+x+(rnd(k)-.5)*2.5,tz=DP[1]+z+(rnd(k+1)-.5)*2.5;const e=((tx-DP[0]-4)/17)**2+((tz-DP[1])/13.5)**2;
+ if(Math.hypot(x,z)<34&&e>1&&Math.hypot(tx-pv.position.x,tz-pv.position.z)>6&&rnd(k*2)>.25)trees.push([tx,tz,1.2+rnd(k*3)*.9]);}}
+// ағаштар (инстанс)
+{const crowns=[],trunks=[];trees.forEach(([x,z,s],i)=>{trunks.push([x,0,z,.35*s,1.6*s,.35*s]);crowns.push([x,1.4*s,z,1.7*s,2.1*s,1.7*s]);});
+ const cg=new THREE.IcosahedronGeometry(1,1);cg.translate(0,1,0);inst(box1,M('#6A4A33'),trunks);inst(cg,M('#fff',{flatShading:true}),crowns,['#3F7A3A','#4E8C3E','#5C9A44','#3A6E3E','#6FA34B']);}
+// машиналар
+const NC=70;const cars=new THREE.InstancedMesh(new THREE.BoxGeometry(1.8,1.3,3.8),M('#fff',{roughness:.35,metalness:.5}),NC);cars.castShadow=true;S.add(cars);
+const carCol=['#F2F2F2','#C8302B','#1F2A3A','#F0C23A','#9BA6B2','#2E6FB5','#F2F2F2','#E4E0D8'];for(let i=0;i<NC;i++)cars.setColorAt(i,col.set(carCol[i%8]));
+const carCab=new THREE.InstancedMesh(new THREE.BoxGeometry(1.5,.6,1.9),M('#8FB3CC',{roughness:.15,metalness:.5}),NC);S.add(carCab);
+function carsAt(t){for(let i=0;i<NC;i++){const lane=i%6,dir=lane<3?1:-1,x=AVX+(lane<3?-(2+lane*2.4):(2+(lane-3)*2.4)),sp=10+rnd(i)*5+(lane%3)*2.5,L0=2*RD-16;
+ let z=((rnd(i*3)*L0+t*sp)%L0)-L0/2;z*=dir;dummy.position.set(x,.95,z);dummy.rotation.set(0,0,0);dummy.scale.set(1,1,1);dummy.updateMatrix();cars.setMatrixAt(i,dummy.matrix);
+ dummy.position.y=1.9;dummy.position.z=z-dir*.3;dummy.updateMatrix();carCab.setMatrixAt(i,dummy.matrix);}cars.instanceMatrix.needsUpdate=carCab.instanceMatrix.needsUpdate=true;}
+// сағат тілдері (финал)
+const hands=new THREE.Group();hands.position.y=33.5;S.add(hands);const hM=mesh(new THREE.BoxGeometry(1.6,.8,100),GOLD,0,0,-50,hands);const hH=new THREE.Group();hands.add(hH);mesh(new THREE.BoxGeometry(2.4,.9,68),GOLD,0,.9,-34,hH);
+const hMin=new THREE.Group();hands.add(hMin);hMin.add(hM);
+// ---------- Камера ----------
+const V=(x,y,z)=>new THREE.Vector3(x,y,z);
+const shots=[
+ [0,4,k=>{const e=k;return [V(lerp(2,8,e),lerp(46,36,e),lerp(6,10,e)),V(0,lerp(32,33.5,e),0),12]}],
+ [4,11.3,k=>{const a=lerp(.9,2.5,k),r=lerp(12,46,k);return [V(Math.sin(a)*r,lerp(36,22,k),Math.cos(a)*r),V(0,lerp(34,19,k),0),lerp(12,45,k)]}],
+ [11.3,18.3,k=>{const a=lerp(-.5,.4,k),r=lerp(46,38,k);return [V(MQ[0]+Math.sin(a)*r,lerp(3,26,k),MQ[1]+Math.cos(a)*r),V(MQ[0],lerp(15,11,k),MQ[1]),45]}],
+ [18.3,25.3,k=>{return [V(BB[0]+lerp(-14,-4,k),lerp(30,30,k),BB[1]+lerp(78,42,k)),V(BB[0],lerp(26,30,k),BB[1]),50]}],
+ [25.3,32.3,k=>{const a=lerp(-1.1,.9,k);return [V(AF[0]+Math.sin(a)*34,lerp(18,14,k),AF[1]+Math.cos(a)*34),V(AF[0],7,AF[1]-2),45]}],
+ [32.3,40.3,k=>{const z=lerp(120,-30,k);return [V(AVX+Math.sin(k*3)*2.5,lerp(9,6,k),z),V(AVX,2,z-30),40]}],
+ [40.3,47.3,k=>{return [V(DP[0]+lerp(-40,20,k),lerp(30,34,k),DP[1]+lerp(46,40,k)),V(DP[0]+lerp(-8,6,k),0,DP[1]-4),45]}],
+ [47.3,62,k=>{const a=lerp(.6,2.0,k),e=prog(k,0,1),r=lerp(70,800,e*e),h=lerp(40,330,e);return [V(Math.sin(a)*r,h,Math.cos(a)*r),V(0,lerp(10,95,e*e),0),lerp(60,600,e)]}]];
+const labs=[['l1',5.2,10.6],['l2',12.3,17.6],['l3',19.3,24.6],['l4',26.3,31.6],['l5',41.3,46.6],['title',55.5,62.5]].map(([id,a,b])=>[document.getElementById(id),a,b]);
+const fade=document.getElementById('fade');const skyTop=[new THREE.Color('#5E9BD6'),new THREE.Color('#0F1630')],skyBot=[new THREE.Color('#F4E3C8'),new THREE.Color('#3B3F6B')],fogC=[new THREE.Color('#CFE0EA'),new THREE.Color('#3B3F6B')];
+start({dur:62,draw(t){
+ for(const [G,s] of gears)G.rotation.z=t*s;
+ for(const [pv,i] of petals)pv.rotation.x=lerp(-.05,.75,prog(t,.4,3))+Math.sin(t*1.5+i)*.03;
+ for(const [j,i] of jets){const h=i<0?6+Math.sin(t*2)*1.5:2.5+Math.sin(t*3+i*.8)*1.2;j.scale.y=h;}
+ carsAt(t);
+ let si=shots.findIndex(s=>t>=s[0]&&t<s[1]);if(si<0)si=shots.length-1;const [a,b,f]=shots[si];const k=clamp((t-a)/(b-a));
+ const kk=si==shots.length-1?k:lerp(k,prog(t,a,b-a),.5);const [p,l,sz]=f(kk);C.position.copy(p);C.lookAt(l);
+ // жарық көлеңке нысанаға ереді
+ L.target.position.copy(l);L.target.position.y=0;L.position.copy(L.target.position).add(V(70,90,45).multiplyScalar(si==7?3:1));
+ const sc=L.shadow.camera;sc.left=sc.bottom=-sz;sc.right=sc.top=sz;sc.near=1;sc.far=si==7?1200:400;sc.updateProjectionMatrix();
+ // финал: аспан, тұман
+ const e=prog(t,49,9);skyU.top.value.lerpColors(skyTop[0],skyTop[1],e);skyU.bot.value.lerpColors(skyBot[0],skyBot[1],e);S.fog.color.lerpColors(fogC[0],fogC[1],e);
+ S.fog.near=lerp(45,500,prog(t,48,6));S.fog.far=lerp(200,2400,prog(t,48,6));L.color.set('#FFE4B8').lerp(new THREE.Color('#FFB27A'),e);
+ sky.position.copy(C.position);
+ const hk=prog(t,52.5,2.5);hands.visible=hk>0;hands.scale.set(hk,hk,hk);hMin.rotation.y=-t*.5;hH.rotation.y=-t*.04-1.3;
+ // кесу кезіндегі қараңғылау
+ let fo=0;for(const s of shots.slice(1)){const d=t-s[0];if(d>-.25&&d<.25)fo=Math.max(fo,1-Math.abs(d)/.25);}fade.style.opacity=fo*.85;
+ for(const [el,a0,b0] of labs){const o=Math.min(prog(t,a0,.5),1-prog(t,b0-.5,.5));el.style.opacity=o;el.style.transform=`translateY(${(1-o)*20}px)`;}
+ R.render(S,C);}});
+</script>
