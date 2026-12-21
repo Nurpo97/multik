@@ -1,0 +1,28 @@
+<!doctype html><html lang="kk"><meta charset="utf-8"><meta name="viewport" content="width=device-width"><link rel="stylesheet" href="../lib/base.css">
+<body><canvas id="c" width="1080" height="1920"></canvas>
+<script type="module">
+import {start} from '../lib/mult.js';
+await Promise.all(['900 40px M','700 40px M'].map(f=>document.fonts.load(f)));
+const x=document.getElementById('c').getContext('2d');
+function flagBox(c,X,Y,w,h){
+ if(c==='KZ'){x.fillStyle='#00AFCA';x.fillRect(X,Y,w,h);x.fillStyle='#FEC50C';x.beginPath();x.arc(X+w/2,Y+h/2,h*.24,0,7);x.fill();}
+ if(c==='KG'){x.fillStyle='#E8112D';x.fillRect(X,Y,w,h);x.fillStyle='#FFEF00';x.beginPath();x.arc(X+w/2,Y+h/2,h*.27,0,7);x.fill();x.fillStyle='#E8112D';x.beginPath();x.arc(X+w/2,Y+h/2,h*.13,0,7);x.fill();}
+ if(c==='UZ'){x.fillStyle='#1EB3E7';x.fillRect(X,Y,w,h/3);x.fillStyle='#fff';x.fillRect(X,Y+h/3,w,h/3);x.fillStyle='#1EB53A';x.fillRect(X,Y+2*h/3,w,h/3);x.fillStyle='#CE1126';x.fillRect(X,Y+h/3-2,w,4);x.fillRect(X,Y+2*h/3-2,w,4);}
+ if(c==='TM'){x.fillStyle='#28AE66';x.fillRect(X,Y,w,h);x.fillStyle='#C8102E';x.fillRect(X+w*.2,Y,w*.2,h);x.fillStyle='#fff';x.beginPath();x.arc(X+w*.68,Y+h*.35,h*.15,0,7);x.fill();}
+ if(c==='TJ'){x.fillStyle='#CC0000';x.fillRect(X,Y,w,h*.3);x.fillStyle='#fff';x.fillRect(X,Y+h*.3,w,h*.4);x.fillStyle='#006600';x.fillRect(X,Y+h*.7,w,h*.3);x.fillStyle='#F8C300';x.beginPath();x.arc(X+w/2,Y+h/2,h*.11,0,7);x.fill();}}
+function flag(c,cx,cy,r){x.save();x.beginPath();x.arc(cx,cy,r,0,7);x.clip();flagBox(c,cx-r*1.5,cy-r,r*3,r*2);x.restore();x.strokeStyle='#fff';x.lineWidth=4;x.beginPath();x.arc(cx,cy,r,0,7);x.stroke();}
+const rows=[['Ташкент','UZ',7.5],['Астана','KZ',5.9],['Алматы','KZ',5.1],['Душанбе','TJ',3.9],['Шымкент','KZ',3.45]];
+start({dur:1,draw(){
+ x.fillStyle='#C9D7E6';x.fillRect(0,0,1080,1920);
+ x.textAlign='center';
+ x.fillStyle='#E0662E';x.font='900 52px M';x.fillText('ОРТАЛЫҚ АЗИЯ',540,420);
+ x.fillStyle='#111';x.font='900 104px M';x.fillText('ЕҢ ІРІ',540,535);x.fillText('20 ҚАЛА',540,650);
+ x.fillStyle='#14305E';x.beginPath();x.roundRect(170,700,740,130,30);x.fill();
+ x.fillStyle='#fff';x.font='900 96px M';x.fillText('1992 → 2100',540,800);
+ // бес елдің туы
+ ['KZ','UZ','KG','TJ','TM'].forEach((c,i)=>flag(c,540+(i-2)*170,1060,66));
+ // сұрақ
+ x.textAlign='center';x.fillStyle='#111';x.font='900 92px M';x.fillText('Кім бірінші',540,1300);x.fillText('болады?',540,1405);
+ x.fillStyle='#E0662E';x.font='900 120px M';x.fillText('🏆',540,1580);
+}});
+</script>
