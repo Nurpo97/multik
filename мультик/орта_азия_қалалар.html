@@ -1,0 +1,114 @@
+<!doctype html><html lang="kk"><meta charset="utf-8"><meta name="viewport" content="width=device-width"><link rel="stylesheet" href="../lib/base.css">
+<body><canvas id="c" width="1080" height="1920"></canvas>
+<script type="module">
+import {start,prog,ease,lerp,clamp} from '../lib/mult.js';
+await Promise.all(['900 40px M','700 40px M'].map(f=>document.fonts.load(f)));
+const cv=document.getElementById('c'),x=cv.getContext('2d');
+// Халқы, мың адам (шамамен; ресми статистика мен санақтар бойынша). Жылдар:
+const Y=[1991,1996,2001,2006,2011,2016,2021,2026];
+const D=[
+['Ташкент','UZ',[2100,2120,2140,2190,2310,2420,2830,3100]],
+['Алматы','KZ',[1150,1060,1130,1250,1420,1700,1980,2350]],
+['Астана','KZ',[285,270,440,580,710,900,1180,1550]],
+['Шымкент','KZ',[400,390,430,520,640,900,1100,1270]],
+['Бішкек','KG',[630,590,770,800,860,980,1080,1200]],
+['Душанбе','TJ',[600,520,560,650,760,820,1100,1300]],
+['Ашхабад','TM',[410,500,600,700,850,950,1000,1080]],
+['Самарқанд','UZ',[370,370,370,380,400,510,550,600]],
+['Наманган','UZ',[310,340,380,420,460,600,650,700]],
+['Әндіжан','UZ',[300,320,330,350,400,410,450,480]],
+['Қарағанды','KZ',[610,540,440,450,470,500,500,510]],
+['Ақтөбе','KZ',[260,250,255,290,370,450,520,590]],
+['Павлодар','KZ',[340,320,300,310,330,350,335,330]],
+['Өскемен','KZ',[330,310,310,300,310,330,340,350]],
+['Семей','KZ',[340,300,270,290,300,320,320,340]],
+['Тараз','KZ',[310,310,330,340,340,360,360,370]],
+['Ош','KG',[220,230,240,250,260,280,320,360]],
+['Ферғана','UZ',[200,190,190,190,210,270,300,320]],
+['Бұхара','UZ',[230,240,250,260,270,280,285,290]],
+['Нөкіс','UZ',[170,190,200,230,260,310,330,340]],
+['Қостанай','KZ',[230,220,220,210,220,230,250,260]],
+['Қызылорда','KZ',[160,160,160,160,200,240,260,280]],
+['Түрікменабат','TM',[160,200,230,250,260,270,280,290]],
+['Атырау','KZ',[150,145,150,160,190,240,280,310]],
+['Қожанд','TJ',[160,150,150,160,170,180,190,200]],
+['Қарши','UZ',[170,190,200,210,230,260,280,300]],
+['Петропавл','KZ',[240,210,200,190,200,210,220,220]],
+['Орал','KZ',[210,200,200,210,230,280,300,330]],
+['Теміртау','KZ',[210,180,170,170,175,180,180,180]],
+['Қоқан','UZ',[180,180,190,200,210,240,250,260]],
+];
+const COL={KZ:'#25B9DA',UZ:'#3DC27A',KG:'#EF5350',TJ:'#F5A93B',TM:'#9B7BEA'};
+const NAME={KZ:'Қазақстан',UZ:'Өзбекстан',KG:'Қырғызстан',TJ:'Тәжікстан',TM:'Түрікменстан'};
+// жұмсақ интерполяция (Катмулл-Ром)
+function val(v,yr){yr=clamp(yr,1991,2026);const s=(yr-1991)/5,i=Math.min(6,Math.floor(s)),u=s-i;
+ const p0=v[Math.max(0,i-1)],p1=v[i],p2=v[i+1],p3=v[Math.min(7,i+2)];
+ return 0.5*((2*p1)+(-p0+p2)*u+(2*p0-5*p1+4*p2-p3)*u*u+(-p0+3*p1-3*p2+p3)*u*u*u);}
+const T0=3,T1=33,DUR=40;
+const yearAt=t=>1991+35*ease(clamp((t-T0)/(T1-T0)))*0+35*clamp((t-T0)/(T1-T0));
+function ranks(yr){const a=D.map((d,i)=>[val(d[2],yr),i]).sort((p,q)=>q[0]-p[0]);const r=[];a.forEach((p,k)=>r[p[1]]=k);return r;}
+// орын ауысуы жұмсақ: 0.2 жылдық қадаммен
+const RC=new Map();function rk(y){y=Math.round(y*400)/400;if(!RC.has(y))RC.set(y,ranks(y));return RC.get(y);}
+function rankPos(i,yr){let s=0,n=0;for(let k=0;k<=12;k++){const w=Math.sin(Math.PI*(k+.5)/13);s+=w*rk(yr-k*0.05)[i];n+=w;}return s/n;}
+function flag(c,X,Y,w,h){x.save();x.beginPath();x.roundRect(X,Y,w,h,5);x.clip();
+ if(c==='KZ'){x.fillStyle='#00AFCA';x.fillRect(X,Y,w,h);x.fillStyle='#FEC50C';x.beginPath();x.arc(X+w/2,Y+h/2,h*.26,0,7);x.fill();}
+ if(c==='KG'){x.fillStyle='#E8112D';x.fillRect(X,Y,w,h);x.fillStyle='#FFEF00';x.beginPath();x.arc(X+w/2,Y+h/2,h*.28,0,7);x.fill();}
+ if(c==='UZ'){x.fillStyle='#1EB3E7';x.fillRect(X,Y,w,h/3);x.fillStyle='#fff';x.fillRect(X,Y+h/3,w,h/3);x.fillStyle='#1EB53A';x.fillRect(X,Y+2*h/3,w,h/3);x.fillStyle='#CE1126';x.fillRect(X,Y+h/3-1.5,w,2);x.fillRect(X,Y+2*h/3-.5,w,2);}
+ if(c==='TJ'){x.fillStyle='#CC0000';x.fillRect(X,Y,w,h*.3);x.fillStyle='#fff';x.fillRect(X,Y+h*.3,w,h*.4);x.fillStyle='#006600';x.fillRect(X,Y+h*.7,w,h*.3);x.fillStyle='#F8C300';x.beginPath();x.arc(X+w/2,Y+h/2,h*.12,0,7);x.fill();}
+ if(c==='TM'){x.fillStyle='#28AE66';x.fillRect(X,Y,w,h);x.fillStyle='#C8102E';x.fillRect(X+w*.18,Y,w*.2,h);x.fillStyle='#fff';x.beginPath();x.arc(X+w*.68,Y+h*.38,h*.17,0,7);x.fill();}
+ x.restore();}
+const fmt=v=>v>=1000?(v/1000).toFixed(2).replace('.',',')+' млн':Math.round(v/5)*5+' мың';
+const ROW=52,TOP=470,BX=410,BMAX=450;
+const SUBS=[[0.4,3,'Кім ең үлкен?'],[7.4,10.6,'Елорда — Астанада'],[25.2,28.4,'Шымкент — миллионер'],[29.4,32.6,'Алматы — 2 миллион'],[34.6,40.1,'Астана 5 есе өсті!']];
+function draw(t){
+ const yr=t<T0?1991:Math.min(2026,yearAt(t)),grow=prog(t,0.3,1.6);
+ // фон
+ const g=x.createLinearGradient(0,0,0,1920);g.addColorStop(0,'#0E1630');g.addColorStop(1,'#070B17');x.fillStyle=g;x.fillRect(0,0,1080,1920);
+ x.fillStyle='rgba(37,185,218,.07)';x.beginPath();x.arc(540+Math.sin(t*.3)*120,900,620,0,7);x.fill();
+ // тақырып
+ const h=prog(t,0,.8);x.globalAlpha=h;x.textBaseline='alphabetic';
+ x.fillStyle='#25B9DA';x.font='900 38px M';x.fillText('ОРТАЛЫҚ АЗИЯ',70,215+(1-h)*30);
+ x.fillStyle='#fff';x.font='900 70px M';x.fillText('ЕҢ ІРІ 20 ҚАЛА',70,290+(1-h)*30);
+ x.fillStyle='#8B95B5';x.font='700 30px M';x.fillText('халқы · 1991–2026 жылдар',70,338+(1-h)*30);
+ // аңыз (елдер)
+ const L=['KZ','UZ','KG','TJ','TM'];x.font='700 21px M';let lx=70;
+ L.forEach((c,k)=>{const a=prog(t,.4+k*.12,.5);x.globalAlpha=a;flag(c,lx,375,34,23);x.fillStyle='#C9D1EA';x.fillText(NAME[c],lx+42,394);lx+=42+x.measureText(NAME[c]).width+26;});
+ x.globalAlpha=1;
+ // шкала
+ const vals=D.map(d=>val(d[2],yr)),mx=Math.max(...vals),sc=BMAX/(mx*1.0);
+ const step=mx>2600?1000:500;x.font='700 20px M';x.textAlign='center';
+ for(let v=step;v<mx*1.05;v+=step){const X=BX+v*sc;if(X>BX+BMAX+10)break;x.strokeStyle='rgba(255,255,255,.07)';x.lineWidth=2;x.beginPath();x.moveTo(X,TOP-22);x.lineTo(X,TOP+ROW*20-6);x.stroke();
+  x.fillStyle='rgba(200,210,235,.4)';x.fillText(v>=1000?(v/1000)+' млн':v+' мың',X,TOP-30);}
+ x.textAlign='left';
+ // үлкен жыл
+ x.fillStyle='rgba(255,255,255,.13)';x.font='900 230px M';x.textAlign='right';x.fillText(String(Math.floor(yr+1e-6)),1010,1460);x.textAlign='left';
+ // бағаналар
+ const fin=prog(t,T1+.8,.8);
+ D.forEach((d,i)=>{const rp=rankPos(i,yr);if(rp>20.2)return;const Yy=TOP+rp*ROW,a=clamp((20-rp)*1.6),c=d[1];
+  const ent=prog(t,0.5+rp*0.06,.6),hi=(d[0]==='Астана')?fin:0,dim=1-fin*0.55*(d[0]==='Астана'?0:1);
+  x.globalAlpha=a*ent*dim;
+  x.fillStyle='#8B95B5';x.font='900 26px M';x.textAlign='right';x.fillText(String(rk(yr)[i]+1),106,Yy+29);x.textAlign='left';
+  flag(c,118,Yy+6,40,28);
+  x.fillStyle='#fff';x.font='700 29px M';let nm=d[0];x.fillText(nm,170,Yy+31);
+  const w=Math.max(6,vals[i]*sc*grow);
+  if(hi>0){x.shadowColor=COL[c];x.shadowBlur=30*hi;}
+  const bg=x.createLinearGradient(BX,0,BX+w,0);bg.addColorStop(0,COL[c]+'99');bg.addColorStop(1,COL[c]);x.fillStyle=bg;
+  x.beginPath();x.roundRect(BX,Yy+4,w,40,8);x.fill();x.shadowBlur=0;
+  x.fillStyle='#E6EBF7';x.font='700 25px M';x.fillText(fmt(vals[i]*Math.max(grow,t>2?1:grow)),BX+w+12,Yy+33);
+ });
+ x.globalAlpha=1;
+ // соңғы бұрылыс: Астана белгісі
+ if(fin>0){const i=2,rp=rankPos(i,yr),Yy=TOP+rp*ROW;const k=ease(fin),p=1+Math.sin((t-T1)*4)*.03*fin;
+  x.save();x.translate(880,Yy+24);x.scale(p*k,p*k);x.fillStyle='#FEC50C';x.beginPath();x.roundRect(-80,-30,170,60,30);x.fill();
+  x.beginPath();x.moveTo(-78,-14);x.lineTo(-78,14);x.lineTo(-102,0);x.fill();
+  x.fillStyle='#0E1630';x.font='900 38px M';x.textAlign='center';x.fillText('×5,4',5,13);x.restore();x.textAlign='left';
+  x.globalAlpha=fin;x.fillStyle='#8B95B5';x.font='700 26px M';x.textAlign='center';x.fillText('1991: 285 мың  →  2026: 1,55 млн',540,1700);x.textAlign='left';x.globalAlpha=1;}
+ // субтитр
+ const s=SUBS.find(s=>t>=s[0]&&t<s[1]);if(s){const o=Math.min(prog(t,s[0],.25),1-prog(t,s[1]-.25,.25));x.globalAlpha=o;
+  x.font='900 66px M';x.textAlign='center';const tw=x.measureText(s[2]).width;
+  x.fillStyle='rgba(254,197,12,1)';x.beginPath();x.roundRect(540-tw/2-34,1555+(1-o)*20,tw+68,98,24);x.fill();
+  x.fillStyle='#0B1020';x.fillText(s[2],540,1627+(1-o)*20);x.textAlign='left';x.globalAlpha=1;}
+ x.fillStyle='rgba(139,149,181,.6)';x.font='700 20px M';x.textAlign='center';x.fillText('Дерек: ресми статистика мен санақтар, шамамен',540,1760);x.textAlign='left';
+}
+start({dur:DUR,fps:30,draw});
+</script>
