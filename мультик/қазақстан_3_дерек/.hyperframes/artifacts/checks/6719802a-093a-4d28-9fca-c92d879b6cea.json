@@ -1,0 +1,618 @@
+{
+  "ok": false,
+  "strict": false,
+  "browserSkipped": false,
+  "lint": {
+    "ok": true,
+    "errorCount": 0,
+    "warningCount": 5,
+    "infoCount": 0,
+    "findings": [
+      {
+        "code": "timeline_track_too_dense",
+        "severity": "warning",
+        "message": "This HTML file has 5 timed elements. Smaller sub-compositions keep timelines easier to read, iterate on, and diff.",
+        "selector": "[data-composition-id]",
+        "dataAttributes": {},
+        "sourceFile": "/home/user/multik/мультик/қазақстан_3_дерек/index.html",
+        "bbox": {
+          "x": 0,
+          "y": 0,
+          "width": 0,
+          "height": 0
+        },
+        "time": 0,
+        "fixHint": "Move coherent scene groups into separate .html files under compositions/ and mount them from the parent with data-composition-src so the timeline stays easier to inspect, revise, and validate."
+      },
+      {
+        "code": "nested_structure_needs_subcomposition",
+        "severity": "warning",
+        "message": "<section id=\"s0\"> is a timeline element that contains nested <div>. The timeline shows one row per top-level element, and the root composition is built only from sub-compositions.",
+        "selector": "#s0",
+        "dataAttributes": {},
+        "sourceFile": "/home/user/multik/мультик/қазақстан_3_дерек/index.html",
+        "bbox": {
+          "x": 0,
+          "y": 0,
+          "width": 0,
+          "height": 0
+        },
+        "time": 0,
+        "fixHint": "Move <section id=\"s0\"> and its contents into a sub-composition file and mount it with data-composition-src."
+      },
+      {
+        "code": "nested_structure_needs_subcomposition",
+        "severity": "warning",
+        "message": "<section id=\"s1\"> is a timeline element that contains nested <div id=\"s1in\">. The timeline shows one row per top-level element, and the root composition is built only from sub-compositions.",
+        "selector": "#s1",
+        "dataAttributes": {},
+        "sourceFile": "/home/user/multik/мультик/қазақстан_3_дерек/index.html",
+        "bbox": {
+          "x": 0,
+          "y": 0,
+          "width": 0,
+          "height": 0
+        },
+        "time": 0,
+        "fixHint": "Move <section id=\"s1\"> and its contents into a sub-composition file and mount it with data-composition-src."
+      },
+      {
+        "code": "nested_structure_needs_subcomposition",
+        "severity": "warning",
+        "message": "<section id=\"s2\"> is a timeline element that contains nested <div id=\"s2iris\">. The timeline shows one row per top-level element, and the root composition is built only from sub-compositions.",
+        "selector": "#s2",
+        "dataAttributes": {},
+        "sourceFile": "/home/user/multik/мультик/қазақстан_3_дерек/index.html",
+        "bbox": {
+          "x": 0,
+          "y": 0,
+          "width": 0,
+          "height": 0
+        },
+        "time": 0,
+        "fixHint": "Move <section id=\"s2\"> and its contents into a sub-composition file and mount it with data-composition-src."
+      },
+      {
+        "code": "nested_structure_needs_subcomposition",
+        "severity": "warning",
+        "message": "<section id=\"s3\"> is a timeline element that contains nested <div id=\"s3in\">. The timeline shows one row per top-level element, and the root composition is built only from sub-compositions.",
+        "selector": "#s3",
+        "dataAttributes": {},
+        "sourceFile": "/home/user/multik/мультик/қазақстан_3_дерек/index.html",
+        "bbox": {
+          "x": 0,
+          "y": 0,
+          "width": 0,
+          "height": 0
+        },
+        "time": 0,
+        "fixHint": "Move <section id=\"s3\"> and its contents into a sub-composition file and mount it with data-composition-src."
+      }
+    ],
+    "filesScanned": 1
+  },
+  "runtime": {
+    "ok": true,
+    "errorCount": 0,
+    "warningCount": 0,
+    "infoCount": 0,
+    "findings": []
+  },
+  "layout": {
+    "ok": false,
+    "errorCount": 1,
+    "warningCount": 3,
+    "infoCount": 3,
+    "findings": [
+      {
+        "code": "content_overlap",
+        "severity": "error",
+        "time": 9.167,
+        "selector": "#b1",
+        "message": "Two text blocks overlap and may render unreadable.",
+        "rect": {
+          "left": 120,
+          "top": 393,
+          "right": 623.53,
+          "bottom": 717.34,
+          "width": 503.53,
+          "height": 324.34
+        },
+        "containerSelector": "#b2",
+        "text": "Алманың отаны осында",
+        "fixHint": "Give each block its own zone, or put data-layout-allow-overlap on the text or on a container inside the scene. A marker on the scene root does not apply. Decoration nobody needs to read can take data-layout-ignore.",
+        "dataAttributes": {},
+        "sourceFile": "index.html",
+        "bbox": {
+          "x": 120,
+          "y": 393,
+          "width": 503.53,
+          "height": 324.34
+        },
+        "firstSeen": 7.875,
+        "lastSeen": 10.5,
+        "occurrences": 23,
+        "heldMs": 2625,
+        "times": [
+          7.875,
+          8,
+          8.125,
+          8.25,
+          8.375,
+          8.5,
+          8.625,
+          8.75,
+          8.875,
+          9,
+          9.125,
+          9.167,
+          9.25,
+          9.375,
+          9.5,
+          9.625,
+          9.75,
+          9.875,
+          10,
+          10.125,
+          10.25,
+          10.375,
+          10.5
+        ]
+      },
+      {
+        "code": "panel_out_of_canvas",
+        "severity": "warning",
+        "time": 7.5,
+        "selector": "#s2in > svg:nth-of-type(1)",
+        "message": "SVG graphic extends outside the composition canvas.",
+        "rect": {
+          "left": -60,
+          "top": 949.63,
+          "right": 1140,
+          "bottom": 2000,
+          "width": 1200,
+          "height": 1050.37
+        },
+        "containerSelector": "#root",
+        "text": "",
+        "fixHint": "Move or resize the SVG inward, or mark intentional off-canvas art with data-layout-allow-overflow.",
+        "containerRect": {
+          "left": 0,
+          "top": 0,
+          "right": 1080,
+          "bottom": 1920,
+          "width": 1080,
+          "height": 1920
+        },
+        "overflow": {
+          "left": 60,
+          "right": 60,
+          "bottom": 80
+        },
+        "dataAttributes": {},
+        "sourceFile": "index.html",
+        "bbox": {
+          "x": -60,
+          "y": 949.63,
+          "width": 1200,
+          "height": 1050.37
+        },
+        "firstSeen": 7.5,
+        "lastSeen": 9.167,
+        "occurrences": 2,
+        "heldMs": 0,
+        "times": [
+          7.5,
+          9.167
+        ]
+      },
+      {
+        "selector": "#three",
+        "dataAttributes": {
+          "data-svg-origin": "0 0"
+        },
+        "sourceFile": "index.html",
+        "bbox": {
+          "x": 380.36,
+          "y": 812,
+          "width": 319.28,
+          "height": 634
+        },
+        "time": 0.833,
+        "rect": {
+          "left": 380.36,
+          "top": 812,
+          "right": 699.64,
+          "bottom": 1446,
+          "width": 319.28,
+          "height": 634
+        },
+        "code": "outside_safe_zone",
+        "severity": "warning",
+        "text": "3",
+        "message": "<text> \"3\" is outside the safe area: TikTok (bottom edge), Instagram Reels (bottom edge), YouTube Shorts (bottom edge).",
+        "fixHint": "Move the text inside the safe area, or mark text meant to sit there with data-layout-allow-safe-zone.",
+        "firstSeen": 0.833,
+        "lastSeen": 0.833,
+        "occurrences": 1,
+        "heldMs": 0,
+        "times": [
+          0.833
+        ]
+      },
+      {
+        "selector": "#km",
+        "dataAttributes": {
+          "data-layout-allow-overlap": ""
+        },
+        "sourceFile": "index.html",
+        "bbox": {
+          "x": 210.03,
+          "y": 1084,
+          "width": 659.94,
+          "height": 107
+        },
+        "time": 4.167,
+        "rect": {
+          "left": 210.03,
+          "top": 1084,
+          "right": 869.97,
+          "bottom": 1191,
+          "width": 659.94,
+          "height": 107
+        },
+        "code": "outside_safe_zone",
+        "severity": "warning",
+        "text": "2 659 275 км²",
+        "message": "<div> \"2 659 275 км²\" is outside the safe area: TikTok (right edge).",
+        "fixHint": "Move the text inside the safe area, or mark text meant to sit there with data-layout-allow-safe-zone.",
+        "firstSeen": 4.167,
+        "lastSeen": 5.833,
+        "occurrences": 2,
+        "heldMs": 0,
+        "times": [
+          4.167,
+          5.833
+        ]
+      },
+      {
+        "code": "text_occluded",
+        "severity": "info",
+        "time": 2.5,
+        "selector": "#h1",
+        "message": "Text is hidden beneath an opaque element.",
+        "rect": {
+          "left": 120,
+          "top": 342,
+          "right": 751.13,
+          "bottom": 478,
+          "width": 631.13,
+          "height": 136
+        },
+        "containerSelector": "#s1in",
+        "text": "Қазақстан",
+        "fixHint": "Give the text its own zone, raise its stacking order above the covering element, or mark intentional layering with data-layout-allow-occlusion.",
+        "coveredFraction": 1,
+        "lifetime": {
+          "start": 0,
+          "end": 2.7
+        },
+        "dataAttributes": {},
+        "sourceFile": "index.html",
+        "bbox": {
+          "x": 120,
+          "y": 342,
+          "width": 631.13,
+          "height": 136
+        },
+        "firstSeen": 2.5,
+        "lastSeen": 2.5,
+        "occurrences": 1,
+        "heldMs": 0,
+        "times": [
+          2.5
+        ]
+      },
+      {
+        "code": "text_occluded",
+        "severity": "info",
+        "time": 2.5,
+        "selector": "#h2",
+        "message": "Text is hidden beneath an opaque element.",
+        "rect": {
+          "left": 120,
+          "top": 480,
+          "right": 667.75,
+          "bottom": 626.88,
+          "width": 547.75,
+          "height": 146.88
+        },
+        "containerSelector": "#s1in",
+        "text": "туралы қызық дерек",
+        "fixHint": "Give the text its own zone, raise its stacking order above the covering element, or mark intentional layering with data-layout-allow-occlusion.",
+        "coveredFraction": 1,
+        "lifetime": {
+          "start": 0,
+          "end": 2.7
+        },
+        "dataAttributes": {},
+        "sourceFile": "index.html",
+        "bbox": {
+          "x": 120,
+          "y": 480,
+          "width": 547.75,
+          "height": 146.88
+        },
+        "firstSeen": 2.5,
+        "lastSeen": 2.5,
+        "occurrences": 1,
+        "heldMs": 0,
+        "times": [
+          2.5
+        ]
+      },
+      {
+        "code": "content_overlap",
+        "severity": "info",
+        "time": 6.875,
+        "selector": "#n1",
+        "message": "Two text blocks overlap and may render unreadable.",
+        "rect": {
+          "left": 150,
+          "top": 312,
+          "right": 320.48,
+          "bottom": 361,
+          "width": 170.48,
+          "height": 49
+        },
+        "containerSelector": "#n2",
+        "text": "1-дерек",
+        "fixHint": "Give each block its own zone, or put data-layout-allow-overlap on the text or on a container inside the scene. A marker on the scene root does not apply. Decoration nobody needs to read can take data-layout-ignore.",
+        "dataAttributes": {},
+        "sourceFile": "index.html",
+        "bbox": {
+          "x": 150,
+          "y": 312,
+          "width": 170.48,
+          "height": 49
+        },
+        "firstSeen": 6.875,
+        "lastSeen": 6.875,
+        "occurrences": 1,
+        "heldMs": 0,
+        "times": [
+          6.875
+        ]
+      }
+    ],
+    "duration": 15,
+    "samples": [
+      0.833,
+      2.5,
+      4.167,
+      5.833,
+      7.5,
+      9.167,
+      10.833,
+      12.5,
+      14.167,
+      14.967
+    ],
+    "transitionSamples": [],
+    "transitionSamplesDropped": 0,
+    "tolerance": 2,
+    "totalIssueCount": 7,
+    "truncated": false,
+    "faceCheck": {
+      "ran": true,
+      "candidates": 0,
+      "faces": 0
+    }
+  },
+  "motion": {
+    "ok": true,
+    "errorCount": 0,
+    "warningCount": 0,
+    "infoCount": 0,
+    "findings": [],
+    "enabled": false,
+    "samples": 0
+  },
+  "contrast": {
+    "ok": true,
+    "errorCount": 0,
+    "warningCount": 0,
+    "infoCount": 0,
+    "findings": [],
+    "enabled": true,
+    "samples": [
+      0.833,
+      4.167,
+      7.5,
+      10.833,
+      14.167
+    ],
+    "checked": 17,
+    "passed": 17
+  },
+  "craft": {
+    "ok": true,
+    "errorCount": 0,
+    "warningCount": 2,
+    "infoCount": 0,
+    "findings": [
+      {
+        "code": "line_unread",
+        "severity": "warning",
+        "message": "The film's last line \"Қайсысын білмедіңіз?\" (2 words) is on screen 1.93 s (±0.01 s), under the 2.00 s a closing line needs: hold it about 0.5 s + 0.3 s a word and at least 2 s before the film ends; see references/motion.md.",
+        "text": "Қайсысын білмедіңіз?",
+        "selector": "#d1",
+        "dataAttributes": {},
+        "sourceFile": "index.html",
+        "bbox": {
+          "x": 120,
+          "y": 394,
+          "width": 531.47,
+          "height": 192.72000000000003
+        },
+        "time": 13.07,
+        "words": 2,
+        "seconds": 1.934,
+        "floorSeconds": 2,
+        "measured": [
+          {
+            "time": 12.75,
+            "opacity": null,
+            "heightPx": null
+          },
+          {
+            "time": 12.875,
+            "opacity": null,
+            "heightPx": null
+          },
+          {
+            "time": 13,
+            "opacity": null,
+            "heightPx": null
+          },
+          {
+            "time": 13.125,
+            "opacity": 0.75,
+            "heightPx": 193
+          },
+          {
+            "time": 13.25,
+            "opacity": 1,
+            "heightPx": 193
+          },
+          {
+            "time": 13.375,
+            "opacity": 1,
+            "heightPx": 193
+          },
+          {
+            "time": 13.5,
+            "opacity": 1,
+            "heightPx": 193
+          },
+          {
+            "time": 14.5,
+            "opacity": 1,
+            "heightPx": 193
+          },
+          {
+            "time": 14.625,
+            "opacity": 1,
+            "heightPx": 193
+          },
+          {
+            "time": 14.75,
+            "opacity": 1,
+            "heightPx": 193
+          },
+          {
+            "time": 14.875,
+            "opacity": 1,
+            "heightPx": 193
+          }
+        ]
+      },
+      {
+        "code": "line_unread",
+        "severity": "warning",
+        "message": "The film's last line \"Пікірге 1, 2 не 3 деп жазыңыз\" (7 words) is on screen 1.73 s (±0.01 s), under the 2.00 s a closing line needs: hold it about 0.5 s + 0.3 s a word and at least 2 s before the film ends; see references/motion.md.",
+        "text": "Пікірге 1, 2 не 3 деп жазыңыз",
+        "selector": "#d2",
+        "dataAttributes": {},
+        "sourceFile": "index.html",
+        "bbox": {
+          "x": 120,
+          "y": 610,
+          "width": 729.3,
+          "height": 57
+        },
+        "time": 13.273,
+        "words": 7,
+        "seconds": 1.73,
+        "floorSeconds": 2,
+        "measured": [
+          {
+            "time": 13,
+            "opacity": null,
+            "heightPx": null
+          },
+          {
+            "time": 13.125,
+            "opacity": null,
+            "heightPx": null
+          },
+          {
+            "time": 13.25,
+            "opacity": 0.31,
+            "heightPx": 57
+          },
+          {
+            "time": 13.375,
+            "opacity": 0.97,
+            "heightPx": 57
+          },
+          {
+            "time": 13.5,
+            "opacity": 1,
+            "heightPx": 57
+          },
+          {
+            "time": 13.625,
+            "opacity": 1,
+            "heightPx": 57
+          },
+          {
+            "time": 13.75,
+            "opacity": 1,
+            "heightPx": 57
+          },
+          {
+            "time": 14.5,
+            "opacity": 1,
+            "heightPx": 57
+          },
+          {
+            "time": 14.625,
+            "opacity": 1,
+            "heightPx": 57
+          },
+          {
+            "time": 14.75,
+            "opacity": 1,
+            "heightPx": 57
+          },
+          {
+            "time": 14.875,
+            "opacity": 1,
+            "heightPx": 57
+          }
+        ]
+      }
+    ],
+    "enabled": true,
+    "step": 0.125,
+    "samples": 120
+  },
+  "audio": {
+    "ok": true,
+    "errorCount": 0,
+    "warningCount": 0,
+    "infoCount": 0,
+    "findings": []
+  },
+  "hdr": {
+    "autoPromotion": null,
+    "inspection": "available"
+  },
+  "snapshots": {
+    "enabled": false,
+    "files": [],
+    "times": [],
+    "findingFiles": []
+  }
+}
