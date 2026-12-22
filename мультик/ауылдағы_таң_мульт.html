@@ -1,0 +1,118 @@
+<!doctype html><html lang="kk"><meta charset="utf-8"><link rel="stylesheet" href="../lib/base.css">
+<body><svg viewBox="0 0 1080 1920">
+<defs>
+<linearGradient id="sky" x2="0" y2="1"><stop stop-color="#2f6fc4"/><stop offset=".55" stop-color="#7fb9ec"/><stop offset=".85" stop-color="#ffd9b0"/><stop offset="1" stop-color="#ffc58f"/></linearGradient>
+<linearGradient id="wall" x2="0" y2="1"><stop stop-color="#e2cda4"/><stop offset="1" stop-color="#c9ae82"/></linearGradient>
+<linearGradient id="red" x2="0" y2="1"><stop stop-color="#c41f45"/><stop offset="1" stop-color="#86102f"/></linearGradient>
+<pattern id="roof" width="46" height="80" patternUnits="userSpaceOnUse"><rect width="46" height="80" fill="#5d93b5"/><rect width="16" height="80" fill="#79aecd"/></pattern>
+<pattern id="fl" width="150" height="130" patternUnits="userSpaceOnUse"><rect width="150" height="130" fill="#df5a52"/><g fill="#ffd27a"><circle cx="38" cy="26" r="11"/><circle cx="38" cy="50" r="11"/><circle cx="26" cy="38" r="11"/><circle cx="50" cy="38" r="11"/></g><circle cx="38" cy="38" r="8" fill="#fff"/><path d="M95 90q24-28 44 0q-22 24-44 0M72 104q10-24 28-14" fill="#2f8f6b"/><circle cx="116" cy="28" r="7" fill="#ffd27a"/></pattern>
+<pattern id="vel" width="90" height="90" patternUnits="userSpaceOnUse"><path d="M10 45q35-40 70 0M10 80q35-40 70 0" fill="none" stroke="#fff" stroke-opacity=".09" stroke-width="7" stroke-linecap="round"/></pattern>
+<pattern id="kil" width="80" height="60" patternUnits="userSpaceOnUse"><rect width="80" height="60" fill="#33415f"/><path d="M40 8L68 30L40 52L12 30Z" fill="#e8c46a"/><path d="M40 20L54 30L40 40L26 30Z" fill="#b8323a"/></pattern>
+</defs>
+<g id="cam">
+ <rect x="-600" y="-1700" width="2300" height="2500" fill="url(#sky)"/>
+ <g id="moon" transform="translate(690 -760)"><circle r="62" fill="#fff" opacity=".18"/><path d="M-10 -46A46 46 0 1 0 38 26A40 40 0 0 1 -10 -46Z" fill="#fffbe8"/></g>
+ <g id="c1" fill="#fff"><path d="M0 0a55 55 0 0 1 95-52a75 75 0 0 1 140 10a50 50 0 0 1 30 92H20A46 46 0 0 1 0 0Z"/></g>
+ <g id="c2" fill="#fff" opacity=".9"><path d="M0 0a55 55 0 0 1 95-52a75 75 0 0 1 140 10a50 50 0 0 1 30 92H20A46 46 0 0 1 0 0Z"/></g>
+ <g id="c3" fill="#fff0e0" opacity=".9"><path d="M0 0a55 55 0 0 1 95-52a75 75 0 0 1 140 10a50 50 0 0 1 30 92H20A46 46 0 0 1 0 0Z"/></g>
+ <g id="flock" fill="none" stroke="#24406b" stroke-width="7" stroke-linecap="round"><path id="b0"/><path id="b1"/><path id="b2"/></g>
+ <path d="M-600 640L-250 380L20 560L330 300L620 540L860 380L1200 580L1700 420V800H-600Z" fill="#8fa9cf"/><path d="M330 300L240 376L305 366L340 400L385 360L410 367ZM860 380L790 428L850 424L890 450L935 425Z" fill="#fff"/>
+ <g id="t1"><path d="M0 0C-70 -120 -66 -350 0 -500C66 -350 70 -120 0 0Z" fill="#3f8a4d"/><path d="M0 0C70 -120 66 -350 0 -500C30 -330 30 -140 0 0Z" fill="#2f7040"/></g>
+ <g id="t2"><path d="M0 0C-70 -120 -66 -350 0 -500C66 -350 70 -120 0 0Z" fill="#4a9958"/><path d="M0 0C70 -120 66 -350 0 -500C30 -330 30 -140 0 0Z" fill="#37804a"/></g>
+ <!-- үй -->
+ <rect x="-600" y="700" width="2300" height="480" fill="url(#wall)"/><rect x="-600" y="700" width="830" height="480" fill="#f4f1ea"/><rect x="-600" y="1120" width="2300" height="62" fill="#9a8a72"/>
+ <rect x="-640" y="620" width="2400" height="86" fill="url(#roof)"/><rect x="-640" y="700" width="2400" height="16" fill="#3d6a88"/><rect x="-600" y="716" width="2300" height="26" fill="#000" opacity=".12"/>
+ <g><rect x="28" y="800" width="150" height="210" rx="6" fill="#4d8fbd"/><rect x="42" y="814" width="55" height="182" fill="#bfe3f2"/><rect x="109" y="814" width="55" height="182" fill="#bfe3f2"/><path d="M42 900h122" stroke="#4d8fbd" stroke-width="10"/></g>
+ <rect x="280" y="806" width="190" height="376" fill="#3a2c28"/><path id="cur" fill="#e9dcc2"/><path d="M270 1182V796H480V1182" fill="none" stroke="#6d95ad" stroke-width="20"/>
+ <rect x="508" y="706" width="36" height="476" fill="#8a6238"/><rect x="532" y="706" width="12" height="476" fill="#6d4b29"/>
+ <g><rect x="690" y="806" width="280" height="200" rx="6" fill="#fff"/><g fill="#9cd0e6"><rect x="706" y="860" width="72" height="130"/><rect x="794" y="860" width="72" height="130"/><rect x="882" y="860" width="72" height="130"/><rect x="706" y="820" width="248" height="28"/></g><path d="M720 975l50-100M896 975l50-100" stroke="#fff" stroke-width="8" opacity=".6"/></g>
+ <g id="bird1"><ellipse rx="34" ry="24" fill="#8a5a3a"/><ellipse cx="4" cy="8" rx="22" ry="14" fill="#e9d3b4"/><circle cx="28" cy="-20" r="18" fill="#6e452b"/><circle cx="33" cy="-23" r="4"/><path class="bk" fill="#f2a62b"/><path d="M-28 -4L-62 -14L-32 10Z" fill="#5a3823"/></g>
+ <g id="bird2"><ellipse rx="34" ry="24" fill="#97683f"/><ellipse cx="4" cy="8" rx="22" ry="14" fill="#f0dcc0"/><circle cx="28" cy="-20" r="18" fill="#7b5132"/><circle cx="33" cy="-23" r="4"/><path class="bk" fill="#f2a62b"/><path d="M-28 -4L-62 -14L-32 10Z" fill="#5a3823"/></g>
+ <!-- аула -->
+ <rect x="-600" y="1180" width="2300" height="1400" fill="#d8bd8c"/><path d="M-600 1180H1700V1215Q600 1240 -600 1210Z" fill="#b99c6d"/>
+ <g><path d="M800 1200V1060M1060 1200V1040M800 1150H1060" stroke="#4a4a55" stroke-width="12" fill="none" stroke-linecap="round"/><path d="M790 1130Q850 1070 930 1100T1070 1085L1078 1165Q940 1185 790 1168Z" fill="#ee7a3a"/><path d="M830 1120q50-22 90 4M960 1118q40-14 80 0" stroke="#c4561f" stroke-width="8" fill="none" stroke-linecap="round"/></g>
+ <g transform="translate(610 1150)"><path d="M-26 30Q-46 -10 -14 -34L-16 -70H16L14 -34Q46 -10 26 30Z" fill="#b9c2cc"/><path d="M8 -34Q46 -10 26 30H6Q26 -10 4 -34Z" fill="#8d98a5"/><path d="M-26 -14Q-62 -40 -20 -62" fill="none" stroke="#8d98a5" stroke-width="9"/><rect x="-20" y="-80" width="40" height="12" rx="6" fill="#8d98a5"/></g>
+ <path d="M-600 1330H1130L1230 1720H-600Z" fill="url(#kil)"/><path d="M1130 1330L1230 1720" stroke="#e8c46a" stroke-width="14"/>
+ <!-- төсек -->
+ <path d="M-600 1345H900Q950 1345 955 1400V1450Q950 1500 890 1500H-600Z" fill="#8bb7a0"/><path d="M-600 1450H955Q950 1500 890 1500H-600Z" fill="#6a9a82"/>
+ <path d="M520 1370Q500 1250 620 1262Q760 1235 890 1268Q960 1290 930 1372Q900 1420 720 1405Q560 1415 520 1370Z" fill="#fff"/><path d="M560 1385Q720 1420 900 1385Q940 1360 938 1320Q960 1395 900 1405Q720 1425 560 1400Z" fill="#cfd8ea"/><path d="M700 1255Q690 1330 716 1402M820 1258Q826 1330 812 1402" stroke="#c9a9d8" stroke-width="10" fill="none" opacity=".7"/>
+ <!-- бала: басы оңға қарай жатыр -->
+ <g id="boy"><g transform="rotate(68)">
+  <ellipse cx="-104" cy="6" rx="22" ry="30" fill="#e3a883"/><ellipse cx="104" cy="6" rx="22" ry="30" fill="#e3a883"/>
+  <path d="M-115 -14C-117 84 -62 122 0 122S117 84 115 -14C104 -92 -104 -92 -108 -14Z" fill="#f4c49c"/>
+  <circle cx="-62" cy="54" r="24" fill="#ee8f7c" opacity=".55"/><circle cx="62" cy="54" r="24" fill="#ee8f7c" opacity=".55"/>
+  <g id="hair"><path d="M-118 0C-134 -140 -50 -172 20 -164C108 -158 134 -90 116 2C104 -30 96 -50 78 -62C60 -40 40 -58 26 -66C4 -42 -20 -52 -34 -64C-58 -38 -100 -48 -118 0Z" fill="#251c22"/><path d="M-10 -160Q-34 -206 -2 -222Q-8 -190 22 -164ZM22 -164Q26 -206 62 -210Q42 -190 54 -156Z" fill="#251c22"/></g>
+  <path id="brL" stroke="#251c22" stroke-width="11" fill="none" stroke-linecap="round"/><path id="brR" stroke="#251c22" stroke-width="11" fill="none" stroke-linecap="round"/>
+  <g id="eL"></g><g id="eR"></g>
+  <path d="M-8 40Q0 50 10 40" stroke="#c98560" stroke-width="7" fill="none" stroke-linecap="round"/><path id="mo" fill="#8a2f35" stroke="#8a2f35" stroke-width="7" stroke-linejoin="round" stroke-linecap="round"/>
+ </g></g>
+ <g id="blk"><path d="M-700 1440V1230C-420 1140 -200 1160 0 1170C160 1080 380 1060 500 1130C590 1180 610 1270 590 1350C580 1420 540 1440 480 1440Z" fill="url(#red)"/><path d="M-700 1440V1230C-420 1140 -200 1160 0 1170C160 1080 380 1060 500 1130C590 1180 610 1270 590 1350C580 1420 540 1440 480 1440Z" fill="url(#vel)"/><path d="M500 1130C590 1180 610 1270 590 1350C580 1420 540 1440 480 1440C560 1370 570 1230 470 1118Z" fill="#e04a6c"/><path d="M120 1180Q200 1290 170 1430M300 1120Q380 1260 340 1430M-120 1190Q-60 1300 -90 1430" stroke="#6d0b25" stroke-width="10" fill="none" stroke-linecap="round" opacity=".55"/></g>
+ <!-- шам -->
+ <g transform="translate(1000 1470)"><ellipse cy="66" rx="66" ry="14" fill="#000" opacity=".2"/><path d="M-44 -60Q0 -140 44 -60" fill="none" stroke="#1d3a78" stroke-width="9"/><rect x="-46" y="-66" width="92" height="30" rx="10" fill="#2f5fc0"/><rect x="-38" y="-38" width="76" height="64" fill="#dff1ff"/><path d="M-16 -38V26M16 -38V26" stroke="#2f5fc0" stroke-width="7"/><rect x="-48" y="24" width="96" height="42" rx="10" fill="#2450a8"/></g>
+ <!-- алдыңғы көрпе -->
+ <path id="fq" d="M-600 1560C-200 1480 200 1500 520 1530C760 1550 860 1600 900 1680C930 1800 900 2000 900 2600H-600Z" fill="url(#fl)"/><path d="M-600 1560C-200 1480 200 1500 520 1530C760 1550 860 1600 900 1680" fill="none" stroke="#fff" stroke-opacity=".35" stroke-width="16"/><path d="M60 1530Q120 1700 70 1920M430 1530Q500 1700 460 1920M-240 1510Q-200 1700 -230 1920M720 1580Q760 1760 720 1920" stroke="#8e2626" stroke-width="12" fill="none" opacity=".35"/>
+ <g id="zz" font-family="M" font-weight="900" fill="#fff" stroke="#3b5fa8" stroke-width="7" paint-order="stroke"></g>
+ <g id="lv"></g>
+</g>
+<g id="wind" fill="none" stroke="#fff" stroke-linecap="round" stroke-width="10"></g>
+<!-- кадр сыртындағы дауыс -->
+<g id="say"><path d="M-250 -95Q-250 -125 -220 -125H220Q250 -125 250 -95V55Q250 85 220 85H-60L-150 175L-140 85H-220Q-250 85 -250 55Z" fill="#fff"/><g id="bars" fill="#d9294f"></g></g>
+<g id="th"><path d="M-300 -90a80 80 0 0 1 110-60a120 120 0 0 1 200-20a110 110 0 0 1 190 30a85 85 0 0 1 80 130a80 80 0 0 1-90 80H-240A90 90 0 0 1 -300 -90Z" fill="#fff"/><circle cx="60" cy="112" r="24" fill="#fff"/><circle cx="92" cy="166" r="14" fill="#fff"/><text text-anchor="middle" x="-10" y="-40" font-family="M" font-weight="900" font-size="62" fill="#3a2230">Тағы бес<tspan x="-10" dy="68">минутшы…</tspan></text></g>
+</svg>
+<div id="ti" style="position:absolute;left:90px;top:1010px;color:#fff;text-shadow:0 5px 20px rgba(20,50,110,.45)"><div style="font:900 118px/1.05 M;letter-spacing:-.02em">Ауылдағы<br>таң</div></div>
+<img src="../lib/logo.png" style="position:absolute;top:150px;right:50px;width:170px;height:170px;border-radius:28px;box-shadow:0 6px 20px rgba(0,0,0,.35)">
+<script type="module">
+import {start,prog,lerp,rnd,clamp} from '../lib/mult.js';
+const $=i=>document.getElementById(i),tr=(i,v)=>$(i).setAttribute('transform',v),at=(e,k,v)=>e.setAttribute(k,v);
+const NS='http://www.w3.org/2000/svg',mk=(p,n)=>$(p).appendChild(document.createElementNS(NS,n));
+// дауыс сәттері (түпнұсқа дыбыстан өлшенген)
+const V=[[14.2,14.85],[17.65,18.15],[20.15,20.7],[22.15,22.55],[23.65,24.05],[25.85,29.3]];
+const SY=[14.3,14.5,14.7,17.7,18,20.2,20.4,20.6,22.2,22.4,23.7,23.9,25.9,26.1,26.5,26.65,26.95,27.25,27.5,27.8,28.2,28.5,28.7,28.9,29.2];
+const CH=[.8,.9,1.1,1.2,2.6,2.8,2.95,3.2,3.7,3.85,4.5,5,5.4,6,6.2,6.4,8.1,8.7,9.2,9.4,9.6,10.2,14.6,15.4,16.1,16.6,18.8,20.3,22.9,27.1,28.3,30.1,31];
+const loud=t=>SY.reduce((m,s)=>t>=s-.03?Math.max(m,Math.exp(-(t-s)*7)*clamp((t-s+.03)/.05)):m,0);
+const chirp=(t,o)=>CH.reduce((m,s,i)=>i%2===o&&t>=s?Math.max(m,1-(t-s)/.16):m,0);
+const K=[[0,540,-640,1],[2.3,540,-600,1],[4.6,540,960,1],[6.4,540,965,1.02],[8.2,650,1235,1.75],[11.2,650,1235,1.82],[13.4,590,1130,1.22],[17.3,590,1135,1.26],[19.2,650,1230,1.75],[25,650,1235,1.85],[25.9,665,1245,2.1],[29.3,665,1245,2.2],[30.3,600,1190,1.5],[31.8,600,1185,1.5]];
+const cam=t=>{let i=0;while(i<K.length-2&&t>=K[i+1][0])i++;const a=K[i],b=K[i+1],k=prog(t,a[0],b[0]-a[0]);return [1,2,3].map(j=>lerp(a[j],b[j],k));};
+const Z=[];for(let i=0;i<3;i++){const e=mk('zz','text');e.textContent='З';Z.push(e);}
+const L=[];for(let i=0;i<9;i++){const e=mk('lv','path');at(e,'d','M0 0Q14 -18 34 0Q14 18 0 0Z');at(e,'fill',['#5aa552','#e6b23c','#7dbb5a'][i%3]);L.push(e);}
+const Wn=[];for(let i=0;i<5;i++)Wn.push(mk('wind','path'));
+const B=[];for(let i=0;i<9;i++){const e=mk('bars','rect');at(e,'x',-196+i*46);at(e,'width',26);at(e,'rx',13);B.push(e);}
+// көз: 0 жұмулы, 1 ашық
+const eye=(id,x,o,look)=>{const y=6;$(id).innerHTML=o<.08?`<path d="M${x-26} ${y}Q${x} ${y+22} ${x+26} ${y}" fill="none" stroke="#251c22" stroke-width="9" stroke-linecap="round"/>`
+ :`<ellipse cx="${x}" cy="${y}" rx="25" ry="${27*o}" fill="#fff" stroke="#251c22" stroke-width="7"/><ellipse cx="${x+look*9}" cy="${y+2}" rx="14" ry="${Math.min(15,24*o)}" fill="#251c22"/><circle cx="${x+look*9+5}" cy="${y-4}" r="${5*o}" fill="#fff"/>`;};
+const tw=(t,a,d)=>t<a||t>a+d?0:Math.sin((t-a)/d*Math.PI);
+function draw(t){
+ const [cx,cy,z]=cam(t),ld=loud(t),wd=prog(t,5,3)*(1-prog(t,12.6,1.6)),gust=wd*(.6+.4*Math.sin(t*2.3));
+ const sh=ld*4*(t>25?1.4:1);
+ tr('cam',`translate(${540+Math.sin(t*61)*sh} ${960+Math.cos(t*53)*sh}) scale(${z}) translate(${-cx} ${-cy})`);
+ tr('c1',`translate(${90+t*9} -1120) scale(1.35)`);tr('c2',`translate(${700+t*6} -270) scale(.95)`);tr('c3',`translate(${20+t*7} 90) scale(1.1)`);
+ for(let i=0;i<3;i++){const f=Math.sin(t*11+i*1.7)*20,x=-60+t*170-i*95,y=-880+i*46-t*18;at($('b'+i),'d',`M${x-36} ${y-f}Q${x-12} ${y-14} ${x} ${y}Q${x+12} ${y-14} ${x+36} ${y-f}`);}
+ tr('t1',`translate(1010 720) rotate(${1.2*Math.sin(t*1.4)+gust*7+gust*2*Math.sin(t*7)})`);tr('t2',`translate(130 740) rotate(${1.2*Math.sin(t*1.3+1)+gust*8+gust*2*Math.sin(t*6.4+1)}) scale(.85)`);
+ const c=gust*46+6*Math.sin(t*2);at($('cur'),'d',`M284 810H380Q${372+c*.4} 960 ${350+c} ${1120}Q${318+c*.6} 1138 288 1126Z`);
+ [['bird1',610,592,0],['bird2',745,594,1]].forEach(([id,x,y,o])=>{const h=chirp(t,o);tr(id,`translate(${x} ${y-h*7}) scale(${o?-1:1} 1) rotate(${-h*10})`);at($(id).querySelector('.bk'),'d',`M42 -26L${66} ${-22-h*12}L44 -18ZM42 -20L${62} ${-16+h*9}L42 -12Z`);});
+ // ұйқы, ояну, көрпені жамылу
+ const br=Math.sin(t*1.9),hide=prog(t,29.35,.9);
+ const tws=V.slice(0,4).reduce((m,v)=>Math.max(m,tw(t,v[0]+.12,.75)),0);
+ const one=prog(t,23.8,.25)*.5*(1-prog(t,25,.3)),wide=prog(t,26,.18)*(1-prog(t,29.2,.25));
+ const bl=[27.35,28.55].reduce((m,b)=>Math.max(m,tw(t,b,.2)),0),oL=Math.max(tws>.6&&t>20?.0:0,wide*(1-bl)),oR=Math.max(one,wide*(1-bl));
+ const look=lerp(0,Math.sin(t*2.6)*.8,wide);
+ eye('eL',-46,oL,look);eye('eR',46,oR,look);
+ const bu=wide*20+one*10-tws*12;at($('brL'),'d',`M-74 ${-32-bu}Q-48 ${-48-bu} -24 ${-34-bu+tws*12}`);at($('brR'),'d',`M24 ${-34-bu+tws*12}Q48 ${-48-bu} 74 ${-32-bu}`);
+ const mo=wide>.3?6+wide*6:(tws>.1?2:4+3*br);at($('mo'),'d',wide>.3?`M-15 80Q0 ${72} 15 80Q0 ${80+mo*2} -15 80Z`:tws>.1?`M-20 82Q-8 72 0 82T20 80`:`M-13 78Q0 ${78-mo*.4} 13 78Q0 ${80+mo*1.6} -13 78Z`);
+ tr('boy',`translate(${694+tws*8-hide*24+Math.sin(t*40)*tws*1.5} ${1268+br*1.5-wide*8+hide*14}) rotate(${-tws*4-wide*7+hide*10})`);
+ tr('hair',`skewX(${gust*4*Math.sin(t*9)})`);
+ const pull=tws*18+one*10;tr('blk',`translate(${pull+hide*190} ${1440-hide*18}) scale(1 ${1+br*.012+tws*.02+hide*.1}) translate(0 -1440)`);
+ // ұйқы белгісі
+ const sl=prog(t,4.8,.6)*(1-prog(t,25.7,.2)),sl2=prog(t,30.6,.4);
+ Z.forEach((e,i)=>{const p=((t*.36+i/3)%1),zs=Math.max(sl*(1-tws),sl2),n=34+p*46;at(e,'font-size',n);at(e,'transform',`translate(${760+p*110+Math.sin(p*7)*16} ${1150-p*170}) rotate(${Math.sin(p*6)*12})`);at(e,'opacity',zs*Math.min(1,p*5)*(1-prog(p,.7,.3)));});
+ L.forEach((e,i)=>{const p=((t*(.34+rnd(i)*.16)+rnd(i+9))%1);at(e,'transform',`translate(${-100+p*1350} ${760+rnd(i+3)*560+Math.sin(p*9+i)*60}) rotate(${p*900+i*40})`);at(e,'opacity',wd>.05?wd:0);});
+ Wn.forEach((e,i)=>{const p=((t*.55+rnd(i+20))%1),x=-500+p*1900,y=420+i*250+rnd(i)*80,w=300+rnd(i+5)*180;at(e,'d',i%2?`M${x} ${y}q${w/2} -40 ${w} 0`:`M${x} ${y}q${w*.6} -30 ${w} 0c70 24 66 -84 10 -70c-34 8 -26 48 4 44`);at(e,'opacity',wd*.6);});
+ // дауыс көпіршігі
+ let so=0,s0=0;for(const v of V){const o=prog(t,v[0]-.08,.14)*(1-prog(t,v[1]+.25,.2));if(o>so){so=o;s0=v[0];}}
+ tr('say',`translate(400 1500) scale(${.85*so*(1+ld*.06)})`);at($('say'),'opacity',so>.01?1:0);
+ B.forEach((e,i)=>{const h=26+ld*130*(.45+.55*Math.abs(Math.sin(i*1.9+t*17)))*(1-Math.abs(i-4)*.09);at(e,'height',h);at(e,'y',-20-h/2);});
+ const th=prog(t,30.25,.3);tr('th',`translate(430 ${640+(1-th)*40}) scale(${.8+.25*th})`);at($('th'),'opacity',th);
+ $('ti').style.opacity=1-prog(t,2.2,.5);
+}
+start({dur:31.8,draw});
+</script></body></html>
