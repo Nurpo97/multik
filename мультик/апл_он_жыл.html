@@ -61,8 +61,11 @@ const rk=s=>{const r=[];N.map((_,i)=>i).sort(cmp(s)).forEach((i,p)=>r[i]=p);retu
 const CK=[0,4,8,13,18,23,28,33,35,38],CK9=[0,4,8,13,18,23,28,33,35,37],RK=ST.map((o,y)=>(y===9?CK9:CK).map((k,q)=>rk(o[q?k:4])));
 const CHP=RK.map(o=>o.at(-1).indexOf(0));
 const HEAD=[["АРСЕНАЛ ЧЕМПИОН","Реал – 3-орын,  Барселона – 5-орын"],["РЕАЛ ЧЕМПИОН","Англиядағы бірінші кубогы"],["МАН СИТИ ЧЕМПИОН","Реал екінші орында"],["БАРСЕЛОНА ЧЕМПИОН","Англиядағы бірінші кубогы"],["БАРСЕЛОНА ЧЕМПИОН","Қатарынан екінші рет!"],["ЛИВЕРПУЛЬ ЧЕМПИОН","Ливерпуль 83,  Барселона 82 ұпай"],["РЕАЛ ЧЕМПИОН","Барселона – 7-орын"],["БАРСЕЛОНА – 10-ОРЫН!","Чемпион – Арсенал"],["БАРСЕЛОНА ЧЕМПИОН","МЮ – 3-орын"]],TOP=432,ROW=51,BX=322,BM=285;
+let NOW=0;const live=()=>{const t=NOW;x.save();x.globalCompositeOperation='lighter';
+ for(const [X,d,o] of [[40,1,0],[1040,-1,1.7]]){const a=Math.sin(t*.9+o)*.28,T=X+d*(480+a*900),g=x.createLinearGradient(X,400,T,1700);g.addColorStop(0,'rgba(170,215,255,.26)');g.addColorStop(1,'rgba(170,215,255,0)');x.fillStyle=g;x.beginPath();x.moveTo(X,400);x.lineTo(T-150,1800);x.lineTo(T+150,1800);x.fill();}
+ for(let i=0;i<46;i++){const k=Math.sin(t*(2+i%5*.6)+i*2.3);if(k<.55)continue;x.globalAlpha=(k-.55)*2;x.fillStyle='#fff';x.beginPath();x.arc((i*397)%1080,905+(i*173)%310,3+k*4,0,7);x.fill();}x.restore();};
 const tint=(y,c)=>{x.fillStyle=c;x.beginPath();x.roundRect(28,y+1,750,ROW-2,10);x.fill();};
-function season(t,yi,tm){bg(.62);const [t0,,raceT]=YS[yi],last=yi===9,QM=last?37:38,race=raceT,p=clamp((t-t0-.1)/race),q=(last||yi===5?1-Math.pow(1-p,1.25):p)*QM,k=Math.min(QM-1,Math.floor(q)),S=ST[yi],KK=last?CK9:CK,RR=RK[yi];
+function season(t,yi,tm){bg(.62);live();const [t0,,raceT]=YS[yi],last=yi===9,QM=last?37:38,race=raceT,p=clamp((t-t0-.1)/race),q=(last||yi===5?1-Math.pow(1-p,1.25):p)*QM,k=Math.min(QM-1,Math.floor(q)),S=ST[yi],KK=last?CK9:CK,RR=RK[yi];
  let c=0;while(c<KK.length-2&&q>=KK[c+1])c++;const e=ease(clamp((q-KK[c])/(KK[c+1]-KK[c]))),pt=i=>lerp(S[k][i][0],S[k+1][i][0],q-k),mx=Math.max(...N.map((_,i)=>pt(i))),sc=BM/Math.max(mx,34),done=p>=1,b=t0+.1+race,fin=done?clamp((t-b)*4):0;
  tx('Англия лигасы, қиял болжам',395,268,40,'#fff',9);tx(String(Y0+yi),395,395,138,GOLD(290,395),18);
  N.map((_,i)=>[lerp(RR[c][i],RR[c+1][i],e),i]).sort((a,b)=>b[0]-a[0]).forEach(([r,i])=>{const m=N[i],y=TOP+r*ROW,w=Math.max(4,pt(i)*sc),big=i===BAR||i===REA;
@@ -73,24 +76,25 @@ function season(t,yi,tm){bg(.62);const [t0,,raceT]=YS[yi],last=yi===9,QM=last?37
   tx(m,BX-10,y+38,fit(m,33,230),big?'#FFD447':'#fff',7,'right');
   x.fillStyle=m==='Реал'?'#F4F6FB':C[m][0];x.beginPath();x.roundRect(BX,y+5,w,ROW-11,[0,8,8,0]);x.fill();if(i===BAR){x.fillStyle='#004D98';x.fillRect(BX,y+ROW/2-4,Math.max(0,w-4),7);}
   badge(m,BX+w+26,y+ROW/2,22);tx(String(Math.round(pt(i))),BX+w+56,y+38,34,'#fff',8,'left');});
+ if(fin>0&&!last){const X=28+((t-b)*.7%1)*1000-150;x.save();x.beginPath();x.roundRect(28,TOP+1,750,ROW-2,10);x.clip();const g=x.createLinearGradient(X,0,X+130,0);g.addColorStop(0,'rgba(255,255,255,0)');g.addColorStop(.5,'rgba(255,255,255,.6)');g.addColorStop(1,'rgba(255,255,255,0)');x.fillStyle=g;x.fillRect(X,TOP,130,ROW);x.restore();}
  x.fillStyle='rgba(4,16,43,.72)';x.beginPath();x.roundRect(806,432,246,1020,26);x.fill();x.strokeStyle='#FFD447';x.lineWidth=4;x.stroke();tx('ЧЕМПИОН',929,482,38,'#FFD447',0);
- for(let i=0;i<10;i++){const y=545+i*92,on=i<yi||(i===yi&&done&&!last);tx(String(Y0+i),828,y+12,34,i===yi?'#FFD447':on?'#fff':'#6F86AB',0,'left');if(on)at(982,y,i===yi?pop(t,b):1,()=>badge(N[CHP[i]],0,0,35));else tx('?',982,y+16,44,'#6F86AB',0);}
+ for(let i=0;i<10;i++){const y=545+i*92,on=i<yi||(i===yi&&done&&!last);tx(String(Y0+i),828,y+12,34,i===yi?'#FFD447':on?'#fff':'#6F86AB',0,'left');if(on)at(982,y,i===yi?pop(t,b)*(1+.1*Math.sin((t-b)*6)):1,()=>badge(N[CHP[i]],0,0,35));else tx('?',982,y+16,44,'#6F86AB',0);}
  if(tm)return;
  if(!done)tx(`${Math.max(1,Math.ceil(q))}-тур`,540,1535,52,'#fff',11);
- else if(!last){at(540,1520,pop(t,b),()=>tx(HEAD[yi][0],0,0,fit(HEAD[yi][0],60,880),yi===7?'#FF9A8F':GOLD(-45,5),14));at(540,1580,pop(t,b+.25),()=>tx(HEAD[yi][1],0,0,fit(HEAD[yi][1],38,880),'#fff',9));}
- else{at(540,1510,pop(t,b),()=>{tx('СОҢҒЫ ТУР',0,-8,42,'#fff',10);const s=t>GT?'1:1':'– : –';badge('Барселона',-250,50,44);badge('Реал',250,50,44);at(0,50,t>GT?1+.35*Math.max(0,1-(t-GT)*3):1,()=>tx(s,0,30,84,GOLD(-35,30),14));});}}
+ else if(!last){at(540,1520,pop(t,b)*(1+.03*Math.sin((t-b)*6)),()=>tx(HEAD[yi][0],0,0,fit(HEAD[yi][0],60,880),yi===7?'#FF9A8F':GOLD(-45,5),14));at(540,1580,pop(t,b+.25),()=>tx(HEAD[yi][1],0,0,fit(HEAD[yi][1],38,880),'#fff',9));}
+ else{at(540,1510,pop(t,b),()=>{tx('СОҢҒЫ ТУР',0,-8,42,'#fff',10);const s=t>GT?'1:1':'– : –';const j=t>GT?0:Math.sin(t*7)*7;badge('Барселона',-250+j,50,44);badge('Реал',250-j,50,44);at(0,50,t>GT?1+.35*Math.max(0,1-(t-GT)*3):1,()=>tx(s,0,30,84,GOLD(-35,30),14));});}}
 const rays=(a,cy)=>{x.save();x.translate(540,cy);x.rotate(a);x.fillStyle='rgba(255,212,71,.2)';for(let i=0;i<14;i++){x.rotate(6.2832/14);x.beginPath();x.moveTo(0,0);x.lineTo(-130,-1700);x.lineTo(130,-1700);x.fill();}x.restore();};
 const conf=u=>{sd=77;for(let i=0;i<130;i++){const X=rnd()*1080,v=250+rnd()*380,Y=(rnd()*1920+u*v)%1920;x.save();x.translate(X,Y);x.rotate(u*4+i);x.fillStyle=['#DA291C','#FEC50C','#fff','#5BE37D'][i%4];x.fillRect(-10,-6,20,12);x.restore();}};
 function intro(t){bg(.25);rays(t*.25,760);const s=1+.025*Math.sin(t*9);
  at(320,760,s*pop(t,-.4),()=>badge('Барселона',0,0,185));at(760,760,s*pop(t,-.35),()=>badge('Реал',0,0,185));
  tx('БАРСА + РЕАЛ',540,1090,fit('БАРСА + РЕАЛ',112,880),'#fff',18);at(540,1215,pop(t,.7),()=>tx('АНГЛИЯДА?!',0,0,fit('АНГЛИЯДА?!',128,880),GOLD(-95,5),20));}
-function twenty(t){bg(.5);const u=t-A0,out=['Ипсвич','Кристал Пэлас'];tx('ЛИГАДА',460,400,64,'#fff',12);tx('20 КЛУБ',460,520,120,GOLD(430,520),18);
+function twenty(t){bg(.5);live();const u=t-A0,out=['Ипсвич','Кристал Пэлас'];tx('ЛИГАДА',460,400,64,'#fff',12);tx('20 КЛУБ',460,520,120,GOLD(430,520),18);
  N.forEach((m,i)=>{const X=150+(i%5)*195,Y=690+Math.floor(i/5)*195,g=i-18;
   if(g>=0){const T=A0+OUTT+g*.55,o=clamp((t-T)/.45);if(o<1){x.save();x.globalAlpha=1-o;x.translate(X,Y+o*o*380);x.rotate(o*(g?1:-1)*.8);badge(out[g],0,0,56);tx(out[g],0,96,fit(out[g],30,182),'#fff',7);x.restore();}
    at(X,Y,pop(t,T+.4),()=>{x.fillStyle='#FFD447';x.beginPath();x.arc(0,0,67+4*Math.sin(t*6),0,7);x.fill();badge(m,0,0,56);tx(m,0,100,fit(m,32,182),'#FFD447',7);});}
   else at(X,Y,pop(u,.05+i*.03),()=>{badge(m,0,0,56);tx(m,0,96,fit(m,30,182),'#fff',7);});});
  at(540,1480,pop(t,A0+OUTT+1.3),()=>tx('Екі алып келді!',0,0,72,'#fff',13));}
-function bottom(t){bg(.6);const u=t-A1;tx('ҚАЗІР',460,400,80,'#fff',13);
+function bottom(t){bg(.6);live();const u=t-A1;tx('ҚАЗІР',460,400,80,'#fff',13);
  // нағыз кестенің төменгі жағы, 21 желтоқсан 2026
  [['17','Фулхэм',13],['18','Кристал Пэлас',12],['19','Ипсвич',12],['20','МЮ',11]].forEach(([p,m,v],i)=>{const y=520+i*125,me=i===3,s=me?1+.03*Math.sin(t*7)*clamp((u-1.5)*2):1;at(540,y+55,pop(u,.1+i*.18)*s,()=>{x.fillStyle=me?'#DA291C':'rgba(4,16,43,.8)';x.beginPath();x.roundRect(-440,-52,880,104,22);x.fill();if(me){x.strokeStyle='#FFD447';x.lineWidth=6;x.stroke();}tx(p,-355,18,50,'#fff',0);badge(m,-255,0,40);tx(me?'Манчестер Юнайтед':m,-195,17,fit(me?'Манчестер Юнайтед':m,46,470),'#fff',0,'left');tx(String(v),365,18,52,'#FFD447',0);});});
  tx('16 турдан кейін, 21.12.2026',540,1085,36,'#B9CBE6',8);
@@ -103,11 +107,11 @@ function champ(t){const u=t-CS;season(CH-.001,9,1);x.fillStyle='rgba(2,8,23,.94)
  if(t>C2-.1){const w=t-C2;at(300,1390,pop(w,0),()=>{tx('20',0,0,130,'#FF9A8F',18);tx('2026',0,65,42,'#fff',9);});const a=ease(clamp((w-.5)/.6));if(a>0){x.strokeStyle='#FFD447';x.lineWidth=16;x.lineCap='round';x.beginPath();x.moveTo(430,1345);x.lineTo(430+200*a,1345);x.stroke();if(a>=1){x.beginPath();x.moveTo(595,1310);x.lineTo(635,1345);x.lineTo(595,1380);x.stroke();}}at(770,1390,pop(w,1),()=>{tx('1',0,0,170,GOLD(-120,0),20);tx('2037',0,65,42,'#fff',9);});}
  at(540,1560,pop(t,C2+1.4),()=>tx('МЮ 83 ұпай,  Барса мен Реал 82',0,0,46,'#fff',10));
  x.restore();if(u<.3){x.fillStyle=`rgba(255,255,255,${.8*(1-u/.3)})`;x.fillRect(0,0,1080,1920);}}
-function end(t){const u=t-E1;bg(.45);tx('10 ЖЫЛДА ЧЕМПИОН',440,420,fit('10 ЖЫЛДА ЧЕМПИОН',68,740),'#fff',14);
+function end(t){const u=t-E1;bg(.45);live();tx('10 ЖЫЛДА ЧЕМПИОН',440,420,fit('10 ЖЫЛДА ЧЕМПИОН',68,740),'#fff',14);
  [['Барселона',3,.7],['Реал',2,2.1],['Арсенал',2,2.6],['МЮ',1,ET],['Ман Сити',1,3.4],['Ливерпуль',1,3.8]].forEach(([m,c,a],i)=>{const y=540+i*150,h=i===3;if(h&&u>a){x.fillStyle='rgba(218,41,28,.55)';x.beginPath();x.roundRect(70,y-66,880,136,24);x.fill();}
   at(150,y,pop(u,a),()=>badge(m,0,0,54));if(u>a)tx(m,230,y+16,fit(m,46,300),h?'#FFD447':'#fff',9,'left');for(let k=0;k<c;k++){const s=pop(u,a+.15+k*.12);if(s>0){x.save();x.translate(610+k*125,y+56);x.scale(.4*s,.4*s);cup(0,0,t);x.restore();}}});
  at(540,1470,pop(t,E2),()=>tx('Сіз кімге жанкүйерсіз?',0,0,fit('Сіз кімге жанкүйерсіз?',74,880),GOLD(-55,5),14));at(540,1555,pop(t,E2+1.5),()=>tx('Пікірге жазыңыз!',0,0,56,'#fff',11));if(u>ET)conf((u-ET)*.6);}
-function draw(t){x.globalAlpha=1;
+function draw(t){NOW=t;x.globalAlpha=1;
  if(t<A0)intro(t);else if(t<A1)twenty(t);else if(t<A2)bottom(t);else if(t<CH){let i=9;while(i&&t<YS[i][0])i--;season(t,i,0);}else if(t<E1)champ(t);else end(t);
  for(const c of [A0,A1,A2,E1]){const d=Math.abs(t-c);if(d<.16){x.fillStyle=`rgba(2,8,23,${1-d/.16})`;x.fillRect(0,0,1080,1920);}}}
 start({dur:DUR,fps:30,draw});
