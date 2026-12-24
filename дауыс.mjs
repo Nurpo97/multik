@@ -1,5 +1,5 @@
 // Мәтінді дауысқа айналдырады (қазақша, орысша). Тегін, тіркелусіз.
-//   node дауыс.mjs "мәтін немесе файл.txt" [--дауыс айгүл|дәулет|светлана|брайан] [--жылдамдық -10] [--атауы v1]
+//   node дауыс.mjs "мәтін немесе файл.txt" [--дауыс айгүл|дәулет|светлана|брайан] [--жылдамдық -10] [--биіктік 20 (көңілді, таңғалған үн)] [--атауы v1]
 // Нәтиже: дауыс/<атауы>.mp3 + дауыс/<атауы>.json (әр сөздің уақыты, субтитрге)
 import fs from 'node:fs'; import path from 'node:path';
 import { execFileSync } from 'node:child_process';
@@ -26,7 +26,7 @@ async function online() {
   if (px) { const H = (await import('https-proxy-agent')).default, HttpsProxyAgent = H.HttpsProxyAgent || H; agent = new HttpsProxyAgent(px); }
   const t = new MsEdgeTTS(agent ? { agent } : undefined);
   await t.setMetadata(V[key], OUTPUT_FORMAT.AUDIO_24KHZ_96KBITRATE_MONO_MP3, { wordBoundaryEnabled: true });
-  const { audioStream, metadataStream } = t.toStream(esc(text), { rate });
+  const { audioStream, metadataStream } = t.toStream(esc(text), { rate, pitch: (Number(opt['биіктік'] ?? 0) >= 0 ? '+' : '') + Number(opt['биіктік'] ?? 0) + '%' });
   const words = [], buf = [];
   metadataStream?.on('data', d => { try { for (const m of JSON.parse(d.toString()).Metadata) if (m.Type === 'WordBoundary') words.push({ w: m.Data.text.Text, t: m.Data.Offset / 1e7, d: m.Data.Duration / 1e7 }); } catch {} });
   await new Promise((ok, no) => { metadataStream?.on('error', no); audioStream.on('data', c => buf.push(c)); audioStream.on('end', ok); audioStream.on('error', no); });
