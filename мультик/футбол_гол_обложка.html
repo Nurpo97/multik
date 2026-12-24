@@ -1,0 +1,72 @@
+<!doctype html><html lang="kk"><meta charset="utf-8"><meta name="viewport" content="width=device-width"><link rel="stylesheet" href="../lib/base.css">
+<body><canvas id="c" width="1080" height="1920"></canvas>
+<script type="module">
+import {start} from '../lib/mult.js';
+await Promise.all(['900 40px M','700 40px M'].map(f=>document.fonts.load(f)));
+const x=document.getElementById('c').getContext('2d');
+const C={'Қайрат':['#F7C600','#111'],'Тобыл':['#0B7A3B','#F5D000'],'Ертіс':['#1261B5','#fff'],'Ақтөбе':['#D8152B','#fff'],'Шахтер':['#F07C12','#111'],'Ордабасы':['#2C6FD1','#fff'],'Тараз':['#0E4DA4','#8FD0F5'],'Астана':['#22A7DE','#FFD21F'],'Қайсар':['#C4161C','#111'],'Атырау':['#8B1430','#fff'],'Жетісу':['#E8B400','#14306E'],'Жеңіс':['#C81E2E','#F5D000'],'Қызылжар':['#D8152B','#fff'],'Елімай':['#176B3A','#fff'],'Восток':['#1B3F9C','#fff'],'Оқжетпес':['#1674C4','#F5D000'],'Екібастұз':['#3A3A3A','#F07C12'],'Жігер':['#1B8A4A','#fff'],'Горняк':['#5A4632','#F5D000'],'Болат':['#55657A','#fff'],'Каспий':['#0C8AA8','#fff'],'Ақжайық':['#2F8F4E','#F5D000'],'Яссы':['#0FA3A3','#fff']};
+function badge(n,cx,cy,r){const c=C[n]||['#66758C','#fff'];x.save();x.beginPath();x.arc(cx,cy,r,0,7);x.clip();
+ x.fillStyle=c[1];x.fillRect(cx-r,cy-r,2*r,2*r);x.fillStyle=c[0];for(const k of [-1,-.2,.6])x.fillRect(cx+k*r,cy-r,r*.4,2*r);
+ x.beginPath();x.arc(cx,cy,r*.68,0,7);x.fill();x.restore();
+ x.strokeStyle='#fff';x.lineWidth=3;x.beginPath();x.arc(cx,cy,r,0,7);x.stroke();
+ x.fillStyle=['#F7C600','#E8B400'].includes(c[0])?'#111':'#fff';x.textAlign='center';x.font=`900 ${r*.96}px M`;x.fillText(n[0],cx,cy+r*.35);}
+function cup(cx,by,t){x.save();x.translate(cx,by);
+ x.fillStyle='#5A3A22';x.fillRect(-52,-34,104,34);x.fillStyle='#7A5230';x.fillRect(-40,-56,80,24);
+ const g=x.createLinearGradient(-60,0,60,0);g.addColorStop(0,'#C98A12');g.addColorStop(.45,'#FFE58A');g.addColorStop(1,'#C98A12');
+ x.strokeStyle=g;x.lineWidth=11;for(const s of [-1,1]){x.beginPath();x.moveTo(s*52,-200);x.bezierCurveTo(s*98,-205,s*88,-135,s*34,-128);x.stroke();}
+ x.fillStyle=g;x.beginPath();x.moveTo(-62,-218);x.lineTo(62,-218);x.bezierCurveTo(60,-140,34,-112,11,-102);x.lineTo(11,-72);x.lineTo(30,-56);x.lineTo(-30,-56);x.lineTo(-11,-72);x.lineTo(-11,-102);x.bezierCurveTo(-34,-112,-60,-140,-62,-218);x.fill();
+ const by2=-256;x.translate(0,by2);x.fillStyle='#fff';x.beginPath();x.arc(0,0,38,0,7);x.fill();x.save();x.clip();x.rotate(t*.6);x.fillStyle='#1B1F2A';
+ const pent=(px,py,r,a)=>{x.beginPath();for(let k=0;k<5;k++)x.lineTo(px+r*Math.cos(a+k*1.2566),py+r*Math.sin(a+k*1.2566));x.fill();};
+ pent(0,0,13,-1.571);x.strokeStyle='#1B1F2A';x.lineWidth=2.5;for(let k=0;k<5;k++){const a=-1.571+k*1.2566;x.beginPath();x.moveTo(13*Math.cos(a),13*Math.sin(a));x.lineTo(28*Math.cos(a),28*Math.sin(a));x.stroke();pent(36*Math.cos(a),36*Math.sin(a),12,a+3.1416);}
+ x.restore();x.strokeStyle='#1B1F2A';x.lineWidth=3;x.beginPath();x.arc(0,0,38,0,7);x.stroke();x.restore();}
+
+let sd=7;const rnd=()=>(sd=(sd*16807)%2147483647)/2147483647;
+const lg=(y0,y1,...c)=>{const g=x.createLinearGradient(0,y0,0,y1);c.forEach((k,i)=>g.addColorStop(i/(c.length-1),k));return g;};
+function draw(){sd=7;
+ // түнгі стадион
+ x.fillStyle=lg(0,1200,'#1A0420','#6B1138','#F0622A');x.fillRect(0,0,1080,1920);
+ // трибуна мен көрермен
+ x.fillStyle=lg(860,1250,'#2A0A2C','#4A1238');x.beginPath();x.moveTo(0,860);x.quadraticCurveTo(540,960,1080,860);x.lineTo(1080,1300);x.lineTo(0,1300);x.fill();
+ for(let i=0;i<2600;i++){const X=rnd()*1080,u=rnd(),e=880+95*(1-((X-540)/540)**2)*.55;x.globalAlpha=.25+rnd()*.5;x.fillStyle=['#00AFCA','#FEC50C','#fff','#FF8A3D','#FFE3C8'][Math.floor(rnd()*5)];x.beginPath();x.arc(X,e+u*(1240-e),2+u*3,0,7);x.fill();}x.globalAlpha=1;
+ // алаң
+ x.fillStyle='#17803A';x.fillRect(0,1240,1080,680);
+ for(let i=-9;i<9;i++){if(i%2)continue;x.fillStyle='#1F9A48';x.beginPath();x.moveTo(540+i*75,1240);x.lineTo(540+(i+1)*75,1240);x.lineTo(540+(i+1)*230,1920);x.lineTo(540+i*230,1920);x.fill();}
+ x.strokeStyle='rgba(255,255,255,.75)';x.lineWidth=7;x.beginPath();x.moveTo(0,1243);x.lineTo(1080,1243);x.stroke();
+ x.fillStyle=lg(1240,1920,'rgba(0,0,0,0)','rgba(0,10,20,.6)');x.fillRect(0,1240,1080,680);
+ // прожектор
+ x.globalCompositeOperation='lighter';
+ for(const [X,d] of [[40,1],[1040,-1]]){for(const k of [0,1,2]){const g=x.createLinearGradient(X,400,X+d*(250+k*260),1250);g.addColorStop(0,'rgba(255,225,180,.30)');g.addColorStop(1,'rgba(255,225,180,0)');x.fillStyle=g;x.beginPath();x.moveTo(X,400);x.lineTo(X+d*(120+k*270),1300);x.lineTo(X+d*(330+k*270),1300);x.fill();}
+  const g=x.createRadialGradient(X,400,5,X,400,190);g.addColorStop(0,'rgba(255,255,255,.95)');g.addColorStop(.25,'rgba(255,225,180,.4)');g.addColorStop(1,'rgba(255,225,180,0)');x.fillStyle=g;x.fillRect(X-190,210,380,380);}
+ const gg=x.createRadialGradient(540,960,20,540,960,430);gg.addColorStop(0,'rgba(255,200,60,.55)');gg.addColorStop(1,'rgba(255,200,60,0)');x.fillStyle=gg;x.fillRect(100,520,880,880);
+ x.globalCompositeOperation='source-over';
+ // жазу
+ const tx=(s,y,z,c,l=16)=>{x.textAlign='center';x.lineJoin='round';x.font=`900 ${z}px M`;x.strokeStyle='#1C0418';x.lineWidth=l;x.strokeText(s,540,y);x.fillStyle=c;x.fillText(s,540,y);};
+ tx('ҚАЗАҚСТАН ЧЕМПИОНАТЫ',420,58,'#fff',12);
+ tx('ЕҢ КӨП ГОЛДЫ',562,104,lg(475,567,'#FFF0A0','#FFC21A'),20);
+ tx('ҚАЙ КЛУБ СОҚТЫ?',690,88,lg(615,707,'#FFF0A0','#FFC21A'),20);
+ // қақпа мен тор; доп торды керіп тұр
+ const L=110,R=970,T=800,G=1400,bx=640,by=1060,br=150;
+ const pt=(u,v)=>{let X=L+(R-L)*u,Y=T+(G-T)*v;const dx=X-bx,dy=Y-by,d=Math.hypot(dx,dy)||1,k=Math.exp(-((d/230)**2))*.55;return [X+dx*k,Y+dy*k];};
+ x.fillStyle='rgba(20,0,20,.45)';x.fillRect(L,T,R-L,G-T);
+ x.save();x.beginPath();x.rect(L,T,R-L,G-T+30);x.clip(); x.strokeStyle='rgba(255,255,255,.62)';x.lineWidth=3.5;
+ for(let i=0;i<=22;i++){x.beginPath();for(let j=0;j<=60;j++)x.lineTo(...pt(i/22,j/60));x.stroke();}
+ for(let i=0;i<=15;i++){x.beginPath();for(let j=0;j<=80;j++)x.lineTo(...pt(j/80,i/15));x.stroke();}
+ x.restore();
+ // соққы ізі (сол жақ төменнен)
+ const sx=60,sy=1390;x.globalCompositeOperation='lighter';
+ for(const [w,c] of [[1,'255,90,20'],[.68,'255,160,40'],[.36,'255,235,170']]){const g=x.createLinearGradient(sx,sy,bx,by);g.addColorStop(0,`rgba(${c},0)`);g.addColorStop(1,`rgba(${c},.75)`);x.fillStyle=g;const A=Math.atan2(by-sy,bx-sx),nx=-Math.sin(A)*br*w,ny=Math.cos(A)*br*w;x.beginPath();x.moveTo(sx,sy);x.lineTo(bx+nx,by+ny);x.lineTo(bx-nx,by-ny);x.fill();}
+ const fl=x.createRadialGradient(bx,by,br*.8,bx,by,br*2);fl.addColorStop(0,'rgba(255,190,80,.75)');fl.addColorStop(1,'rgba(255,120,30,0)');x.fillStyle=fl;x.beginPath();x.arc(bx,by,br*2,0,7);x.fill();x.globalCompositeOperation='source-over';
+ // доп
+ x.save();x.translate(bx,by);x.rotate(-.3);x.scale(br/38,br/38);x.fillStyle='#fff';x.beginPath();x.arc(0,0,38,0,7);x.fill();x.save();x.clip();x.fillStyle='#1B1F2A';
+ const pent=(px,py,r,a)=>{x.beginPath();for(let k=0;k<5;k++)x.lineTo(px+r*Math.cos(a+k*1.2566),py+r*Math.sin(a+k*1.2566));x.fill();};
+ pent(0,0,12,-1.571);x.strokeStyle='#1B1F2A';x.lineWidth=1.3;
+ for(let k=0;k<5;k++){const a=-1.571+k*1.2566,a2=a+.6283;x.beginPath();x.moveTo(12*Math.cos(a),12*Math.sin(a));x.lineTo(24*Math.cos(a),24*Math.sin(a));for(const s of [-1,1]){x.moveTo(24*Math.cos(a),24*Math.sin(a));x.lineTo(28.5*Math.cos(a+s*.6283),28.5*Math.sin(a+s*.6283));}x.moveTo(28.5*Math.cos(a2),28.5*Math.sin(a2));x.lineTo(38*Math.cos(a2),38*Math.sin(a2));x.stroke();pent(35.5*Math.cos(a),35.5*Math.sin(a),11.5,a+3.1416);}
+ const sh=x.createRadialGradient(-13,-15,4,0,0,40);sh.addColorStop(0,'rgba(255,255,255,.25)');sh.addColorStop(.55,'rgba(0,0,0,0)');sh.addColorStop(1,'rgba(40,0,20,.6)');x.fillStyle=sh;x.fillRect(-40,-40,80,80);x.restore();x.restore();
+ // бағаналар
+ x.lineCap='round';x.lineJoin='round';for(const [w,c] of [[30,'#1C0418'],[21,'#fff']]){x.strokeStyle=c;x.lineWidth=w;x.beginPath();x.moveTo(L,G);x.lineTo(L,T);x.lineTo(R,T);x.lineTo(R,G);x.stroke();}
+ // клубтар
+ ['Қайрат','Астана','Тобыл','Ақтөбе','Ертіс','Шахтер'].forEach((n,i)=>{const X=115+i*170;badge(n,X,1490,48);x.font='900 29px M';x.lineWidth=8;x.strokeStyle='#1C0418';x.strokeText(n,X,1576);x.fillStyle='#fff';x.fillText(n,X,1576);});
+ x.fillStyle='#E23A1E';x.beginPath();x.roundRect(320,1598,440,76,38);x.fill();x.fillStyle='#fff';x.font='900 52px M';x.fillText('1992 – 2026',540,1655);
+}
+start({dur:1,fps:30,draw});
+</script>
