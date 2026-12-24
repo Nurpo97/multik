@@ -1,5 +1,5 @@
 // Мәтінді дауысқа айналдырады (қазақша, орысша). Тегін, тіркелусіз.
-//   node дауыс.mjs "мәтін немесе файл.txt" [--дауыс айгүл|дәулет|светлана|брайан] [--жылдамдық -10] [--атауы v1]
+//   node дауыс.mjs "мәтін немесе файл.txt" [--дауыс айгүл|дәулет|светлана|брайан] [--жылдамдық -10] [--биіктік 20 (көңілді, таңғалған үн)] [--атауы v1]
 // Нәтиже: дауыс/<атауы>.mp3 + дауыс/<атауы>.json (әр сөздің уақыты, субтитрге)
 import fs from 'node:fs'; import path from 'node:path';
 import { execFileSync } from 'node:child_process';
@@ -23,15 +23,15 @@ fs.mkdirSync('дауыс', { recursive: true }); fs.mkdirSync('.tmp', { recursiv
 async function online() {
   const { MsEdgeTTS, OUTPUT_FORMAT } = await import('msedge-tts');
   const px = process.env.HTTPS_PROXY || process.env.https_proxy; let agent;
-  if (px) { const { HttpsProxyAgent } = await import('https-proxy-agent'); agent = new HttpsProxyAgent(px); }
+  if (px) { const H = (await import('https-proxy-agent')).default, HttpsProxyAgent = H.HttpsProxyAgent || H; agent = new HttpsProxyAgent(px); }
   const t = new MsEdgeTTS(agent ? { agent } : undefined);
   await t.setMetadata(V[key], OUTPUT_FORMAT.AUDIO_24KHZ_96KBITRATE_MONO_MP3, { wordBoundaryEnabled: true });
-  const { audioStream, metadataStream } = t.toStream(esc(text), { rate });
+  const { audioStream, metadataStream } = t.toStream(esc(text), { rate, pitch: (Number(opt['биіктік'] ?? 0) >= 0 ? '+' : '') + Number(opt['биіктік'] ?? 0) + '%' });
   const words = [], buf = [];
   metadataStream?.on('data', d => { try { for (const m of JSON.parse(d.toString()).Metadata) if (m.Type === 'WordBoundary') words.push({ w: m.Data.text.Text, t: m.Data.Offset / 1e7, d: m.Data.Duration / 1e7 }); } catch {} });
   await new Promise((ok, no) => { metadataStream?.on('error', no); audioStream.on('data', c => buf.push(c)); audioStream.on('end', ok); audioStream.on('error', no); });
   t.close(); const b = Buffer.concat(buf); if (b.length < 2000) throw new Error('бос дыбыс');
-  fs.writeFileSync('.tmp/tts.mp3', b); return { src: '.tmp/tts.mp3', words };
+  fs.writeFileSync(`.tmp/tts${process.pid}.mp3`, b); return { src: `.tmp/tts${process.pid}.mp3`, words };
 }
 // Интернеттегі дауыс ашылмаса: компьютердің өзінде жұмыс істейтін тегін модель
 function local() {
@@ -48,8 +48,8 @@ function local() {
   const sherpa = createRequire(`${dir}/package.json`)('sherpa-onnx-node');
   const tts = new sherpa.OfflineTts({ model: { vits: { model: `${dir}/${m}/${m.replace('vits-piper-', '')}.onnx`, tokens: `${dir}/${m}/tokens.txt`, dataDir: `${dir}/${m}/espeak-ng-data` }, numThreads: 2, provider: 'cpu' }, maxNumSentences: 1 });
   const r = tts.generate({ text, sid: 0, speed: 1 + Number(opt['жылдамдық'] ?? -4) / 100 });
-  sherpa.writeWave('.tmp/tts.wav', { samples: r.samples, sampleRate: r.sampleRate });
-  return { src: '.tmp/tts.wav', words: [], dur: r.samples.length / r.sampleRate };
+  sherpa.writeWave(`.tmp/tts${process.pid}.wav`, { samples: r.samples, sampleRate: r.sampleRate });
+  return { src: `.tmp/tts${process.pid}.wav`, words: [], dur: r.samples.length / r.sampleRate };
 }
 let res, how = 'онлайн';
 for (let k = 0; k < 4 && !res && opt['режим'] !== 'жергілікті'; k++) {
