@@ -33,13 +33,13 @@ function mouthE(m,k=1){
  if(m=='smile')return P('M-14 62Q20 74 50 56Q44 90 18 92Q-8 90 -14 62Z','#7A1F2E')+F('M-6 66Q20 75 43 62L40 70Q18 80 -2 73Z','#fff');
  if(m=='sad')return L('M-6 80Q18 60 42 78');
  return L('M-6 72Q18 76 42 70');}
-function headE({m='flat',mk=1,open=.92,iris=13,lx=4,ly=0,brow=0,sweat=0,wind=0}={}){
+function headE({m='flat',mk=1,open=.92,iris=13,lx=4,ly=0,brow=0,sweat=0,wind=0,laugh=0}={}){
  const e=open*blink(),eye=(x,r)=>`<g transform="translate(${x} 8) scale(1 ${e})">`+E(0,0,r,26,'#fff',1)+C(lx,ly,iris,'#4A2418')+C(lx,ly,iris*.55,'#160A12')+C(lx+iris*.35,ly-iris*.4,iris*.32,'#fff')+'</g>';
  const w=i=>sin(NOW*13+i*1.7)*wind*9;
  let s=P('M-84 -6C-108 -20 -116 34 -84 44Z',SK)+L('M-96 6Q-88 14 -92 28',SKs,LW*.7);
  s+=P('M-84 -30C-90 50 -50 112 14 118C62 114 92 62 88 -20C86 -104 -82 -112 -84 -30Z',SK);
  s+=F('M-82 -20C-84 50 -46 110 14 115C-22 92 -46 50 -48 -30Z',SKs,.55)+E(66,46,14,9,'#E77F62')+E(-32,50,14,9,'#D8715A');
- s+=eye(-18,20)+eye(50,18);
+ s+=laugh?L('M-42 14Q-20 -18 2 12M30 12Q50 -18 70 14',O,LW*1.8)+P(`M-46 20Q-72 ${44+sin(NOW*9)*6} -56 56Q-36 58 -46 20Z`,'#8FD6FF')+P(`M76 20Q102 ${44+sin(NOW*9+1)*6} 86 56Q66 58 76 20Z`,'#8FD6FF'):eye(-18,20)+eye(50,18);
  s+=L(`M-42 ${-34-brow*8+(brow<0?8:0)}Q-20 ${-48-brow*10} 2 ${-38+brow*-4+(brow<0?10:0)}`,'#1D1220',LW*1.7)+L(`M32 ${-38-brow*4+(brow<0?10:0)}Q52 ${-48-brow*10} 72 ${-34-brow*8+(brow<0?4:0)}`,'#1D1220',LW*1.7);
  s+=L('M20 22Q34 36 18 42',SKs,LW)+mouthE(m,mk);
  // ұйпаланған шаш
@@ -203,6 +203,14 @@ function s6(t){const q=t-25,g=prog(q,4.0,.35),sad=q>2.5;
  const u=q-DB,sk=u<1?sin(u*15)*14*(1-prog(u,.8,.2)):0,go=prog(u,1.15,.75);
  return G(`translate(540 1100) scale(1.12) translate(-540 -1100)`,room(),B(130,470,820,1110,'#4A2030',6),`<rect x="165" y="505" width="750" height="1075" fill="url(#night)"/>`,C(760,660,76,'#FFF0C4'),...Array.from({length:22},(_,i)=>C(180+rnd(i)*720,520+rnd(i+5)*560,3.2,'#fff',.8)),F('M165 1380Q540 1310 915 1380V1580H165Z','#1A1540'),
   `<svg x="165" y="505" width="750" height="1075" viewBox="165 505 750 1075">`+(go<=0?donkey({x:410,y:1300,s:1.2,hr:sk,h:{lid:.72,ear:sk,chew:3}}):donkey({x:lerp(560,-420,go),y:1330+sin(t*12)*5,s:1.35,flip:-1,legs:[0,1,2,3].map(i=>sin(t*11+i*PI/2)*26),hr:-4,h:{lid:.8}}))+'</svg>',G(`translate(850 1500) rotate(${-4+go*-5})`,P('M-190 330Q-170 130 0 130Q170 130 190 330V800H-190Z','#2F62B5')+P('M-60 150Q0 90 60 150Q0 176 -60 150Z','#3D78D4'),B(-26,70,52,70,SKs,10),E(-92,20,20,30,SK,1),E(92,20,20,30,SK,1),P('M-90 60C-108 0 -118 -40 -130 -70L-98 -84L-114 -126L-68 -122L-60 -164L-18 -138L14 -174L34 -136L82 -146L78 -112L118 -92L96 -50C104 0 100 40 88 60Q60 100 0 98Q-60 100 -90 60Z','#241826')+L('M-60 -60Q-30 -90 10 -84M20 -40Q50 -60 70 -40','#5A3A5E',7)));}
+/* ---------- СОҢҒЫ СҰРАҚ ---------- */
+const Q0=34.7,QW=[[0,'Ал сіз ет үшін',96,'#fff',470],[3,'сессияңызды',112,'#FFD23F',600],[5,'тастар ма едіңіз?',88,'#fff',722]];
+function s7(t){const q=t-Q0,j=abs(sin(q*15)),b=-j*26,z=lerp(.8,1,prog(q,0,.25));let s=`<rect x="-200" y="-200" width="1480" height="2320" fill="#F47E4A"/>`+burst(540,1250,'#FFE9A8',.85);
+ LW=4;s+=G(`translate(${520} ${1335+b}) scale(${2.7*z}) rotate(${sin(q*7.5)*6})`,B(-34,80,70,200,SKs,10),P('M-150 190Q0 ${120} 150 190V700H-150Z'.replace('${120}','120'),'#2F62B5'),headE({laugh:1,m:'open',mk:.75+j*.5,brow:.8,wind:.3}));LW=7;
+ for(let i=0;i<6;i++){const k=(q*.45+i/6)%1,x=i%2?890+rnd(i)*70:90+rnd(i)*90;s+=`<g opacity="${Math.min(1,3*(1-k))*prog(q,.2,.3)}">`+txt(x,1640-k*760,60+rnd(i+6)*26,'ХА','#C8323C',(rnd(i+9)-.5)*50)+'</g>';}
+ QW.forEach(([w,x,sz,c,y])=>{const k=prog(q,.25+QT[w],.16);if(k>0)s+=`<g transform="translate(505 ${y}) rotate(-3) scale(${lerp(.6,1,k)})" opacity="${k}" style="filter:drop-shadow(0 8px 0 rgba(43,19,34,.8)) drop-shadow(0 0 24px rgba(43,19,34,.7))">${txt(0,0,sz,x,c)}</g>`;});
+ return s;}
+const QT=(await fetch('../дауыс/ауыл_9.json').then(r=>r.json())).map(w=>w.t);
 /* ---------- СУБТИТР ---------- */
 const V=[['ауыл_1',.3],['ауыл_2',3.3],['ауыл_3',7.0],['ауыл_4',10.8],['ауыл_5',17.2],['ауыл_6',19.8],['ауыл_7',26.8],['ауыл_8',24.3]];
 const CAP=[['Ет асылып жатыр!',[0]],['Сессияны да|сөмкесін де|ұмытты',[0,3,5]],['Соңғы автобус|кетіп қалды',[0,2]],['Етке асыққан|қазақты|ештеңе|тоқтата алмайды!',[0,3,4,5]],['Тіпті есек те',[0]],['300 шақырым|6 сағат|ЖЕТТІ!',[0,3,5]],['Келдің бе, балам?|Ет ертең.|Алдымен|картоп қазамыз',[0,3,5,6]],['АПА!|МЕН КЕЛДІМ!',[0,1]]];
@@ -213,6 +221,6 @@ SUB[0][0]=1.75;SUB[0][1]=2.95; // телефондағы жазумен қаба
 SUB=SUB.filter(s=>s[1]>s[0]);
 function sub(t){const i=SUB.findIndex(s=>t>=s[0]&&t<s[1]);if(i<0)return'';const s=SUB[i],k=prog(t,s[0],.12),sz=clamp(1280/s[2].length,66,112),r=i%2?2.5:-2.5;
  return `<g transform="translate(515 1572) rotate(${r}) scale(${lerp(.75,1,k)})" style="filter:drop-shadow(0 8px 0 rgba(43,19,34,.75)) drop-shadow(0 0 22px rgba(43,19,34,.8))">${txt(0,0,sz,s[2],HOT.test(s[2])||/АПА|КЕЛДІМ/.test(s[2])?'#FFD23F':'#fff')}</g>`;}
-const cuts=[[3,s0,0],[6.5,s1,0],[10.5,s2,-.5],[15.5,s3,-.5],[19.5,s4,-.5],[26.5,s5,-.5],[99,s6,1.5]];
-start({dur:34.8,draw(t){NOW=t;LW=7;const [,c,o]=cuts.find(c=>t<c[0]);R.innerHTML=c===s0?c(t):G('translate(0 -125)',c(t-o));T.innerHTML=sub(t);}});
+const cuts=[[3,s0,0],[6.5,s1,0],[10.5,s2,-.5],[15.5,s3,-.5],[19.5,s4,-.5],[26.5,s5,-.5],[Q0,s6,1.5],[99,s7,0]];
+start({dur:39,draw(t){NOW=t;LW=7;const [,c,o]=cuts.find(c=>t<c[0]);R.innerHTML=c===s0||c===s7?c(t):G('translate(0 -125)',c(t-o));T.innerHTML=sub(t);}});
 </script>

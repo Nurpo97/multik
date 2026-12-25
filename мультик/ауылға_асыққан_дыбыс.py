@@ -1,6 +1,6 @@
 # Музыка мен дыбыс эффектілері: бәрі кодпен жазылған. Нәтиже: дауыс/ауыл_бәрі.wav
 import numpy as np, wave, subprocess, os
-SR=44100; D=34.8; N=int(SR*D); rng=np.random.default_rng(7)
+SR=44100; D=39.0; N=int(SR*D); rng=np.random.default_rng(7)
 mus=np.zeros(N); fx=np.zeros(N); vo=np.zeros(N)
 def add(b,x,t,g=1):
     i=int(t*SR)
@@ -39,6 +39,8 @@ groove(19.6,23.8,[69,0,76,0,74,0,72,0,69,0,72,0,67,0,69,0],[45,45,41,43],.6,Fals
 groove(26.6,29.0,[72,0,76,0,79,0,76,0],[48,43],.55,False)
 for m,t in [(76,29.05),(72,29.2),(69,29.35),(63,29.55)]: add(mus,pluck(m,.9),t,.35)
 for m,t in [(57,33.0),(57,33.25),(52,33.6),(45,34.1),(57,34.1),(64,34.1)]: add(mus,pluck(m,.7),t,.5)
+groove(34.7,38.6,Bm,[45,41,43,45],.9)
+for m in (45,57,64,69): add(mus,pluck(m,.35),38.62,.3)
 # --- эффектілер
 def whoosh(d=.35): x=bp(noise(d),500,3500);return x*np.sin(np.pi*np.linspace(0,1,len(x)))**2
 def tone(f0,f1,d,dec=6): t=T(d);f=np.linspace(f0,f1,len(t));return env(np.sin(2*np.pi*np.cumsum(f)/SR)*np.exp(-t*dec))
@@ -73,8 +75,9 @@ add(fx,lp(noise(.45),420)*np.exp(-T(.45)*11),24.05,2.2);add(fx,tone(110,55,.35,9
 add(fx,tone(1900,1850,.5,9),30.8,.22);add(fx,tone(2850,2800,.4,12),30.8,.14);add(fx,tone(260,90,.5,3),31.0+.95,.3)
 for t in (32.65,32.85,33.05,33.25): add(fx,whoosh(.14),t,.3)
 for t in np.arange(33.7,34.6,.2): add(fx,tone(900,600,.05,60),t,.3)
+add(fx,whoosh(),34.55,.6);add(fx,tone(300,1100,.28,3),34.7,.3)
 # --- дауыс
-V=[(1,.3),(2,3.3),(3,7.0),(4,10.8),(5,17.2),(6,19.8),(7,26.8),(8,24.3)]
+V=[(1,.3),(2,3.3),(3,7.0),(4,10.8),(5,17.2),(6,19.8),(7,26.8),(8,24.3),(9,34.95)]
 duck=np.ones(N)
 for n,t in V:
     af='aresample=44100' if n!=8 else 'aresample=44100,asetrate=44100*1.14,atempo=0.877193,aresample=44100'  # Ерланның өз даусы жіңішкерек
@@ -85,4 +88,4 @@ y=vo+mus*duck*.62+fx*(.45+.55*duck)*.8
 f=int(.25*SR);y[-f:]*=np.linspace(1,0,f);y=np.tanh(y*1.05)
 with wave.open('дауыс/ауыл_қоспа.wav','wb') as o: o.setnchannels(1);o.setsampwidth(2);o.setframerate(SR);o.writeframes((np.clip(y,-1,1)*32000).astype(np.int16).tobytes())
 subprocess.run(['ffmpeg','-v','error','-y','-i','дауыс/ауыл_қоспа.wav','-af','loudnorm=I=-14:TP=-1.5:LRA=11','-ar','48000','-ac','2','-b:a','192k','дауыс/ауыл_бәрі.mp3'],check=True);os.remove('дауыс/ауыл_қоспа.wav')
-for a in range(0,35,5): i=slice(a*SR,(a+5)*SR);print(a,*(round(float(np.sqrt(np.mean(b[i]**2))),3) for b in (vo,mus*duck*.62,fx*.8)))
+for a in range(0,39,5): i=slice(a*SR,(a+5)*SR);print(a,*(round(float(np.sqrt(np.mean(b[i]**2))),3) for b in (vo,mus*duck*.62,fx*.8)))
