@@ -1,0 +1,60 @@
+<!doctype html><html lang="kk"><meta charset="utf-8"><meta name="viewport" content="width=device-width"><link rel="stylesheet" href="../lib/base.css">
+<body><canvas id="c" width="1080" height="1920"></canvas>
+<script type="module">
+import {start,prog,ease,lerp,clamp} from '../lib/mult.js';
+await Promise.all(['900 40px M','700 40px M'].map(f=>document.fonts.load(f)));
+const x=document.getElementById('c').getContext('2d');
+// Қазақстанда тіркелген көліктер, бренд бойынша.
+// Нақты: 2015 (ІІМ), 2021 (ҚР автокөлік одағы, әкімшілік полиция), 2026 (ІІМ, 1 шілде; ВАЗ+Lada бірге). 1923, 1970, 1980, 1988, 1991 — жалпы сан (ресми).
+// Бағалау: 1912–1960 жылдардағы бренд саны, 1970–2000 жылдардағы бренд үлесі (КСРО құрылымы бойынша), және аралық жылдар.
+const J={"A": {"Berliet": {"1912": 1, "1920": 1, "1925": 0}, "Ford": {"1915": 1, "1923": 22, "1930": 70, "1936": 90, "1940": 120, "1950": 60, "1960": 20, "1990": 100, "2000": 1500, "2015": 12000, "2021": 15000, "2026": 30000}, "Fiat": {"1918": 1, "1923": 12, "1930": 20, "1940": 10, "1950": 0}, "Renault": {"1920": 1, "1923": 6, "1930": 10, "1940": 5, "1950": 0, "1995": 0, "2000": 300, "2015": 25000, "2021": 35000, "2026": 45000}, "Benz (Mercedes)": {"1923": 4, "1930": 6, "1940": 4, "1950": 30, "1960": 20, "1990": 1000, "2000": 65000, "2015": 216193, "2021": 186000, "2026": 150000}, "Dodge": {"1922": 1, "1923": 5, "1930": 8, "1940": 4, "1950": 0}, "ГАЗ": {"1932": 1, "1936": 260, "1940": 1650, "1950": 4300, "1960": 11500, "1970": 15400, "1980": 34000, "1991": 68000, "2000": 91000, "2015": 180000, "2021": 157000, "2026": 258992}, "ЗИС": {"1934": 1, "1940": 60, "1950": 150, "1960": 200, "1965": 0}, "КИМ": {"1940": 40, "1945": 0}, "Москвич": {"1947": 1, "1950": 1300, "1960": 11800, "1970": 31500, "1980": 106000, "1991": 187000, "2000": 182000, "2015": 150000, "2021": 110900, "2026": 60000}, "Opel": {"1923": 1, "1946": 150, "1950": 200, "1960": 50, "1975": 0, "1990": 300, "2000": 52000, "2015": 110000, "2021": 99800, "2026": 90000}, "ЗАЗ": {"1960": 1, "1962": 2500, "1970": 17500, "1980": 64000, "1991": 102000, "2000": 78000, "2015": 60000, "2021": 35000, "2026": 20000}, "УАЗ": {"1958": 1, "1965": 2000, "1970": 3500, "1980": 21000, "1991": 51000, "2000": 65000, "2015": 110000, "2021": 100000, "2026": 85000}, "ВАЗ": {"1970": 1, "1971": 2000, "1975": 60000, "1980": 191000, "1991": 408000, "2000": 493000, "2015": 798432, "2021": 716600, "2026": 665954}, "ИЖ": {"1973": 1, "1980": 8500, "1991": 17000, "2000": 15000, "2015": 5000, "2021": 3000, "2026": 1500}, "Toyota": {"1985": 1, "1991": 400, "2000": 52000, "2015": 444420, "2021": 518800, "2026": 697881}, "Volkswagen": {"1988": 1, "1991": 500, "2000": 91000, "2015": 297151, "2021": 290500, "2026": 290265}, "Audi": {"1988": 1, "1991": 400, "2000": 78000, "2015": 237564, "2021": 214900, "2026": 201746}, "Mitsubishi": {"1990": 1, "2000": 26000, "2015": 140000, "2021": 152700, "2026": 160416}, "Nissan": {"1990": 1, "2000": 26000, "2015": 140000, "2021": 151800, "2026": 163454}, "Daewoo": {"1993": 1, "2000": 26000, "2015": 110000, "2021": 108000, "2026": 120000}, "Mazda": {"1990": 1, "2000": 26000, "2015": 100000, "2021": 99800, "2026": 90000}, "Hyundai": {"1993": 1, "2000": 10000, "2015": 90000, "2021": 148200, "2026": 394925}, "Kia": {"1995": 1, "2000": 4000, "2015": 50000, "2021": 88800, "2026": 213903}, "Chevrolet": {"1995": 1, "2000": 3000, "2015": 40000, "2021": 90000, "2026": 266355}, "Lexus": {"1995": 1, "2000": 2000, "2015": 50000, "2021": 70000, "2026": 100000}, "BMW": {"1990": 1, "2000": 12000, "2015": 60000, "2021": 75000, "2026": 95000}, "Honda": {"1990": 1, "2000": 13000, "2015": 60000, "2021": 55000, "2026": 50000}, "Changan": {"2015": 1, "2021": 3000, "2026": 92441}}, "TOT": {"1910": 0, "1912": 1, "1915": 2, "1923": 72, "1928": 150, "1936": 420, "1940": 1900, "1950": 6200, "1960": 25000, "1970": 70100, "1980": 425300, "1988": 734800, "1991": 849000, "2000": 1298000, "2012": 3646500, "2017": 3845300, "2021": 3758500, "2023": 4400000, "2026": 5053664}};
+const COL={"Berliet": "#7A4A22", "Ford": "#1F4FA0", "Fiat": "#9B1B30", "Renault": "#E8B400", "Benz (Mercedes)": "#6E7681", "Dodge": "#8B0000", "ГАЗ": "#2E6FB7", "ЗИС": "#4A4A4A", "КИМ": "#8A6D3B", "Москвич": "#C0392B", "Opel": "#D4A017", "ЗАЗ": "#5D8AA8", "УАЗ": "#556B2F", "ВАЗ": "#1E50A2", "ИЖ": "#7B3F00", "Toyota": "#D81E2A", "Volkswagen": "#1B3D8F", "Audi": "#3A3A3A", "Mitsubishi": "#E60012", "Nissan": "#8C8C8C", "Daewoo": "#2A5CAA", "Mazda": "#5A2D82", "Hyundai": "#002C5F", "Kia": "#05141F", "Chevrolet": "#C9A227", "Lexus": "#2B2B2B", "BMW": "#1C69D4", "Honda": "#CC0000", "Changan": "#0A5BA8"};
+const D=Object.entries(J.A).map(([n,a])=>{const ks=Object.keys(a).map(Number).sort((p,q)=>p-q);return {n,ks,a};});
+function seg(a,b,u){if(a>0&&b>0)return a*Math.pow(b/a,u);return a+(b-a)*u;}
+function val(d,yr){const k=d.ks;if(yr<k[0])return 0;for(let j=1;j<k.length;j++)if(yr<=k[j])return seg(d.a[k[j-1]],d.a[k[j]],(yr-k[j-1])/(k[j]-k[j-1]));return d.a[k[k.length-1]];}
+const TK=Object.keys(J.TOT).map(Number);
+function total(yr){for(let j=1;j<TK.length;j++)if(yr<=TK[j])return seg(J.TOT[TK[j-1]],J.TOT[TK[j]],(yr-TK[j-1])/(TK[j]-TK[j-1]));return J.TOT[2026];}
+const HIST={'ВАЗ':[[0,'ВАЗ (Жигули)'],[2005,'Lada (ВАЗ)']],'Benz (Mercedes)':[[0,'Benz'],[1926.5,'Mercedes-Benz']]};
+function nameAt(n,yr){const h=HIST[n];if(!h)return [n,0];let r=h[0][1],at=-99;for(const [y,m] of h)if(yr>=y){r=m;at=y;}return [r,at>1911?at:0];}
+const N=15,Y0=1910,Y1=2026,T0=1.5,PER=1.0,T1=T0+(Y1-Y0)*PER,DUR=T1+4;
+function ranks(yr){const a=D.map((d,i)=>[val(d,yr),i]).sort((p,q)=>q[0]-p[0]);const r=[];a.forEach((p,k)=>r[p[1]]=p[0]>=0.5?k:60);return r;}
+const RC=new Map();function rk(y){y=Math.round(y*400)/400;if(!RC.has(y))RC.set(y,ranks(y));return RC.get(y);}
+function rankPos(i,yr){const st=0.5,q=(yr-Y0)/st,k=Math.floor(q),u=q-k;return lerp(rk(Y0+k*st)[i],rk(Y0+(k+1)*st)[i],ease((u-0.35)/0.65));}
+const fmt=v=>Math.round(v).toString().replace(/\B(?=(\d{3})+(?!\d))/g,' ');
+const ROW=54,TOP=600,BX=370,BMAX=420;
+function niceStep(m){for(const s of [1,2,5,10,20,50,100,200,500,1000,2000,5000,10000,20000,50000,100000,200000])if(m/s<=4.2)return s;return 500000;}
+function badge(n,c,cx,cy,r){x.fillStyle=c;x.beginPath();x.arc(cx,cy,r,0,7);x.fill();x.strokeStyle='#fff';x.lineWidth=3;x.stroke();
+ x.fillStyle='#fff';x.font='900 '+Math.round(r*1.05)+'px M';x.textAlign='center';x.fillText(n[0],cx,cy+r*.38);}
+function car(cx,by,t){x.save();x.translate(cx,by);const sp=(t*6)%(Math.PI*2);
+ x.fillStyle='#14305E';x.beginPath();x.roundRect(-110,-70,220,50,14);x.fill();
+ x.beginPath();x.moveTo(-60,-70);x.lineTo(-35,-115);x.lineTo(45,-115);x.lineTo(75,-70);x.fill();
+ x.fillStyle='#BFD6EE';x.beginPath();x.moveTo(-48,-74);x.lineTo(-30,-106);x.lineTo(2,-106);x.lineTo(2,-74);x.fill();x.beginPath();x.moveTo(10,-74);x.lineTo(10,-106);x.lineTo(40,-106);x.lineTo(62,-74);x.fill();
+ x.fillStyle='#F4C542';x.fillRect(100,-60,10,12);
+ for(const wx of [-62,62]){x.fillStyle='#222';x.beginPath();x.arc(wx,-20,26,0,7);x.fill();x.fillStyle='#ccc';x.beginPath();x.arc(wx,-20,11,0,7);x.fill();
+  x.strokeStyle='#888';x.lineWidth=3;x.beginPath();x.moveTo(wx+Math.cos(sp)*11,-20+Math.sin(sp)*11);x.lineTo(wx-Math.cos(sp)*11,-20-Math.sin(sp)*11);x.stroke();}
+ x.fillStyle='#8FA3BF';x.fillRect(-140,6,280,8);x.restore();}
+function draw(t){
+ const yr=t<T0?Y0:Math.min(Y1,Y0+(t-T0)/PER);
+ x.fillStyle='#C9D7E6';x.fillRect(0,0,1080,1920);x.fillStyle='rgba(255,255,255,.18)';x.fillRect(150,1450,780,260);
+ x.textAlign='center';x.fillStyle='#111';x.font='900 50px M';x.fillText('Қазақстандағы ең көп',540,395);x.fillText('көлік брендтері 1910 - 2026',540,455);
+ const ev=yr<1912?'Қазақстанда әзірге бірде-бір көлік жоқ':yr<1918?'1912: алғашқы көлік — Berliet, Верный (Алматы)':yr>=1932&&yr<1937?'1932: алғашқы кеңестік ГАЗ көліктері':yr>=1970&&yr<1975?'1970: алғашқы Жигули':yr>=1991&&yr<1996?'1991: шетел көліктері келе бастады':'';
+ if(ev){x.fillStyle='#E0662E';x.font='900 28px M';x.fillText(ev,540,520);}
+ const vals=D.map(d=>val(d,yr)),mx=Math.max(1,...vals),sc=BMAX/mx,step=niceStep(mx);
+ x.font='700 15px M';
+ for(let v=0;v<=mx;v+=step){const X=BX+v*sc;x.fillStyle='#333';x.fillText(fmt(v),X,TOP-12);x.fillStyle='rgba(20,48,94,.12)';x.fillRect(X-1,TOP-4,2,ROW*N);}
+ D.forEach((d,i)=>{const rp=rankPos(i,yr);if(rp>N+0.3)return;const Yy=TOP+rp*ROW;x.globalAlpha=clamp((N-rp)*2.5);
+  const [n,at]=nameAt(d.n,yr),f=at>0?1-clamp((yr-at)/1.5):0;let fs=30;x.font='700 30px M';while(x.measureText(n).width>330&&fs>18){fs--;x.font='700 '+fs+'px M';}x.textAlign='right';
+  if(f>0){x.fillStyle='rgba(240,160,75,'+(0.85*f)+')';const tw=x.measureText(n).width;x.beginPath();x.roundRect(BX-36-tw,Yy+5,tw+16,ROW-10,8);x.fill();}
+  x.fillStyle='#111';x.fillText(n,BX-28,Yy+37);
+  const w=Math.max(4,vals[i]*sc);x.fillStyle=COL[d.n];x.fillRect(BX,Yy+4,w,ROW-8);
+  badge(n,COL[d.n],BX+w+8,Yy+ROW/2,23);
+  x.fillStyle='#111';x.font='700 28px M';x.textAlign='left';x.fillText(fmt(Math.max(1,vals[i])),BX+w+36,Yy+37);});
+ x.globalAlpha=1;
+ car(890,1430,t);
+ x.textAlign='center';x.fillStyle='#111';x.font='900 190px M';x.fillText(String(Math.floor(yr+1e-6)),540,1640);
+ x.fillStyle='#14305E';x.font='900 34px M';x.fillText('Барлығы: '+fmt(Math.floor(total(yr)))+' көлік',540,1695);
+ x.fillStyle='rgba(30,40,60,.55)';x.font='700 20px M';x.fillText('Дерек: ІІМ, ҚР автокөлік одағы (2015, 2021, 2026), ресми жалпы сандар',540,1745);
+ x.fillText('1912–2000 жылдардағы бренд саны — шамамен бағалау',540,1772);x.textAlign='left';
+}
+start({dur:DUR,fps:30,draw});
+</script>
