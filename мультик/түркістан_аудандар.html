@@ -1,0 +1,64 @@
+<!doctype html><html lang="kk"><meta charset="utf-8"><meta name="viewport" content="width=device-width"><link rel="stylesheet" href="../lib/base.css">
+<body><canvas id="c" width="1080" height="1920"></canvas>
+<script type="module">
+import {start,prog,ease,lerp,clamp} from '../lib/mult.js';
+await Promise.all(['900 40px M','700 40px M'].map(f=>document.fonts.load(f)));
+const x=document.getElementById('c').getContext('2d');
+// [атауы, қала/аудан, {жыл: халқы} (1992 — бағалау; 1999,2009,2021 — санақ; 2025 — ресми), 2026-дағы өсім %, ғасыр соңындағы өсім %]
+// Болжам — авторлық: 2021–2025 нақты қарқынына +0,8% (жоғары туу, көшіп кету азаяды), Түркістан қаласы — облыс орталығы.
+const D=[["Түркістан қ.", "c", {"1992": 105000, "2009": 142899, "2021": 207605, "2025": 237503, "2026": 245627}, 3.8, 1.0], ["Сайрам", "d", {"1992": 125000, "2009": 173640, "2021": 222652, "2025": 240251, "2026": 244864}, 2.7, 0.7], ["Сарыағаш", "d", {"1992": 122000, "2009": 162031, "2021": 211851, "2025": 223864, "2026": 226972}, 2.18, 0.7], ["Жетісай", "d", {"1992": 135000, "2009": 169044, "2021": 183185, "2025": 185840, "2026": 186510}, 1.16, 0.7], ["Келес", "d", {"1992": 86000, "2009": 110476, "2021": 130251, "2025": 132937, "2026": 133617}, 1.31, 0.7], ["Ордабасы", "d", {"1992": 78000, "2009": 100441, "2021": 123257, "2025": 129790, "2026": 131477}, 2.09, 0.7], ["Мақтаарал", "d", {"1992": 96000, "2009": 116918, "2021": 126210, "2025": 129016, "2026": 129727}, 1.35, 0.7], ["Төле би", "d", {"1992": 90000, "2009": 106039, "2021": 117245, "2025": 122812, "2026": 124245}, 1.96, 0.7], ["Қазығұрт", "d", {"1992": 80000, "2009": 100581, "2021": 113258, "2025": 118708, "2026": 120111}, 1.97, 0.7], ["Түлкібас", "d", {"1992": 86000, "2009": 95468, "2021": 104295, "2025": 105421, "2026": 105704}, 1.07, 0.7], ["Сауран", "d", {"1992": 67000, "2009": 84199, "2021": 97011, "2025": 103521, "2026": 105216}, 2.42, 0.7], ["Кентау қ.", "c", {"1992": 88000, "1999": 75000, "2009": 81484, "2021": 96884, "2025": 99846, "2026": 100601}, 1.55, 0.7], ["Шардара", "d", {"1992": 64000, "2009": 74997, "2021": 82739, "2025": 83997, "2026": 84314}, 1.18, 0.7], ["Арыс қ.", "c", {"1992": 60000, "2009": 65463, "2021": 76920, "2025": 78529, "2026": 78936}, 1.32, 0.7], ["Созақ", "d", {"1992": 49000, "2009": 51935, "2021": 61958, "2025": 62951, "2026": 63202}, 1.2, 0.7], ["Отырар", "d", {"1992": 47000, "2009": 49865, "2021": 50404, "2025": 51127, "2026": 51309}, 1.16, 0.7], ["Бәйдібек", "d", {"1992": 50000, "1999": 52000, "2009": 53004, "2021": 48296, "2025": 48221, "2026": 48202}, 0.76, 0.7]];
+D.forEach(d=>{d.A=Object.keys(d[2]).map(Number).sort((a,b)=>a-b);});
+function val(d,yr){const A=d.A,P=d[2];if(yr>2026){const a=yr-2026,r0=d[3]/100,ri=d[4]/100;return P[2026]*Math.exp(ri*a+(r0-ri)*40*(1-Math.exp(-a/40)));}
+ if(yr<=A[0])return P[A[0]];for(let j=1;j<A.length;j++)if(yr<=A[j]){const u=(yr-A[j-1])/(A[j]-A[j-1]);return P[A[j-1]]*Math.pow(P[A[j]]/P[A[j-1]],u);}return P[2026];}
+const HIST={'Жетісай':[[0,'Жетісай өңірі'],[2018.5,'Жетісай']],'Келес':[[0,'Келес өңірі'],[2018.5,'Келес']],'Сауран':[[0,'Сауран өңірі'],[2022.4,'Сауран']]};
+function nameAt(n,yr){const h=HIST[n];if(!h)return [n,0];let r=h[0][1],at=-99;for(const [y,m] of h)if(yr>=y){r=m;at=y;}return [r,at];}
+const N=D.length,Y0=1992,Y1=2100,T0=1.5,PER=1.2,T1=T0+(Y1-Y0)*PER,DUR=T1+4;
+function ranks(yr){const a=D.map((d,i)=>[val(d,yr),i]).sort((p,q)=>q[0]-p[0]);const r=[];a.forEach((p,k)=>r[p[1]]=k);return r;}
+const RC=new Map();function rk(y){y=Math.round(y*400)/400;if(!RC.has(y))RC.set(y,ranks(y));return RC.get(y);}
+function rankPos(i,yr){const st=0.5,q=(yr-Y0)/st,k=Math.floor(q),u=q-k;return lerp(rk(Y0+k*st)[i],rk(Y0+(k+1)*st)[i],ease((u-0.35)/0.65));}
+function flagBox(c,X,Y,w,h){
+ if(c==='KZ'){x.fillStyle='#00AFCA';x.fillRect(X,Y,w,h);x.fillStyle='#FEC50C';x.beginPath();x.arc(X+w/2,Y+h/2,h*.24,0,7);x.fill();x.fillRect(X+w*.08,Y+h*.15,w*.07,h*.7);}
+ if(c==='KG'){x.fillStyle='#E8112D';x.fillRect(X,Y,w,h);x.fillStyle='#FFEF00';x.beginPath();x.arc(X+w/2,Y+h/2,h*.27,0,7);x.fill();x.fillStyle='#E8112D';x.beginPath();x.arc(X+w/2,Y+h/2,h*.13,0,7);x.fill();}
+ if(c==='UZ'){x.fillStyle='#1EB3E7';x.fillRect(X,Y,w,h/3);x.fillStyle='#fff';x.fillRect(X,Y+h/3,w,h/3);x.fillStyle='#1EB53A';x.fillRect(X,Y+2*h/3,w,h/3);x.fillStyle='#CE1126';x.fillRect(X,Y+h/3-1,w,2);x.fillRect(X,Y+2*h/3-1,w,2);x.fillStyle='#fff';x.beginPath();x.arc(X+w*.3,Y+h*.17,h*.09,0,7);x.fill();}
+ if(c==='TJ'){x.fillStyle='#CC0000';x.fillRect(X,Y,w,h*.3);x.fillStyle='#fff';x.fillRect(X,Y+h*.3,w,h*.4);x.fillStyle='#006600';x.fillRect(X,Y+h*.7,w,h*.3);x.fillStyle='#F8C300';x.beginPath();x.arc(X+w/2,Y+h/2,h*.11,0,7);x.fill();}
+ if(c==='TM'){x.fillStyle='#28AE66';x.fillRect(X,Y,w,h);x.fillStyle='#C8102E';x.fillRect(X+w*.2,Y,w*.2,h);x.fillStyle='#fff';x.beginPath();x.arc(X+w*.68,Y+h*.35,h*.15,0,7);x.fill();}}
+function flagCircle(c,cx,cy,r){x.save();x.beginPath();x.arc(cx,cy,r,0,7);x.clip();flagBox(c,cx-r*1.5,cy-r,r*3,r*2);x.restore();
+ x.strokeStyle='rgba(255,255,255,.9)';x.lineWidth=2.5;x.beginPath();x.arc(cx,cy,r,0,7);x.stroke();}
+const fmt=v=>Math.round(v).toString().replace(/\B(?=(\d{3})+(?!\d))/g,' ');
+const ROW=50,TOP=590,BX=330,BMAX=440,COL={d:'#14305E',c:'#D9692F'};
+function niceStep(m){for(const s of [20000,25000,50000,100000,200000,250000,500000,1000000])if(m/s<=4.2)return s;return 1000000;}
+function mausoleum(cx,by){x.save();x.translate(cx,by);
+ x.fillStyle='#8FA3BF';x.fillRect(-95,-6,190,8);
+ x.fillStyle='#E3CFA6';x.fillRect(-85,-120,170,114);
+ x.fillStyle='#3A86C8';x.beginPath();x.ellipse(32,-120,48,52,0,Math.PI,0);x.fill();x.fillStyle='#2E6FA8';for(let k=-3;k<=3;k++){x.fillRect(32+k*12-1.5,-168+Math.abs(k)*3,3,48-Math.abs(k)*3);}
+ x.fillStyle='#EAD9B6';x.fillRect(-70,-205,80,199);x.fillStyle='#C9A978';x.beginPath();x.moveTo(-55,-6);x.lineTo(-55,-130);x.quadraticCurveTo(-30,-175,-5,-130);x.lineTo(-5,-6);x.fill();
+ x.fillStyle='#3A86C8';x.fillRect(-70,-212,80,10);x.restore();}
+function draw(t){
+ const yr=t<T0?Y0:Math.min(Y1,Y0+(t-T0)/PER);
+ x.fillStyle='#C9D7E6';x.fillRect(0,0,1080,1920);x.fillStyle='rgba(255,255,255,.18)';x.fillRect(150,1450,780,240);
+ // тақырып (облыс атауы 2018 жылы өзгереді)
+ const nm=yr<2018.5?'Оңтүстік Қазақстан облысы':'Түркістан облысы',fl=yr>=2018.5?1-clamp((yr-2018.5)/1.8):0;
+ x.textAlign='center';x.font='900 50px M';if(fl>0){const tw=x.measureText(nm).width;x.fillStyle='rgba(240,160,75,'+0.9*fl+')';x.beginPath();x.roundRect(540-tw/2-18,350,tw+36,64,14);x.fill();}
+ x.fillStyle='#111';x.fillText(nm,540,400);x.font='900 44px M';x.fillText('аудандар мен қалалар 1992 - 2100',540,462);
+ x.font='700 24px M';x.textAlign='left';[['d','аудан',400],['c','облыстық маңызы бар қала',560]].forEach(([k,s,X])=>{x.fillStyle=COL[k];x.beginPath();x.roundRect(X-34,506,24,24,5);x.fill();x.fillStyle='#222';x.fillText(s,X,527);});
+ // шкала
+ const vals=D.map(d=>val(d,yr)),mx=Math.max(...vals),sc=BMAX/mx,step=niceStep(mx);
+ x.font='700 15px M';x.textAlign='center';
+ for(let v=0;v<=mx;v+=step){const X=BX+v*sc;x.fillStyle='#333';x.fillText(fmt(v),X,TOP-12);x.fillStyle='rgba(20,48,94,.12)';x.fillRect(X-1,TOP-4,2,ROW*N);}
+ D.forEach((d,i)=>{const rp=rankPos(i,yr),Yy=TOP+rp*ROW;
+  const [n,at]=nameAt(d[0],yr),f=at>0?1-clamp((yr-at)/1.5):0;x.font='700 28px M';x.textAlign='right';
+  if(f>0){x.fillStyle='rgba(240,160,75,'+(0.85*f)+')';const tw=x.measureText(n).width;x.beginPath();x.roundRect(BX-20-tw,Yy+5,tw+16,ROW-10,8);x.fill();}
+  x.fillStyle='#111';x.fillText(n,BX-12,Yy+35);
+  const w=Math.max(4,vals[i]*sc);x.fillStyle=COL[d[1]];x.fillRect(BX,Yy+4,w,ROW-8);
+  flagCircle('KZ',BX+w+4,Yy+ROW/2,20);
+  x.fillStyle='#111';x.font='700 27px M';x.textAlign='left';x.fillText(fmt(vals[i]),BX+w+31,Yy+35);});
+ // оң жақ белгі
+ mausoleum(915,1415);x.textAlign='center';x.lineJoin='round';
+ [['ТҮРКІСТАН',1110,'#fff'],['ӨҢІРІ',1155,'#F0A04B']].forEach(([s,y,c])=>{x.font='900 34px M';x.strokeStyle='#111';x.lineWidth=7;x.strokeText(s,915,y);x.fillStyle=c;x.fillText(s,915,y);});
+ // жыл
+ x.fillStyle='#111';x.font='900 190px M';x.fillText(String(Math.floor(yr+1e-6)),540,1630);
+ const bj=prog(yr,2026.5,.8);if(bj>0){x.globalAlpha=bj;x.fillStyle='#E0662E';x.font='900 34px M';x.fillText('БОЛЖАМ',540,1678);x.globalAlpha=1;}
+ x.fillStyle='rgba(30,40,60,.55)';x.font='700 20px M';x.fillText(yr>2026?'Болжам: авторлық есеп (2021–2025 қарқыны мен туу деңгейі бойынша)':'Дерек: санақ (1999, 2009, 2021) және ресми статистика (2025)',540,1735);x.textAlign='left';
+}
+start({dur:DUR,fps:30,draw});
+</script>
