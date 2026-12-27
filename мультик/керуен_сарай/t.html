@@ -1,0 +1,18 @@
+<meta charset=utf8><style>
+@font-face{font-family:M;src:url(Montserrat-Bold.woff2);font-weight:700}@font-face{font-family:M;src:url(Montserrat-Black.woff2);font-weight:900}
+*{margin:0}body{width:1080px;height:1920px;position:relative;overflow:hidden;background:transparent;color:#fff;font-family:M;font-weight:700}
+.s{position:absolute;left:105px;width:870px;text-align:center;text-shadow:0 3px 26px rgba(0,0,0,.75),0 1px 5px rgba(0,0,0,.5)}
+.b{font-weight:900;font-size:108px;line-height:1.08}.m{font-weight:900;font-size:74px;line-height:1.16}.k{font-size:44px;letter-spacing:14px;color:#ffd58a;padding-left:14px}
+.l{height:4px;background:#ffc861;margin:26px auto;border-radius:2px}.w{display:inline-block}
+#g{position:absolute;inset:0}#logo{position:absolute;top:150px;right:50px;width:170px;height:170px;border-radius:28px;box-shadow:0 6px 20px rgba(0,0,0,.35)}</style>
+<div id=r></div><img id=logo src=logo.png><script>
+const T=[[.0,4.3,430,'<div class=b>W:Керуен-<br>W:Сарай</div><div class=l></div><div class=k>ТҮРКІСТАН</div>'],
+[4.8,7.3,1290,'<div class=m>W:Жарыққа W:бөленген W:аркалар</div>'],
+[7.8,11.8,430,'<div class=m>W:Қысқы W:түннің W:тыныштығы</div>'],
+[12.5,99,430,'<div class=m>W:Түркістанға W:келіңіз!</div><div class=l></div>']];
+const e=x=>{x=Math.min(1,Math.max(0,x));return 1-(1-x)**3};
+r.innerHTML=T.map(x=>`<div class=s style="top:${x[2]}px">${x[3].replace(/W:([^\s<]+)/g,'<span class=w>$1</span>')}</div>`).join('');
+window.draw=t=>{[...document.querySelectorAll('.s')].forEach((d,i)=>{const[a,b]=T[i],u=t-a+(i?0:.35),o=1-e((t-b+.4)/.4);d.style.display=u>0&&t<b?'':'none';d.style.opacity=o;
+let n=0;d.querySelectorAll('.w').forEach(w=>{const k=e((u-n++*.16)/.7);w.style.opacity=k;w.style.transform=`translateY(${(1-k)*38}px)`;w.style.filter=`blur(${(1-k)*8}px)`});
+d.querySelectorAll('.l').forEach(l=>l.style.width=e((u-.4)/.9)*340+'px');d.querySelectorAll('.k').forEach(l=>l.style.opacity=e((u-.6)/.8))})}
+</script>
