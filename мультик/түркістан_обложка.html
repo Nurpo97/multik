@@ -1,0 +1,23 @@
+<!doctype html><html lang="kk"><meta charset="utf-8"><meta name="viewport" content="width=device-width"><link rel="stylesheet" href="../lib/base.css">
+<body><canvas id="c" width="1080" height="1920"></canvas>
+<script type="module">
+import {start} from '../lib/mult.js';
+await Promise.all(['900 40px M','700 40px M'].map(f=>document.fonts.load(f)));
+const x=document.getElementById('c').getContext('2d');x.imageSmoothingQuality='high';
+const FL=new Image();FL.src='../lib/kz.svg';await FL.decode();
+function flag(cx,cy,r){const z=r/172;x.save();x.beginPath();x.arc(cx,cy,r,0,7);x.clip();x.drawImage(FL,cx-345.8*z,cy-246*z,640*z,480*z);x.restore();x.strokeStyle='#fff';x.lineWidth=5;x.beginPath();x.arc(cx,cy,r,0,7);x.stroke();}
+const rows=[['Түркістан қ.',560,1],['Сайрам',470,0],['Сарыағаш',400,0],['Жетісай',320,0],['Келес',250,0]];
+start({dur:1,draw(){
+ x.fillStyle='#C9D7E6';x.fillRect(0,0,1080,1920);
+ x.save();x.shadowColor='rgba(0,0,0,.3)';x.shadowBlur=16;x.shadowOffsetY=5;x.fillStyle='#00abc2';x.fillRect(70,150,227,170);x.restore();x.drawImage(FL,70,150,227,170);
+ x.textAlign='center';
+ x.fillStyle='#E0662E';x.font='900 60px M';x.fillText('17 АУДАН МЕН ҚАЛА',540,425);
+ x.fillStyle='#111';x.font='900 118px M';x.fillText('ТҮРКІСТАН',540,555);x.fillText('ОБЛЫСЫ',540,675);
+ x.fillStyle='#14305E';x.beginPath();x.roundRect(170,720,740,130,30);x.fill();
+ x.fillStyle='#fff';x.font='900 96px M';x.fillText('1992 → 2100',540,820);
+ rows.forEach(([n,w,c],i)=>{const Y=910+i*88;x.fillStyle=c?'#D9692F':'#14305E';x.beginPath();x.roundRect(110,Y,w,74,10);x.fill();
+  x.fillStyle='#fff';x.textAlign='left';x.font='900 '+(n==='Келес'||n==='Жетісай'?38:42)+'px M';x.fillText(n,134,Y+52);flag(110+w+8,Y+37,38);
+  x.fillStyle='#111';x.font='900 58px M';x.fillText('?',110+w+64,Y+58);});
+ x.textAlign='center';x.fillStyle='#111';x.font='900 84px M';x.fillText('Сіздің аудан',540,1475);x.fillText('нешінші орында?',540,1575);
+}});
+</script>
