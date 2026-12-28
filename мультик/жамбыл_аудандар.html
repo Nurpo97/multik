@@ -1,0 +1,100 @@
+<!doctype html><html lang="kk"><meta charset="utf-8"><meta name="viewport" content="width=device-width"><link rel="stylesheet" href="../lib/base.css">
+<body><canvas id="c" width="1080" height="1920"></canvas>
+<script type="module">
+import {start,prog,ease,lerp,clamp} from '../lib/mult.js';
+await Promise.all(['900 40px M','700 40px M'].map(f=>document.fonts.load(f)));
+const x=document.getElementById('c').getContext('2d');x.imageSmoothingQuality='high';
+const FL=new Image();FL.src='../lib/kz.svg';await FL.decode();
+// 1989: Тараз бен Байзақ — санақ, қалғаны облыс қосындысынан (1 038 667) бөлінген баға; 1999, 2009, 2021 — санақ; 2025, 2026 — ресми.
+// Тараз, Жамбыл, Байзақ 2026 — 2024 жылға дейінгі шекарамен (қалаға қосылған бөлік бөлек: SZ, SB; нақты 2026: 487 499, 51 354, 95 472).
+const RAW={ // 1989, 1999, 2009, 2021, 2025, 2026
+'Тараз қ.':[306715,330125,331925,418368,435876,440899],'Қордай':[118780,104652,124684,156270,157625,155130],'Шу':[108030,95176,94669,105298,105510,104297],
+'Байзақ':[62220,68719,83931,102864,106489,105772],'Мерке':[83650,73698,76753,87864,88276,87319],'Жамбыл':[79400,69966,73313,86564,88156,87654],
+'Т. Рысқұлов':[69750,61454,63691,67216,66724,65284],'Жуалы':[55000,48453,50391,54072,54185,52459],'Талас':[60670,53451,50537,48453,48145,46871],
+'Сарысу':[55155,48594,41105,43538,43475,42812],'Мойынқұм':[39220,34552,31130,28752,27930,27159],
+'ЖБөлік':null,'ББөлік':null};
+const YRS=[1989.04,1999.12,2009.15,2021.75,2025,2026],NAMES=Object.keys(RAW),N=NAMES.length,ID=Object.fromEntries(NAMES.map((n,i)=>[n,i]));
+const SZ=36300/87654,SB=10300/105772;
+const PT=NAMES.map(n=>RAW[n]);
+function raw(i,yr){const P=PT[i];
+ if(yr>2026){const a=yr-2026,r0=Math.log(P[5]/P[3])/4.25,ri=NAMES[i]==='Тараз қ.'?.005:.003;return P[5]*Math.exp(ri*a+(r0-ri)*15*(1-Math.exp(-a/15)));}
+ let j=1;while(j<5&&yr>YRS[j])j++;const u=clamp((yr-YRS[j-1])/(YRS[j]-YRS[j-1]));return P[j-1]*Math.pow(P[j]/P[j-1],u);}
+// Болжам: облыс қосындысы «Орта Азия облыстары» видеосындағы жолмен өсіп, 2100 жылы дәл сондағы 1928658-ға жетеді; аудандарға үлесі бойынша бөлінеді.
+const R26=1215656,G=a=>Math.exp(.003*a+.007*40*(1-Math.exp(-a/40))),FIX=1220000/R26,SC=new Map();
+function scale(yr){if(yr<=2026)return 1;let v=SC.get(yr);if(v===undefined){let q=0;for(let i=0;i<11;i++)q+=raw(i,yr);const a=yr-2026;v=R26*G(a)*Math.pow(FIX,a/74)/q;SC.set(yr,v);}return v;}
+function base(i,yr){return raw(i,yr)*scale(yr);}
+function val(i,yr){const n=NAMES[i],q=ID['Жамбыл'],d=ID['Байзақ'];if(n==='ЖБөлік')return base(q,yr)*SZ;if(n==='ББөлік')return base(d,yr)*SB;return base(i,yr)*(i===q?1-SZ:i===d?1-SB:1);}
+const E0={'ЖБөлік':'Жамбыл','ББөлік':'Байзақ'},E1={'ЖБөлік':'Тараз қ.','ББөлік':'Тараз қ.'};
+const ERA=[E0,E0,E0,E0,E1].map(m=>NAMES.map(n=>m[n]===undefined?-1:ID[m[n]]));
+const SUB=[{},{},{},{},{}];
+const EV=[[1995.97,'1995 жылғы 20 желтоқсан: АТАУЫ ӨЗГЕРДІ',['Свердлов ауданы','Байзақ ауданы деп аталды'],['Байзақ','ББөлік'],[]],
+ [1997.02,'1997 жылғы 8 қаңтар: АТАУЫ ӨЗГЕРДІ',['Жамбыл қаласы','Тараз деп аталды'],['Тараз қ.'],[]],
+ [1999.19,'1999 жылғы 11 наурыз: АТАУЫ ӨЗГЕРДІ',['Луговой ауданы','Тұрар Рысқұлов ауданы деп аталды'],['Т. Рысқұлов'],[]],
+ [2024.96,'2024 жылғы 15 желтоқсан: ТАРАЗ КЕҢЕЙДІ',['Жамбыл мен Байзақ аудандарының','14 елді мекені Тараз қаласына қосылды'],['ЖБөлік','ББөлік'],['Тараз қ.','Жамбыл','Байзақ']]];
+const HIST={'Байзақ':[[0,'Свердлов'],[1995.97,'Байзақ']],'Тараз қ.':[[0,'Жамбыл қ.'],[1997.02,'Тараз қ.']],'Т. Рысқұлов':[[0,'Луговой'],[1999.19,'Т. Рысқұлов']]};
+function nameAt(n,yr){const h=HIST[n];if(!h)return [n,0];return yr<h[1][0]||(yr===h[1][0]&&KK<.5)?[h[0][1],0]:[n,h[1][0]];}
+// Уақыт → жыл (оқиғада тоқтайды)
+const Y0=1992,Y1=2100,HOLD=4.3,seg=[];let T=1.5;{let y=Y0;const run=(to,per)=>{seg.push([T,T+(to-y)*per,y,to,-1]);T+=(to-y)*per;y=to;};
+ EV.forEach((e,i)=>{run(e[0],1.15);seg.push([T,T+HOLD,y,y,i]);T+=HOLD;});run(2030,1.15);run(Y1,.8);}
+const DUR=T+4;
+function at(t){if(t<=1.5)return {yr:Y0,ev:-1,era:0,k:0};let done=0;for(const s of seg){if(t<s[1])return {yr:lerp(s[2],s[3],(t-s[0])/(s[1]-s[0])),ev:s[4],era:done,k:s[4]>=0?prog(t,s[0]+1.2,1.7):0,u:t-s[0]};if(s[4]>=0)done++;}return {yr:Y1,ev:-1,era:done,k:0};}
+const RC=new Map();
+function ranks(era,y){const key=era+'_'+y;if(RC.has(key))return RC.get(key);const tot=totals(era,y),a=NAMES.map((_,i)=>i).filter(i=>ERA[era][i]<0).sort((p,q)=>tot[q]-tot[p]),r=Array(N).fill(0);
+ a.forEach((i,k)=>r[i]=k);ERA[era].forEach((p,i)=>{if(p>=0)r[i]=r[p];});RC.set(key,r);return r;}
+function totals(era,y){const v=NAMES.map((_,i)=>val(i,y)),s=v.slice();ERA[era].forEach((p,i)=>{if(p>=0)s[p]+=v[i];});return s;}
+function layout(era,yr){const st=.5,q=(yr-Y0)/st,k=Math.floor(q),A=ranks(era,Y0+k*st),B=ranks(era,Y0+(k+1)*st),e=ease((q-k-.35)/.65);
+ const v=NAMES.map((_,i)=>val(i,yr)),tot=totals(era,yr),off=Array(N).fill(0),acc=v.slice();ERA[era].forEach((p,i)=>{if(p>=0){off[i]=acc[p];acc[p]+=v[i];}});
+ return {v,tot,off,row:A.map((a,i)=>lerp(a,B[i],e)),root:ERA[era].map(p=>p<0?1:0),n:ERA[era].filter(p=>p<0).length,mx:Math.max(...tot.filter((_,i)=>ERA[era][i]<0))};}
+const mix=(a,b,k)=>a.map((v,i)=>lerp(v,b[i],k));
+const fmt=v=>Math.round(v).toString().replace(/\B(?=(\d{3})+(?!\d))/g,' ');
+const TOP=590,HT=800,BX=330,BMAX=440,isC=n=>n.endsWith('қ.');
+const hex=h=>[1,3,5].map(i=>parseInt(h.slice(i,i+2),16)),col=(a,b,k)=>{const p=hex(a),q=hex(b);return `rgb(${p.map((v,i)=>Math.round(lerp(v,q[i],k)))})`;};
+const NAVY='#14305E',ORG='#D9692F',HI='#F5B52E';
+function flagCircle(cx,cy,r){const z=r/172;x.save();x.beginPath();x.arc(cx,cy,r,0,7);x.clip();x.drawImage(FL,cx-345.8*z,cy-246*z,640*z,480*z);x.restore();x.strokeStyle='#fff';x.lineWidth=2.5;x.beginPath();x.arc(cx,cy,r,0,7);x.stroke();}
+function aisha(cx,by){x.save();x.translate(cx,by);
+ x.fillStyle='#8FA3BF';x.fillRect(-95,-8,190,10);x.fillStyle='#D98E5F';x.fillRect(-72,-128,144,120);
+ x.strokeStyle='#B96A3E';x.lineWidth=2;for(let i=0;i<9;i++)for(let j=0;j<7;j++){const a=-72+i*16+8,b=-122+j*16+8;x.beginPath();x.moveTo(a,b-6);x.lineTo(a+6,b);x.lineTo(a,b+6);x.lineTo(a-6,b);x.closePath();x.stroke();}
+ x.fillStyle='#C97A4B';for(const X of [-80,62]){x.beginPath();x.roundRect(X,-138,18,130,6);x.fill();}
+ x.fillStyle='#8A4B2A';x.beginPath();x.moveTo(-26,-8);x.lineTo(-26,-70);x.quadraticCurveTo(-22,-98,0,-108);x.quadraticCurveTo(22,-98,26,-70);x.lineTo(26,-8);x.fill();
+ x.fillStyle='#C97A4B';x.fillRect(-44,-150,88,22);x.fillStyle='#E3A57A';x.beginPath();x.moveTo(-46,-150);x.lineTo(0,-236);x.lineTo(46,-150);x.fill();
+ x.strokeStyle='#B96A3E';for(const X of [-30,-15,0,15,30]){x.beginPath();x.moveTo(X,-150);x.lineTo(0,-236);x.stroke();}x.restore();}
+let KK=1;
+function draw(t){
+ const {yr,ev,era,k,u}=at(t);KK=ev>=0?k:1;let L=layout(era,yr);
+ if(ev>=0){const M=layout(era+1,yr);L={v:L.v,tot:L.tot.map((a,i)=>lerp(a,M.tot[i],M.tot[i]>a?clamp(k*5-4):clamp(k*5))),off:mix(L.off,M.off,k),row:mix(L.row,M.row,k),root:mix(L.root,M.root,k),n:lerp(L.n,M.n,k),mx:lerp(L.mx,M.mx,k)};}
+ const glow=ev>=0?Math.min(prog(u,.1,.5),1-prog(u,HOLD-.6,.6)):0;
+ x.fillStyle='#C9D7E6';x.fillRect(0,0,1080,1920);
+ // үлкен ту
+ x.save();x.shadowColor='rgba(0,0,0,.3)';x.shadowBlur=16;x.shadowOffsetY=5;x.fillStyle='#00abc2';x.fillRect(70,150,227,170);x.restore();x.drawImage(FL,70,150,227,170);
+ const nm='Жамбыл облысы',fl=0;
+ x.textAlign='center';x.font='900 50px M';if(fl>0){const tw=x.measureText(nm).width;x.fillStyle='rgba(240,160,75,'+.9*fl+')';x.beginPath();x.roundRect(540-tw/2-18,350,tw+36,64,14);x.fill();}
+ x.fillStyle='#111';x.fillText(nm,540,400);x.font='900 44px M';x.fillText('аудандар мен қала 1992–2100',540,462);
+ x.font='700 24px M';x.textAlign='left';[[NAVY,'аудан',450],[ORG,'қала',610]].forEach(([c,s,X])=>{x.fillStyle=c;x.beginPath();x.roundRect(X-34,506,24,24,5);x.fill();x.fillStyle='#222';x.fillText(s,X,527);});
+ const sc=BMAX/L.mx,step=[20000,25000,50000,100000,200000,250000,500000].find(s=>L.mx/s<=4.2)||1e6,ROW=HT/L.n;
+ x.font='700 15px M';x.textAlign='center';for(let v=0;v<=L.mx;v+=step){const X=BX+v*sc;x.fillStyle='#333';x.fillText(fmt(v),X,TOP-12);x.fillStyle='rgba(20,48,94,.12)';x.fillRect(X-1,TOP-4,2,HT);}
+ aisha(935,1385);
+ // бағаналар: алдымен негізгі, сосын қосылған бөліктер
+ const kids=ev>=0?EV[ev][3].map(n=>ID[n]):[],main=ev>=0?[...EV[ev][3],...EV[ev][4]].map(n=>ID[n]):[],dim=i=>ev>=0&&!main.includes(i)?1-.75*glow:1,pr=i=>kids.includes(i)?2:main.includes(i)?1:0,order=NAMES.map((_,i)=>i).sort((a,b)=>pr(a)-pr(b));
+ for(const i of order){const Y=TOP+L.row[i]*ROW,own=isC(NAMES[i])?ORG:NAVY;
+  let par=ERA[era][i];if(ev>=0&&k>.5)par=ERA[era+1][i];const bc=par>=0&&isC(NAMES[par])?ORG:own;
+  x.globalAlpha=ERA[era][i]>=0&&!main.includes(i)?dim(ERA[era][i]):dim(i);x.fillStyle=kids.includes(i)?col(bc,HI,glow):bc;x.fillRect(BX+L.off[i]*sc-.5,Y+6,Math.max(4,L.v[i]*sc)+.5,ROW-12);x.globalAlpha=1;}
+ for(const i of order){const kid=kids.includes(i),a=kid?(L.root[i]>.98?1:L.root[i]<.02?0:L.root[i]>.9?(L.root[i]-.9)*10:0):L.root[i];if(a<.02)continue;const Y=TOP+L.row[i]*ROW,m=Y+ROW/2;x.globalAlpha=(kid?a:a<1?clamp(a*2-1):1)*dim(i);
+  const [n,ch]=nameAt(NAMES[i],yr),f=ch?1-clamp((yr-ch)/1.5):0,s0=SUB[era][NAMES[i]],s1=ev>=0?SUB[era+1][NAMES[i]]:s0,sub=k<.5?s0:s1,sa=ev>=0&&s0!==s1?Math.abs(k*2-1):1;
+  x.textAlign='right';x.font='700 32px M';if(f>0){x.fillStyle='rgba(240,160,75,'+.85*f+')';const tw=x.measureText(n).width;x.beginPath();x.roundRect(BX-20-tw,Y+14,tw+16,ROW-28,8);x.fill();}
+  x.fillStyle='#111';x.fillText(n,BX-12,m+(sub?1:11));if(sub){const g=x.globalAlpha;x.globalAlpha=g*sa;x.font='700 16px M';x.fillStyle='#A8481A';x.fillText(sub,BX-12,m+20);x.globalAlpha=g;}
+  let tot=L.tot[i];const r=Math.min(35,ROW/2-1),e=Math.max(BX+tot*sc,BX+r-2);flagCircle(e+4,m,r);
+  x.fillStyle='#111';x.font='700 32px M';x.textAlign='left';x.fillText(fmt(tot),e+r+14,m+11);x.globalAlpha=1;}
+ // қозғалған ауданның аты бағананың өз ішінде
+ if(ev===3&&k>0&&k<1){const i=ID['ЖБөлік'],w=L.v[i]*sc;x.globalAlpha=Math.min(clamp(k*12),clamp((1-k)*12));x.fillStyle='#111';x.font='900 28px M';x.textAlign='left';x.fillText('14 елді мекен',BX+L.off[i]*sc+w+8,TOP+(L.row[i]+.5)*ROW+10);x.globalAlpha=1;}
+ // төменгі блок
+ x.fillStyle='rgba(255,255,255,.22)';x.beginPath();x.roundRect(90,1410,900,290,18);x.fill();x.textAlign='center';
+ const all=L.v.reduce((a,b)=>a+b,0);if(glow<1){x.globalAlpha=1-glow;x.fillStyle='#14305E';x.font='700 34px M';x.fillText('Облыс халқы: '+fmt(all),540,1475);}
+ x.globalAlpha=1;x.fillStyle='#111';x.font='900 '+lerp(170,120,glow)+'px M';x.fillText(String(Math.floor(yr+1e-6)),540,lerp(1645,1680,glow));
+ const bj=prog(yr,2026.3,.8);if(bj>0){x.globalAlpha=bj;x.fillStyle='#C94F1C';x.font='900 32px M';x.fillText('БОЛЖАМ',540,1688);x.globalAlpha=1;}
+ if(glow>0){x.globalAlpha=glow;x.fillStyle='#14305E';x.beginPath();x.roundRect(90,1400,900,176,18);x.fill();x.fillStyle=HI;x.font='900 34px M';x.fillText(EV[ev][1],540,1450);x.fillStyle='#fff';x.font='700 32px M';EV[ev][2].forEach((s,i)=>x.fillText(s,540,1500+i*46));
+  x.fillStyle='#fff';x.globalAlpha=1;}
+ x.fillStyle='rgba(30,40,60,.7)';x.font='700 20px M';x.fillText(yr>2026?'Болжам: авторлық есеп, ресми емес':yr<1999?'1992–1998: шамамен алынған сандар':'Дерек: санақ пен ресми статистика; аралық жылдар есептелді',540,1735);
+}
+window.DBG={at,seg,totals,NAMES};
+start({dur:DUR,fps:30,draw});
+</script>
