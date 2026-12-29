@@ -1,0 +1,126 @@
+<!doctype html><html lang="kk"><meta charset="utf-8"><meta name="viewport" content="width=device-width"><link rel="stylesheet" href="../lib/base.css">
+<body><canvas id="c" width="1080" height="1920"></canvas>
+<script type="module">
+import {start,prog,ease,lerp,clamp} from '../lib/mult.js';
+await Promise.all(['900 40px M','700 40px M'].map(f=>document.fonts.load(f)));
+const x=document.getElementById('c').getContext('2d');x.imageSmoothingQuality='high';
+const FL=new Image();FL.src='../lib/kz.svg';await FL.decode();
+// РЕСМИ САНДАР. Әр қатар: 1989 (санақ, қазіргі шекарамен), 1999 (санақ), 2000…2026 (Ұлттық статистика бюросы, жыл басына).
+const RAW={
+'Ақтөбе қ.':[280032,281638,277508,272654,273805,276660,280290,286196,292095,299575,306696,390953,395519,408836,415811,420606,428065,439347,450001,461796,477052,487994,500757,513004,549381,559934,570475,584723,598683],
+'Мұғалжар':[70928,63812,63452,62887,62497,62507,63024,63991,64688,65498,65711,61989,62534,62773,63351,64559,65652,66584,67242,67346,67117,67416,67209,67343,65240,65499,65783,64925,63309],
+'Хромтау':[52189,43814,43876,43777,43386,42909,42562,42140,41984,42033,42258,39737,39984,40191,40582,41338,41664,41750,41923,42258,42425,42951,43375,43588,46158,46320,46597,46656,46025],
+'Алға':[42229,37004,37023,36801,36919,37316,37919,38877,40143,41165,42776,38507,39095,38993,38873,38959,39664,40290,40369,40202,40149,40476,40817,41165,43033,43350,43714,43680,43086],
+'Шалқар':[54512,46697,46744,46643,46361,46151,46109,45912,45891,46033,46155,44157,44573,44713,44895,45510,46029,46472,46572,46392,45944,45996,45815,45724,42562,42574,42362,41988,41116],
+'Темір':[37671,35946,36153,36119,35989,35844,35970,36114,36407,36520,36598,34324,34828,35187,35727,36551,37135,37480,37627,37860,37625,37740,37888,37876,35677,35782,35761,35053,34148],
+'Мәртөк':[35215,31084,30921,30473,30155,29927,30144,30694,31380,31383,31360,29813,29777,29432,29595,29654,31099,30850,30625,30435,30089,29980,29833,29804,29533,29607,29717,29467,29125],
+'Байғанин':[27397,24652,24757,24744,24565,24253,24097,23888,23908,23924,23935,22054,22204,22386,22616,22806,22951,22900,23123,22956,22723,22809,22819,23019,22732,22891,22940,22691,22286],
+'Әйтеке би':[39482,34628,34327,33908,33525,33039,32734,32450,32196,31860,31390,25746,25769,25602,25482,25719,26014,26222,26512,26020,25115,24895,24360,24190,20869,20786,20632,20181,19522],
+'Қобда':[36865,27636,27362,26854,26109,25429,24932,24380,24068,23648,23331,19620,19454,19361,19322,19454,19597,19390,19337,19089,18634,18623,18352,18286,16036,15980,15974,15711,15378],
+'Ойыл':[21778,20865,20872,20871,20722,20480,20193,20131,20004,19996,19858,18654,18579,18560,18676,18912,18958,18984,19039,18936,18683,18651,18487,18535,16085,16087,16088,15557,15072],
+'Қарғалы':[22954,19172,18940,18730,18465,18333,18330,18422,18496,18314,18076,16832,16715,16678,16562,16743,16958,17064,17189,17258,17118,17107,16992,16898,15465,15374,15433,15182,14875],
+'Ырғыз':[16743,15610,15780,15770,15668,15530,15508,15412,15438,15505,15516,14396,14560,14789,14898,15060,15199,15224,15249,15131,15037,14999,14947,14901,13979,13975,13929,13710,13345],
+'Исатай':null,'Қарабұтақ':null,'ҚБ2':null,'ЕскіМұғалжар':null,'АҚ1':null,'АҚ2':null,'АҚ3':null,'АҚ4':null};
+const TOT=[682558,677715,670231,668166,668378,671812,678607,686698,695454,703660,756254,763055,776942,785824,795288,808389,821945,834181,845034,857081,869066,881096,893785,916750,928159,939405,949524,955970]; // облыс, 1999…2026
+const OBL=[753000,740400,735800,734800,720700,711700,705300,694600,...TOT]; // облыс, 1991…1998, мың адам (1991 — КСРО жинағы, 1992–1998 — статистика бюросы)
+const NAMES=Object.keys(RAW),N=NAMES.length,ID=Object.fromEntries(NAMES.map((n,i)=>[n,i]));
+// 1997 жылға дейін жеке болған бөліктер: [қазіргі ауданы, 1989 жылғы саны]. Көрсетілетін 1989 жылғы аудан сандары санақпен дәл; бір ауданның бірнеше жерге бөлінген үлесі — баға (экранда жазылмайды).
+const PIECE={"Исатай": ["Қобда", 14746], "Қарабұтақ": ["Әйтеке би", 15000], "ҚБ2": ["Хромтау", 4718], "ЕскіМұғалжар": ["Мұғалжар", 29934], "АҚ1": ["Ақтөбе қ.", 26500], "АҚ2": ["Алға", 3000], "АҚ3": ["Қарғалы", 2500], "АҚ4": ["Мәртөк", 3499]};
+for(const v of Object.values(PIECE))v[1]/=RAW[v[0]][0];
+const REST=Object.fromEntries(NAMES.map(n=>[n,1]));for(const [p,q] of Object.values(PIECE))REST[p]-=q;
+const PT=NAMES.map(n=>RAW[n]);
+function raw(i,yr){const P=PT[i];
+ if(yr>2026){const a=yr-2026,r0=Math.log(P[28]/P[24])/4,ri=NAMES[i]==='Ақтөбе қ.'?.005:.003;return P[28]*Math.exp(ri*a+(r0-ri)*15*(1-Math.exp(-a/15)));}
+ if(yr<1999)return P[0]*Math.pow(P[1]/P[0],(yr-1989)/10);
+ const k=Math.min(26,Math.floor(yr-1999));return lerp(P[1+k],P[2+k],yr-1999-k);}
+// Жыл бойы ресми сан тұрады, келесі жылға жыл соңында ауысады
+const step=yr=>yr<2027?clamp((yr-Math.floor(yr)-.2)/.8):clamp((yr-Math.floor(yr)-.2)/.8);
+const warp=yr=>yr; // сан үздіксіз жүреді; жыл басталған сәтте ресми санға дәл тең
+// Болжам: облыс қосындысы «Орта Азия облыстары» видеосындағы жолмен өсіп, 2100 жылы дәл сондағы 1751817-ға жетеді; аудандарға үлесі бойынша бөлінеді.
+const R26=955970,G=a=>Math.exp(.004*a+.009*40*(1-Math.exp(-a/40))),FIX=962000/R26,SC=new Map();
+function scale(yr){if(yr<=2026)return 1;let v=SC.get(yr);if(v===undefined){let q=0;for(let i=0;i<13;i++)q+=raw(i,yr);const a=yr-2026;v=R26*G(a)*Math.pow(FIX,a/74)/q;SC.set(yr,v);}return v;}
+function base(i,yr){return raw(i,yr)*scale(yr);}
+// 1991–1998: аудандардың ресми саны жоқ. 1989 және 1999 жылғы санақ арасымен есептеліп, қосындысы облыстың ресми санына дәл келтіріледі (экранда «шамамен» деп жазылады).
+const F90=new Map();
+function city90(yr){return 265300*Math.pow(RAW['Ақтөбе қ.'][1]*REST['Ақтөбе қ.']/265300,(yr-1991)/8);}
+function f90(yr){let v=F90.get(yr);if(v===undefined){let q=0;for(let i=0;i<13;i++)q+=raw(i,yr)*(i===0?1-REST['Ақтөбе қ.']:1);const k=Math.floor(yr-1991);v=(lerp(OBL[k],OBL[k+1],yr-1991-k)-city90(yr))/q;F90.set(yr,v);}return v;}
+function val(i,yr){const n=NAMES[i],p=PIECE[n];if(yr<1999)return i===0?city90(yr):(p?raw(ID[p[0]],yr)*p[1]:raw(i,yr)*REST[n])*f90(yr);return p?base(ID[p[0]],yr)*p[1]:base(i,yr)*REST[n];}
+const E0={'ҚБ2':'Қарабұтақ','АҚ2':'АҚ1','АҚ3':'АҚ1','АҚ4':'АҚ1'},E1={...E0,'Исатай':'Қобда'},E2={...E1,'Қарабұтақ':'Әйтеке би','ҚБ2':'Хромтау'},E3={...E2,'ЕскіМұғалжар':'Мұғалжар'},E4={...E3,'АҚ1':'Ақтөбе қ.','АҚ2':'Алға','АҚ3':'Қарғалы','АҚ4':'Мәртөк'};
+const ERA=[E0,E0,E0,E1,E2,E3,E4].map(m=>NAMES.map(n=>m[n]===undefined?-1:ID[m[n]]));
+const SUB=ERA.map((_,i)=>i>=6?{'Ақтөбе қ.':'ауылдарымен бірге'}:{});
+const EV=[[1993.34,'1993 жылғы 4 мамыр: АТАУЫ ӨЗГЕРДІ',['Новороссийск ауданы → Хромтау','Қарабұтақ ауданы → Әйтеке би'],['Хромтау','Қарабұтақ','ҚБ2'],[]],
+ [1993.77,'1993 жылғы 7 қазан: АТАУЫ ӨЗГЕРДІ',['Комсомол ауданы','Бөгеткөл деп аталды'],['Әйтеке би'],[]],
+ [1997.23,'1997 жылғы 25 наурыз: ҚОСЫЛДЫ',['Исатай ауданы','Қобда ауданына қосылды'],['Исатай'],['Қобда'],{'Исатай':'Исатай'}],
+ [1997.46,'1997 жылғы 17 маусым: ҚОСЫЛДЫ',['Ескі Әйтеке би Бөгеткөл мен Хромтауға қосылды,','Бөгеткөл енді Әйтеке би деп аталды'],['Қарабұтақ','ҚБ2'],['Әйтеке би','Хромтау'],{'Қарабұтақ':'Ескі Әйтеке би'}],
+ [1997.64,'1997 жылғы 17 маусым: БІРІКТІ',['Мұғалжар мен Октябрь аудандары бірігіп,','Мұғалжар ауданы болды'],['ЕскіМұғалжар'],['Мұғалжар'],{'ЕскіМұғалжар':'Мұғалжар'}],
+ [1997.82,'1997 жылғы 17 маусым: БӨЛІНДІ',['Ақтөбе ауданы қала мен 3 ауданға бөлінді,','Ленин ауданы Қарғалы деп аталды'],['АҚ1','АҚ2','АҚ3','АҚ4'],['Ақтөбе қ.','Алға','Қарғалы','Мәртөк'],{'АҚ1':'Ақтөбе ауданы'}]];
+const HIST={'Хромтау':[[0,'Новороссийск'],[1993.34,'Хромтау']],'Қарабұтақ':[[0,'Қарабұтақ'],[1993.34,'Әйтеке би']],'Әйтеке би':[[0,'Комсомол'],[1993.77,'Бөгеткөл'],[1997.46,'Әйтеке би']],
+'Мұғалжар':[[0,'Октябрь'],[1997.64,'Мұғалжар']],'ЕскіМұғалжар':[[0,'Мұғалжар']],'АҚ1':[[0,'Ақтөбе ауд.']],'Қарғалы':[[0,'Ленин'],[1997.82,'Қарғалы']]};
+function nameAt(n,yr){const h=HIST[n];if(!h)return [n,0];let a=h[0];for(const b of h)if(yr>=b[0]&&(b[0]!==CUR||KK>=.5))a=b;return [a[1],a[0]];}
+// Уақыт → жыл (оқиғада тоқтайды)
+const Y0=1991,Y1=2100,HOLD=1.9,T0=1.5,seg=[];let T=T0;{let y=Y0;const run=(to,per)=>{seg.push([T,T+(to-y)*per,y,to,-1]);T+=(to-y)*per;y=to;};
+ EV.forEach((e,i)=>{run(e[0],.85);seg.push([T,T+HOLD,y,y+.18,i]);y+=.18;T+=HOLD;});run(1999,.85);run(2030,.85);run(Y1,.55);}
+const DUR=T+3;
+function at(t){if(t<=T0)return {yr:Y0,ev:-1,era:0,k:0};let done=0;for(const s of seg){if(t<s[1])return {yr:lerp(s[2],s[3],(t-s[0])/(s[1]-s[0])),ev:s[4],era:done,k:s[4]>=0?prog(t,s[0]+.35,1.2):0,u:t-s[0]};if(s[4]>=0)done++;}return {yr:Y1,ev:-1,era:done,k:0};}
+const RC=new Map();
+function ranks(era,y){const key=era+'_'+y;if(RC.has(key))return RC.get(key);const tot=totals(era,y),a=NAMES.map((_,i)=>i).filter(i=>ERA[era][i]<0).sort((p,q)=>tot[q]-tot[p]),r=Array(N).fill(0);
+ a.forEach((i,k)=>r[i]=k);ERA[era].forEach((p,i)=>{if(p>=0)r[i]=r[p];});RC.set(key,r);return r;}
+function totals(era,y){const v=NAMES.map((_,i)=>val(i,y)),s=v.slice();ERA[era].forEach((p,i)=>{if(p>=0)s[p]+=v[i];});return s;}
+function layout(era,yr){const k=Math.floor(yr+1e-9),A=ranks(era,k),B=ranks(era,Math.min(Y1,k+1)),e=ease(step(yr+1e-9)),yw=warp(yr);
+ const v=NAMES.map((_,i)=>val(i,yw)),tot=totals(era,yw),off=Array(N).fill(0),acc=v.slice();ERA[era].forEach((p,i)=>{if(p>=0){off[i]=acc[p];acc[p]+=v[i];}});
+ return {v,tot,off,row:A.map((a,i)=>lerp(a,B[i],e)),root:ERA[era].map(p=>p<0?1:0),n:ERA[era].filter(p=>p<0).length,mx:Math.max(...tot.filter((_,i)=>ERA[era][i]<0))};}
+const mix=(a,b,k)=>a.map((v,i)=>lerp(v,b[i],k));
+const fmt=v=>Math.round(v).toString().replace(/\B(?=(\d{3})+(?!\d))/g,' ');
+const TOP=590,HT=800,BX=330,BMAX=440,isC=n=>n.endsWith('қ.');
+const hex=h=>[1,3,5].map(i=>parseInt(h.slice(i,i+2),16)),col=(a,b,k)=>{const p=hex(a),q=hex(b);return `rgb(${p.map((v,i)=>Math.round(lerp(v,q[i],k)))})`;};
+const NAVY='#14305E',ORG='#D9692F',HI='#F5B52E';
+function flagCircle(cx,cy,r){const z=r/172;x.save();x.beginPath();x.arc(cx,cy,r,0,7);x.clip();x.drawImage(FL,cx-345.8*z,cy-246*z,640*z,480*z);x.restore();x.strokeStyle='#fff';x.lineWidth=2.5;x.beginPath();x.arc(cx,cy,r,0,7);x.stroke();}
+function mosque(cx,by){x.save();x.translate(cx,by);
+ x.fillStyle='#8FA3BF';x.fillRect(-105,-8,210,10);
+ for(const X of [-84,84]){x.fillStyle='#F4F6FA';x.fillRect(X-8,-190,16,182);x.fillStyle='#D5DEEA';x.fillRect(X-12,-140,24,7);x.fillRect(X-12,-196,24,8);x.fillStyle='#E0A92E';x.beginPath();x.moveTo(X-9,-196);x.quadraticCurveTo(X-9,-214,X,-236);x.quadraticCurveTo(X+9,-214,X+9,-196);x.fill();}
+ x.fillStyle='#F4F6FA';x.fillRect(-66,-92,132,84);x.fillStyle='#D5DEEA';x.fillRect(-70,-98,140,8);x.fillStyle='#F4F6FA';x.fillRect(-38,-116,76,18);
+ x.fillStyle='#E0A92E';x.beginPath();x.moveTo(-40,-116);x.bezierCurveTo(-54,-160,-14,-172,0,-196);x.bezierCurveTo(14,-172,54,-160,40,-116);x.fill();
+ for(const X of [-54,54]){x.beginPath();x.moveTo(X-13,-98);x.bezierCurveTo(X-17,-114,X-4,-118,X,-128);x.bezierCurveTo(X+4,-118,X+17,-114,X+13,-98);x.fill();}
+ x.fillStyle='#14305E';for(const [X,w,h] of [[0,17,58],[-46,9,40],[46,9,40]]){x.beginPath();x.moveTo(X-w,-8);x.lineTo(X-w,-8-h+w);x.quadraticCurveTo(X-w,-8-h,X,-16-h);x.quadraticCurveTo(X+w,-8-h,X+w,-8-h+w);x.lineTo(X+w,-8);x.fill();}
+ x.restore();}
+let KK=1,CUR=0;
+function draw(t){
+ const {yr,ev,era,k,u}=at(t);KK=ev>=0?k:1;CUR=ev>=0?EV[ev][0]:0;let L=layout(era,yr);
+ if(ev>=0){const M=layout(era+1,yr);L={v:L.v,tot:L.tot.map((a,i)=>lerp(a,M.tot[i],M.tot[i]>a?clamp(k*5-4):clamp(k*5))),off:mix(L.off,M.off,k),row:mix(L.row,M.row,k),root:mix(L.root,M.root,k),n:lerp(L.n,M.n,k),mx:lerp(L.mx,M.mx,k)};}
+ const Yn=Math.floor(yr+1e-6),NUM=L.tot,na=1;
+ const glow=ev>=0?Math.min(prog(u,0,.3),1-prog(u,HOLD-.35,.35)):0;
+ x.fillStyle='#C9D7E6';x.fillRect(0,0,1080,1920);
+ // үлкен ту
+ x.save();x.shadowColor='rgba(0,0,0,.3)';x.shadowBlur=16;x.shadowOffsetY=5;x.fillStyle='#00abc2';x.fillRect(70,150,227,170);x.restore();x.drawImage(FL,70,150,227,170);
+ const nm='Ақтөбе облысы',fl=0;
+ x.textAlign='center';x.font='900 50px M';if(fl>0){const tw=x.measureText(nm).width;x.fillStyle='rgba(240,160,75,'+.9*fl+')';x.beginPath();x.roundRect(540-tw/2-18,350,tw+36,64,14);x.fill();}
+ x.fillStyle='#111';x.fillText(nm,540,400);x.font='900 44px M';x.fillText('аудандар мен қала 1991–2100',540,462);
+ x.font='700 24px M';x.textAlign='left';[[NAVY,'аудан',450],[ORG,'қала',610]].forEach(([c,s,X])=>{x.fillStyle=c;x.beginPath();x.roundRect(X-34,506,24,24,5);x.fill();x.fillStyle='#222';x.fillText(s,X,527);});
+ const sc=BMAX/L.mx,step=[20000,25000,50000,100000,200000,250000,500000].find(s=>L.mx/s<=4.2)||1e6,ROW=HT/L.n;
+ x.font='700 15px M';x.textAlign='center';for(let v=0;v<=L.mx;v+=step){const X=BX+v*sc;x.fillStyle='#333';x.fillText(fmt(v),X,TOP-12);x.fillStyle='rgba(20,48,94,.12)';x.fillRect(X-1,TOP-4,2,HT);}
+ mosque(930,1385);
+ // бағаналар: алдымен негізгі, сосын қосылған бөліктер
+ const kids=ev>=0?EV[ev][3].map(n=>ID[n]):[],main=ev>=0?[...EV[ev][3],...EV[ev][4]].map(n=>ID[n]):[],dim=i=>ev>=0&&!main.includes(i)?1-.35*glow:1,pr=i=>kids.includes(i)?2:main.includes(i)?1:0,order=NAMES.map((_,i)=>i).sort((a,b)=>pr(a)-pr(b));
+ for(const i of order){const Y=TOP+L.row[i]*ROW,own=isC(NAMES[i])?ORG:NAVY;
+  let par=ERA[era][i];if(ev>=0&&k>.5)par=ERA[era+1][i];const bc=par>=0&&isC(NAMES[par])?ORG:own;
+  x.globalAlpha=ERA[era][i]>=0&&!main.includes(i)?dim(ERA[era][i]):dim(i);x.fillStyle=kids.includes(i)?col(bc,HI,glow):bc;x.fillRect(BX+L.off[i]*sc-.5,Y+6,Math.max(4,L.v[i]*sc)+.5,ROW-12);x.globalAlpha=1;}
+ for(const i of order){const kid=kids.includes(i),a=kid?(L.root[i]>.98?1:L.root[i]<.02?0:L.root[i]>.9?(L.root[i]-.9)*10:0):L.root[i];if(a<.02)continue;const Y=TOP+L.row[i]*ROW,m=Y+ROW/2;x.globalAlpha=(kid?a:a<1?clamp(a*2-1):1)*dim(i);
+  const [n,ch]=nameAt(NAMES[i],yr),f=ch?1-clamp((yr-ch)/1.5):0,s0=SUB[era][NAMES[i]],s1=ev>=0?SUB[era+1][NAMES[i]]:s0,sub=k<.5?s0:s1,sa=ev>=0&&s0!==s1?Math.abs(k*2-1):1;
+  x.textAlign='right';x.font='700 32px M';if(f>0){x.fillStyle='rgba(240,160,75,'+.85*f+')';const tw=x.measureText(n).width;x.beginPath();x.roundRect(BX-20-tw,Y+14,tw+16,ROW-28,8);x.fill();}
+  x.fillStyle='#111';x.fillText(n,BX-12,m+(sub?1:11));if(sub){const g=x.globalAlpha;x.globalAlpha=g*sa;x.font='700 19px M';x.fillStyle='#A8481A';x.fillText(sub,BX-12,m+20);x.globalAlpha=g;}
+  const tot=L.tot[i];const r=Math.min(35,ROW/2-1),e=Math.max(BX+tot*sc,BX+r-2);flagCircle(e+4,m,r);
+  x.fillStyle='#111';x.font='700 32px M';x.textAlign='left';const g0=x.globalAlpha;x.globalAlpha=g0*na;if(na>0)x.fillText(fmt(NUM[i]),e+r+14,m+11);x.globalAlpha=g0;x.globalAlpha=1;}
+ // қозғалған ауданның аты бағананың өз ішінде
+ if(ev>=0&&EV[ev][5]&&k>0&&k<1)for(const [n,lb] of Object.entries(EV[ev][5])){const i=ID[n],w=L.v[i]*sc;x.globalAlpha=Math.min(clamp(k*12),clamp((1-k)*12));x.fillStyle='#111';x.font='900 26px M';x.textAlign='left';x.fillText(lb,BX+L.off[i]*sc+w+8,TOP+(L.row[i]+.5)*ROW+10);x.globalAlpha=1;}
+ // төменгі блок
+ x.fillStyle='rgba(255,255,255,.22)';x.beginPath();x.roundRect(90,1410,900,290,18);x.fill();x.textAlign='center';
+ const all=L.v.reduce((a,b)=>a+b,0);if(glow<1){x.globalAlpha=1-glow;x.fillStyle='#14305E';x.font='700 34px M';x.fillText('Облыс халқы: '+fmt(yr<2026?lerp(OBL[Yn-1991],OBL[Yn-1990],yr-Yn):all),540,1475);}
+ x.globalAlpha=1;x.fillStyle='#111';x.font='900 '+lerp(170,120,glow)+'px M';x.fillText(String(Math.floor(yr+1e-6)),540,lerp(1645,1680,glow));
+ const bj=prog(yr,2027,.3);if(bj>0){x.globalAlpha=bj;x.fillStyle='#C94F1C';x.font='900 32px M';x.fillText('БОЛЖАМ',540,1688);x.globalAlpha=1;}
+ if(glow>0){x.globalAlpha=glow;x.fillStyle='#14305E';x.beginPath();x.roundRect(90,1400,900,176,18);x.fill();x.fillStyle=HI;x.font='900 34px M';x.fillText(EV[ev][1],540,1450);x.fillStyle='#fff';x.font='700 32px M';EV[ev][2].forEach((s,i)=>{x.font='700 32px M';const w=x.measureText(s).width;if(w>830)x.font='700 '+Math.floor(32*830/w)+'px M';x.fillText(s,540,1500+i*46);});
+  x.fillStyle='#fff';x.globalAlpha=1;}
+ x.fillStyle='rgba(30,40,60,.7)';x.font='700 23px M';x.fillText(yr>=2027?'':yr<1999?'1991–1998: аудан сандары шамамен, облыс саны ресми':Yn===1999?'Дерек: 1999 жылғы халық санағы':'Дерек: Ұлттық статистика бюросы, жыл басына',540,1735);
+}
+window.DBG={at,seg,totals,NAMES,DUR,ERA};
+start({dur:DUR,fps:30,draw});
+</script>
