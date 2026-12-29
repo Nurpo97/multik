@@ -1,0 +1,63 @@
+<!doctype html><html lang="kk"><meta charset="utf-8"><meta name="viewport" content="width=device-width"><link rel="stylesheet" href="../lib/base.css">
+<body><canvas id="c" width="1080" height="1920"></canvas>
+<script type="module">
+import {start,prog,ease,lerp,clamp} from '../lib/mult.js';
+import {TOP,CA,WORLD} from '../lib/world_pop4.js';
+await Promise.all(['900 40px M','700 40px M'].map(f=>document.fonts.load(f)));
+const x=document.getElementById('c').getContext('2d');x.imageSmoothingQuality='high';
+const IMG={};await Promise.all([...TOP,...CA].map(async d=>{const i=new Image();i.src=d[1]==='kz'?'../lib/kz.svg':'../lib/flags/'+d[1]+'.svg';await i.decode();IMG[d[1]]=i;}));
+const Y0=1900,Y1=2100,T0=1.5,PER=.45;
+// жылдардың жүру жылдамдығы: 1926 және 1930–1937 баяуырақ (сандар оқылсын)
+const SEG=[[1900,1926,PER],[1926,1927,1],[1927,1929.9,PER],[1929.9,1937.5,1],[1937.5,2100,PER]],DUR=T0+SEG.reduce((a,s)=>a+(s[1]-s[0])*s[2],0)+3;
+const yrAt=s=>{for(const [a,b,p] of SEG){if(s<(b-a)*p)return a+s/p;s-=(b-a)*p;}return Y1;};
+// Қазақстан: 1926 және 1930–1937 жылдары дәл сан жылдың басында тұрып, сосын келесісіне жүгіреді
+const KZ=CA.find(d=>d[1]==='kz')[2],ND=yr=>yr>=1927&&yr<1930;
+const val=(d,yr)=>{const k=Math.floor(yr);return d[1]==='kz'&&(k===1926||k>=1930&&k<=1937)?lerp(KZ[k-Y0],KZ[k+1-Y0],prog(yr-k,.45,.55)):at(d[2],yr);};
+const HUN=[[1919,1926,"1919–1922: АШАРШЫЛЫҚ ЖЫЛДАРЫ"],[1930,1936.9,"1930–1933: АШАРШЫЛЫҚ, ~1,5 млн адам қаза тапты"]];
+const at=(a,yr)=>{const k=Math.min(199,Math.floor(yr-Y0));return lerp(a[k],a[k+1],yr-Y0-k);};
+const order=(L,y)=>{const r=[];L.map((d,i)=>i).sort((p,q)=>L[q][2][y-Y0]-L[p][2][y-Y0]).forEach((i,k)=>r[i]=k);return r;};
+const RT=[],RA=[];for(let y=Y0;y<=Y1;y++){RT.push(order(TOP,y));RA.push(order(CA,y));}
+const pos=(R,i,yr)=>{const k=Math.min(199,Math.floor(yr-Y0));return lerp(R[k][i],R[k+1][i],R===RA&&k>=30&&k<=37?prog(yr-Y0-k,.45,.55):ease(yr-Y0-k));};
+const fmt=v=>Math.round(v).toString().replace(/\B(?=(\d{3})+(?!\d))/g,' ');
+const NAVY='#14305E',ORG='#D9692F',BX=345,BM=430;
+function flag(f,cx,cy,r){x.save();x.beginPath();x.arc(cx,cy,r,0,7);x.clip();if(f==='kz'){const z=r/172;x.drawImage(IMG.kz,cx-345.8*z,cy-246*z,640*z,480*z);}else x.drawImage(IMG[f],cx-r,cy-r,2*r,2*r);x.restore();x.strokeStyle='#fff';x.lineWidth=2.5;x.beginPath();x.arc(cx,cy,r,0,7);x.stroke();}
+// айналып тұрған глобус
+function globe(cx,cy,r,t){x.save();x.translate(cx,cy);const g=x.createRadialGradient(-r*.35,-r*.4,r*.1,0,0,r);g.addColorStop(0,'#7FD0F0');g.addColorStop(1,'#1F6FB5');x.fillStyle=g;x.beginPath();x.arc(0,0,r,0,7);x.fill();x.save();x.clip();
+ x.strokeStyle='rgba(255,255,255,.5)';x.lineWidth=2.5;for(const l of [-50,-25,0,25,50]){const a=l*Math.PI/180;x.beginPath();x.ellipse(0,-Math.sin(a)*r,Math.cos(a)*r,Math.cos(a)*r*.12,0,0,7);x.stroke();}
+ for(let k=0;k<6;k++){const p=((k/6+t*.06)%1)*Math.PI-Math.PI/2;x.beginPath();x.ellipse(0,0,Math.abs(Math.sin(p))*r,r,0,p<0?Math.PI/2:-Math.PI/2,p<0?Math.PI*1.5:Math.PI/2);x.stroke();}
+ x.restore();x.strokeStyle='#fff';x.lineWidth=4;x.beginPath();x.arc(0,0,r,0,7);x.stroke();x.restore();}
+function bar(name,f,v,sc,Y,h,c,fs,txt){const m=Y+h/2,w=Math.max(4,v*sc);
+ x.fillStyle='#111';x.textAlign='right';x.font=`700 ${fs}px M`;x.fillText(name,BX-12,m+fs*.35);
+ x.fillStyle=c;x.fillRect(BX,Y+4,w,h-8);const r=h/2-3,e=BX+Math.max(w,r-2);flag(f,e+4,m,r);
+ x.fillStyle='#111';x.textAlign='left';x.fillText(txt||fmt(v),e+r+14,m+fs*.35);}
+const T1=508,H1=55,T2=1132,H2=52;
+function draw(t){
+ const yr=clamp(yrAt(Math.max(0,t-T0)),Y0,Y1),yi=Math.floor(yr+1e-6);
+ x.globalAlpha=1;x.fillStyle='#C9D7E6';x.fillRect(0,0,1080,1920);
+ x.textAlign='center';x.fillStyle='#111';x.font='900 54px M';x.fillText('Әлемнің ең ірі 10 елі',540,395);x.font='900 40px M';x.fillText('халық саны бойынша 1900–2100',540,450);
+ // әлемнің ондығы
+ const mx=Math.max(...TOP.map(d=>at(d[2],yr))),sc=BM/mx,st=mx>8e8?5e8:mx>5e8?2e8:1e8;
+ x.font='700 15px M';for(let v=0;v<=mx;v+=st){const X=BX+v*sc;x.fillStyle='#333';x.fillText(v?v/1e6+' млн':'0',X,T1-10);x.fillStyle='rgba(20,48,94,.12)';x.fillRect(X-1,T1-3,2,H1*10);}
+ globe(925,960,82,t);
+ for(let k=0;k<10;k++){x.fillStyle='rgba(20,48,94,.55)';x.textAlign='left';x.font='900 24px M';x.fillText(String(k+1),58,T1+k*H1+H1/2+9);}
+ x.save();x.beginPath();x.rect(0,T1-20,1080,H1*10+22);x.clip();
+ TOP.map((d,i)=>[d,pos(RT,i,yr)]).filter(p=>p[1]<10).sort((a,b)=>b[1]-a[1]).forEach(([d,p])=>{x.globalAlpha=clamp(1-(p-9));bar(d[0],d[1],at(d[2],yr),sc,T1+p*H1,H1,NAVY,28);x.globalAlpha=1;});x.restore();
+ // Орталық Азия: әлемдегі орны
+ x.fillStyle='rgba(255,255,255,.35)';x.beginPath();x.roundRect(36,1072,1008,332,20);x.fill();
+ x.fillStyle=ORG;x.font='900 30px M';x.textAlign='left';x.fillText('ОРТАЛЫҚ АЗИЯ',62,1114);const tw=x.measureText('ОРТАЛЫҚ АЗИЯ').width;
+ const hu=HUN.find(e=>yr>=e[0]&&yr<e[1]),hk=hu?Math.min(prog(yr,hu[0],.3),1-prog(yr,hu[1]-.6,.6)):0;
+ x.globalAlpha=1-hk;x.fillStyle='#14305E';x.font='700 26px M';x.fillText('әлемде нешінші орында?',62+tw+18,1113);x.globalAlpha=1;
+ if(hk>0){x.globalAlpha=hk;x.fillStyle='#A51D1D';x.beginPath();x.roundRect(36,1072,1008,56,[20,20,0,0]);x.fill();x.fillStyle='#fff';x.font='900 28px M';x.textAlign='center';x.fillText('ҚАЗАҚСТАН. '+hu[2],540,1110,940);x.globalAlpha=1;}
+ const sa=300/Math.max(...CA.map(d=>val(d,yr)));
+ CA.map((d,i)=>[d,pos(RA,i,yr)]).sort((a,b)=>b[1]-a[1]).forEach(([d,p])=>{const Y=T2+p*H2,h=H2,n=d[3][Math.round(yr)-Y0];
+  const no=d[1]==='kz'&&ND(yr);bar(d[0],d[1],val(d,yr),sa,Y,h,d[1]==='kz'&&hk>.5?'#A51D1D':ORG,26,no?'нақты дерек жоқ':0);
+  if(no)return;x.fillStyle='#14305E';x.beginPath();x.roundRect(864,Y+4,164,h-8,12);x.fill();x.fillStyle='#FFD34D';x.font='900 28px M';x.textAlign='center';x.fillText(n+'-орын',946,Y+h/2+10);});
+ // жыл
+ x.fillStyle='rgba(255,255,255,.22)';x.beginPath();x.roundRect(90,1420,900,272,18);x.fill();x.textAlign='center';
+ x.fillStyle='#14305E';x.font='700 32px M';x.fillText('Әлем халқы: '+fmt(at(WORLD,yr)),540,1470);
+ x.fillStyle='#111';x.font='900 165px M';x.fillText(String(yi),540,1630);
+ const b=prog(yr,2024,.5);if(b>0){x.globalAlpha=b;x.fillStyle='#C94F1C';x.font='900 32px M';x.fillText('БОЛЖАМ',540,1676);x.globalAlpha=1;}
+ x.fillStyle='rgba(30,40,60,.7)';x.font='700 22px M';x.fillText(yr<1950?'1900–1949: санақтар мен тарихи бағалау, шамамен, қазіргі шекарамен':yr<2024?'Дерек: БҰҰ, 195 ел салыстырылды':'БҰҰ болжамы: Қазақстанға жоғары, қалған елдерге орташа нұсқасы алынды',540,1728);
+}
+start({dur:DUR,fps:30,draw});
+</script>
