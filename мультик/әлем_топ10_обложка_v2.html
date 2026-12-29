@@ -1,0 +1,19 @@
+<!doctype html><html lang="kk"><meta charset="utf-8"><meta name="viewport" content="width=device-width"><link rel="stylesheet" href="../lib/base.css">
+<body><canvas id="c" width="1080" height="1920"></canvas>
+<script type="module">
+import {start} from '../lib/mult.js';
+await Promise.all(['900 40px M','700 40px M'].map(f=>document.fonts.load(f)));
+const x=document.getElementById('c').getContext('2d');x.imageSmoothingQuality='high';
+const B=[['Қытай','cn',620],['Үндістан','in',530],['Кеңес Одағы','su',480],['АҚШ','us',390]],IMG={};
+await Promise.all(['cn','in','us','su','kz'].map(async f=>{const i=new Image();i.src=f==='kz'?'../lib/kz.svg':'../lib/flags/'+f+'.svg';await i.decode();IMG[f]=i;}));
+function flag(f,cx,cy,r){x.save();x.beginPath();x.arc(cx,cy,r,0,7);x.clip();if(f==='kz'){const z=r/172;x.drawImage(IMG.kz,cx-345.8*z,cy-246*z,640*z,480*z);}else x.drawImage(IMG[f],cx-r,cy-r,2*r,2*r);x.restore();x.strokeStyle='#fff';x.lineWidth=5;x.beginPath();x.arc(cx,cy,r,0,7);x.stroke();}
+start({dur:1,draw(){
+ x.fillStyle='#C9D7E6';x.fillRect(0,0,1080,1920);x.textAlign='center';
+ x.fillStyle='#D9692F';x.font='900 66px M';x.fillText('ТОП 10 ЕЛ',540,430);
+ x.fillStyle='#111';x.font='900 118px M';x.fillText('ӘЛЕМ',540,560);x.fillText('ХАЛҚЫ',540,680);
+ x.fillStyle='#14305E';x.beginPath();x.roundRect(170,725,740,130,30);x.fill();x.fillStyle='#fff';x.font='900 86px M';x.fillText('1900 → 2100',540,821);
+ B.forEach(([n,f,w],i)=>{const Y=905+i*98;x.fillStyle='#14305E';x.beginPath();x.roundRect(110,Y,w,82,10);x.fill();x.fillStyle='#fff';x.textAlign='left';x.font='900 44px M';x.fillText(n,138,Y+57);flag(f,110+w,Y+41,42);x.fillStyle='#111';x.font='900 56px M';x.fillText('?',110+w+64,Y+60);});
+ flag('kz',540,1412,86);x.textAlign='center';
+ x.fillStyle='#111';x.font='900 82px M';x.fillText('Қазақстан',540,1590);x.fillText('нешінші орында?',540,1682);
+}});
+</script>
