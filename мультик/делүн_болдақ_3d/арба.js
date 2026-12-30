@@ -12,7 +12,7 @@ function rope(p,a,b,r=.025,c='#8a7350'){const A=new THREE.Vector3(...a),B=new TH
 export const WR=1.15;                                                   // доңғалақ радиусы
 function wheel(p,x,z){const w=grp(p,x,WR,z),wd='#5b3c24';add(w,new THREE.TorusGeometry(WR-.09,.09,8,36),wd,0,0,0,0,PI/2,0);add(w,cyl(.2,.2,.5,12),'#3f2917',0,0,0,0,0,PI/2);
   for(let i=0;i<10;i++){const a=i/10*PI*2;add(w,box(.07,WR-.2,.09),wd,0,C(a)*(WR/2),S(a)*(WR/2),a);}return w;}
-function yurt(p){ // R=2.7 м
+export function yurt(p){ // R=2.7 м
   const R=2.7,H=1.75,felt=M('#d9ccb2'),red='#8d3026',gold='#c9973f';add(p,cyl(R,R*1.02,H,40),felt,0,H/2);
   const pts=[[R*1.06,-.05],[R*.98,.22],[R*.72,.72],[R*.42,1.16],[.62,1.38],[.56,1.42]].map(a=>new THREE.Vector2(...a));add(p,new THREE.LatheGeometry(pts,40),M('#cfc1a5',{side:THREE.DoubleSide}),0,H);
   const glowM=new THREE.MeshStandardMaterial({color:'#c8742a',emissive:'#ff8a2c',emissiveIntensity:1.0});
@@ -31,7 +31,7 @@ function ox(col,horn=1){const g=new THREE.Group(),m=M(col),d=M('#2a2019'),b=grp(
   const L=[[-.24,-.5],[.24,-.5],[-.24,.52],[.24,.52]].map(([x,z])=>{const a=grp(g,x,.84,z);add(a,cyl(.14,.1,.48),m,0,-.2);const k=grp(a,0,-.42,0);add(k,cyl(.085,.07,.4),m,0,-.18);add(k,cyl(.085,.1,.1),d,0,-.38);return [a,k];});
   g.userData.go=(s,ph,t)=>{const w=s*3.1+ph;[0,PI,PI*1.5,PI*.5].forEach((o,i)=>{L[i][0].rotation.x=S(w+o)*.36;L[i][1].rotation.x=-Math.max(0,C(w+o))*.55;});b.position.y=1.02+S(w*2)*.018;n.rotation.x=S(w*2+.6)*.05-.08;tail.rotation.z=S(t*1.7+ph)*.25;};return g;}
 
-function horse(col,mane){const g=new THREE.Group(),m=M(col),d=M(mane),b=grp(g,0,1.02,0);add(b,cap(.32,.85),m,0,0,0,PI/2);add(b,new THREE.SphereGeometry(.35,12,10),m,0,.05,.48);
+export function horse(col,mane){const g=new THREE.Group(),m=M(col),d=M(mane),b=grp(g,0,1.02,0);add(b,cap(.32,.85),m,0,0,0,PI/2);add(b,new THREE.SphereGeometry(.35,12,10),m,0,.05,.48);
   const n=grp(b,0,.16,-.62);add(n,cap(.17,.55),m,0,.3,-.2,-.7);add(n,box(.07,.72,.2),d,0,.42,-.06,-.7);const h=grp(n,0,.62,-.46);add(h,box(.2,.25,.32),m,0,0,-.02,.45);add(h,box(.15,.17,.32),m,0,-.13,-.26,.55);for(const s of [-1,1])add(h,new THREE.ConeGeometry(.045,.15,5),m,s*.07,.18,.08);
   const tail=grp(b,0,.2,.82);add(tail,cap(.07,.6),d,0,-.36,.06,-.12);
   add(b,box(.7,.05,.72),'#7d2c25',0,.33,0);add(b,box(.72,.34,.6),'#7d2c25',0,.14,0);add(b,box(.42,.12,.5),'#4a2f1c',0,.38,0);
@@ -59,7 +59,7 @@ export function makeArba(scene){
   const cols=['#4b3425','#6d4a30','#2f2723','#8a6a48','#5a3b28','#3a2c25','#77563a','#cbb898'],oxen=[],yokes=[];
   for(let r=0;r<2;r++){for(let i=0;i<4;i++){const o=ox(cols[r*4+i]);scene.add(o);oxen.push([o,7.3+r*3.7+rnd(i+r*7)*.25,(i-1.5)*1.45,rnd(i*3+r)*6.3]);}const y=new THREE.Group();scene.add(y);add(y,cyl(.075,.075,6,8),'#54371f',0,1.62,0,0,0,PI/2);for(let i=0;i<4;i++)for(const s of [-1,1])add(y,cyl(.03,.03,.7,6),'#46301d',(i-1.5)*1.45+s*.3,1.3,0);yokes.push([y,7.85+r*3.7]);}
   // салт аттылар
-  const riders=[[rider('#2f5276','#23405e',{spear:1,h:'#2b2422'}),8.0,-4.6,.4],[rider('#7a2f27','#8d3026',{h:'#8d5a34'}),-4.2,4.7,2.2]];riders.forEach(r=>{scene.add(r[0]);r[0].traverse(o=>{if(o.isMesh){o.material=o.material.clone();o.material.emissive.copy(o.material.color);o.material.emissiveIntensity=r[1]>0?.38:.16;}});}); // салт аттылар сәл жарық
+  const riders=[[rider('#2f5276','#23405e',{spear:1,h:'#2b2422'}),8.0,-5.7,.4],[rider('#7a2f27','#8d3026',{h:'#8d5a34'}),-4.2,4.7,2.2]];riders.forEach(r=>{scene.add(r[0]);r[0].traverse(o=>{if(o.isMesh){o.material=o.material.clone();o.material.emissive.copy(o.material.color);o.material.emissiveIntensity=r[1]>0?.38:.16;}});}); // салт аттылар сәл жарық
   // түтін мен шаң: жиегі жұмсақ дақтар
   const cv=document.createElement('canvas');cv.width=cv.height=128;const x=cv.getContext('2d'),gr=x.createRadialGradient(64,64,0,64,64,64);gr.addColorStop(0,'rgba(255,255,255,1)');gr.addColorStop(.4,'rgba(255,255,255,.5)');gr.addColorStop(1,'rgba(255,255,255,0)');x.fillStyle=gr;x.fillRect(0,0,128,128);const soft=new THREE.CanvasTexture(cv);
   const puff=(n,c,op)=>Array.from({length:n},()=>{const m=new THREE.Sprite(new THREE.SpriteMaterial({map:soft,color:c,transparent:true,opacity:op,depthWrite:false}));scene.add(m);return m;});

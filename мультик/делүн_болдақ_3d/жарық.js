@@ -5,7 +5,7 @@ const col=c=>new THREE.Color(c);
 export const FOG='#666a80';
 // аспан түстері: өзен де осыны шағылыстырады
 export const sky={uSun:{value:new THREE.Vector3(-.42,.075,-.9).normalize()},uLow:{value:col('#ffa95e')},uMid:{value:col('#4f6c94')},uTop:{value:col('#050f3a')},uFog:{value:col(FOG)}};
-export function makeLight(scene){
+export function makeLight(scene,wide=false){
   scene.fog=new THREE.FogExp2(FOG,.0038);
   const dome=new THREE.Mesh(new THREE.SphereGeometry(900,48,32),new THREE.ShaderMaterial({side:THREE.BackSide,depthWrite:false,uniforms:{...sky,uT:{value:0}},vertexShader:'varying vec3 d;void main(){d=position;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}',
    fragmentShader:`uniform vec3 uSun,uLow,uMid,uTop;uniform float uT;varying vec3 d;
@@ -23,6 +23,8 @@ export function makeLight(scene){
   const sg=new THREE.BufferGeometry();sg.setAttribute('position',new THREE.BufferAttribute(P,3));const stars=new THREE.Points(sg,new THREE.PointsMaterial({color:'#fff4e0',size:2.2,sizeAttenuation:false,transparent:true,opacity:.7,fog:false}));scene.add(stars);
   scene.add(new THREE.HemisphereLight('#8a88ac','#4a3a34',1.25));
   const sun=new THREE.DirectionalLight('#ff9a5c',3.0);sun.castShadow=true;sun.shadow.mapSize.set(4096,4096);Object.assign(sun.shadow.camera,{left:-34,right:34,top:22,bottom:-22,near:1,far:160});sun.shadow.bias=-.0006;sun.shadow.normalBias=.04;scene.add(sun,sun.target);
+  // wide: көлеңке бүкіл ауылға түседі (бағыты, түсі, күші сол күйі), орны қозғалмайды
+  if(wide){sun.shadow.mapSize.set(8192,4096);Object.assign(sun.shadow.camera,{left:-150,right:150,top:52,bottom:-46,near:1,far:460});sun.shadow.bias=-.00022;}
   const fill=new THREE.DirectionalLight('#8b93d6',.75);scene.add(fill,fill.target);                  // камера жақтан салқын жарық
   return {update(t,p){dome.position.set(p.x,0,p.z);stars.position.copy(dome.position);dome.material.uniforms.uT.value=t;stars.material.opacity=.45+.3*Math.min(1,t/16);
-    const d=new THREE.Vector3(-.42,.24,-.9).normalize();sun.target.position.set(p.x,p.y+1,p.z-4);sun.position.copy(sun.target.position).addScaledVector(d,70);fill.target.position.copy(sun.target.position);fill.position.set(p.x+18,p.y+22,p.z+34);}};}
+    const d=new THREE.Vector3(-.42,.24,-.9).normalize();if(wide)sun.target.position.set(0,1,-105);else sun.target.position.set(p.x,p.y+1,p.z-4);sun.position.copy(sun.target.position).addScaledVector(d,wide?230:70);fill.target.position.copy(sun.target.position);fill.position.set(p.x+18,p.y+22,p.z+34);}};}

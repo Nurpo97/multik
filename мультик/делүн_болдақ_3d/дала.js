@@ -63,13 +63,17 @@ function grass(){
     o.position.set(x,height(x,z)-.03,z);o.rotation.set((rnd(i+.13)-.5)*.5,rnd(i+.51)*6.3,(rnd(i+.93)-.5)*.5);const s=.18+rnd(i+.29)**2*.5;o.scale.set(1,s,1);o.updateMatrix();I.setMatrixAt(n,o.matrix);I.setColorAt(n,q.copy(A).lerp(B,rnd(i+.83)));n++;}
   I.count=n;I.frustumCulled=false;I.receiveShadow=true;I.userData.u=u;return I;}
 
+// ағаш пен тас орны: ауыл үйлері бұларға соқтықпауы үшін бөлек
+export const treeAt=i=>{const z=-18-rnd(i+3)*150;return {x:i%2?riverX(z)+16+rnd(i)*36:-26-rnd(i)*42,z};};
+export const rockAt=i=>{const z=15-rnd(i+40)*130,sd=rnd(i+9)>.4?1:-1;return {x:sd>0?riverX(z)-RW*(.95+rnd(i)*.35):pathX(z)-7-rnd(i)*30,z};};
+export const TREES=64,ROCKS=70;
 function trees(){ // балқарағай
   const G=new THREE.Group(),tr=new THREE.MeshStandardMaterial({color:'#3a2a20',roughness:1}),lf=['#2f4030','#3b4a30','#56502c'].map(color=>new THREE.MeshStandardMaterial({color,roughness:1,flatShading:true}));
-  for(let i=0;i<64;i++){const far=i%2,z=-18-rnd(i+3)*150,x=far?riverX(z)+16+rnd(i)*36:-26-rnd(i)*42,y=height(x,z),s=.8+rnd(i+7)*.9,T=new THREE.Group();T.position.set(x,y-.1,z);T.scale.setScalar(s);T.rotation.y=i;
+  for(let i=0;i<TREES;i++){const {x,z}=treeAt(i),y=height(x,z),s=.8+rnd(i+7)*.9,T=new THREE.Group();T.position.set(x,y-.1,z);T.scale.setScalar(s);T.rotation.y=i;
     const a=new THREE.Mesh(new THREE.CylinderGeometry(.1,.2,2.2,6),tr);a.position.y=1;T.add(a);
     for(let k=0;k<4;k++){const c=new THREE.Mesh(new THREE.ConeGeometry(1.55-k*.34,1.9,7),lf[i%3]);c.position.y=2+k*1.15;c.rotation.y=k;c.castShadow=true;T.add(c);}G.add(T);}
   const rk=new THREE.MeshStandardMaterial({color:'#7d6a56',roughness:1,flatShading:true});
-  for(let i=0;i<70;i++){const z=15-rnd(i+40)*130,sd=rnd(i+9)>.4?1:-1,x=sd>0?riverX(z)-RW*(.95+rnd(i)*.35):pathX(z)-7-rnd(i)*30,r=.15+rnd(i+5)**3*.9,m=new THREE.Mesh(new THREE.DodecahedronGeometry(r,0),rk);m.position.set(x,height(x,z)+r*.2,z);m.rotation.set(i,i*2,0);m.scale.y=.65;m.castShadow=m.receiveShadow=true;G.add(m);}
+  for(let i=0;i<ROCKS;i++){const {x,z}=rockAt(i),r=.15+rnd(i+5)**3*.9,m=new THREE.Mesh(new THREE.DodecahedronGeometry(r,0),rk);m.position.set(x,height(x,z)+r*.2,z);m.rotation.set(i,i*2,0);m.scale.y=.65;m.castShadow=m.receiveShadow=true;G.add(m);}
   return G;}
 
 export function makeDala(scene,sky){const R=river(sky),G=grass();scene.add(ground(),mountains(),R,G,trees());
