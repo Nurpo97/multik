@@ -1,0 +1,123 @@
+<!doctype html><html lang="kk"><meta charset="utf-8"><link rel="stylesheet" href="../lib/base.css">
+<style>
+body{background:#EDF3F7;color:#12233A}
+#ttl{position:absolute;left:70px;top:270px;width:780px;z-index:6}
+#ttl .k{display:inline-block;font:900 34px/1 M;color:#fff;padding:12px 22px;border-radius:12px;margin-bottom:16px}
+#ttl .h{font:900 66px/1.08 M;letter-spacing:-1px}#ttl .s{font:700 36px/1.25 M;color:#4A5D75;margin-top:10px}
+#card{position:absolute;left:70px;width:880px;top:1120px;height:320px;background:#fff;border-radius:32px;box-shadow:0 14px 40px rgba(18,35,58,.16);z-index:6;overflow:hidden}
+.st{position:absolute;inset:0;padding:30px 38px}
+.st .l{font:700 32px/1 M;color:#5B6D84}.st .v{font:900 76px/1.1 M;letter-spacing:-1px;white-space:nowrap}
+.fl{position:absolute;right:34px;top:30px;width:192px;height:auto;border-radius:12px;box-shadow:0 2px 10px rgba(0,0,0,.28)}
+.row{display:flex;align-items:center;height:53px;gap:18px;font:900 34px/1 M}
+.row img{width:64px;height:40px;object-fit:cover;border-radius:6px;box-shadow:0 1px 5px rgba(0,0,0,.3)}
+.row .n{width:250px;font-size:30px}.row .b{flex:1;height:26px}.row .b i{display:block;height:26px;border-radius:8px}.row .q{width:205px;text-align:right;white-space:nowrap}
+#sub{position:absolute;left:70px;width:880px;top:1476px;text-align:center;z-index:7}
+#sub span{display:inline-block;background:#12233A;color:#fff;font:900 54px/1.1 M;padding:16px 30px;border-radius:20px;white-space:nowrap}
+#leg{position:absolute;right:130px;top:1052px;background:rgba(255,255,255,.88);padding:12px 20px;border-radius:26px;font:700 27px/1 M;color:#33475F;z-index:6;display:flex;gap:12px;align-items:center}#leg i{width:20px;height:20px;border-radius:50%;background:#12233A}
+#btn{position:absolute;left:170px;width:680px;top:1150px;height:170px;border-radius:85px;background:#E32636;color:#fff;font:900 84px/170px M;text-align:center;z-index:9;box-shadow:0 18px 44px rgba(227,38,54,.4)}
+</style><body><canvas id="c" width="1080" height="1920"></canvas>
+<div id="ttl"></div><div id="leg"><i></i>1 нүкте = 1 миллион адам</div><div id="card"></div><div id="sub"></div><div id="btn">ТІРКЕЛУ</div>
+<script type="module">
+import {start,prog,ease,lerp,clamp,rnd} from '../lib/mult.js';
+const D='сыйымдылық/',J=f=>fetch(D+f).then(r=>r.json()),[G,SU,TL]=await Promise.all(['geo.json','su.json','timeline.json'].map(J));
+const $=i=>document.getElementById(i),c=$('c'),x=c.getContext('2d');
+const C=[['kz','Қазақстан',2724.9,20.65,'#0089B3','#CBE7F0','../lib/kz.svg'],['tm','Түрікменстан',491.2,7.6,'#E07B12','#FAE1C4','../lib/flags/tm.svg'],['uz','Өзбекстан',448.9,39.54,'#25914A','#CDEBD6','../lib/flags/uz.svg'],['kg','Қырғызстан',199.9,7.51,'#D33434','#F8D3D3','../lib/flags/kg.svg'],['tj','Тәжікстан',143.1,10.87,'#7446BD','#E0D4F3','../lib/flags/tj.svg']]
+ .map(([k,n,a,p,col,pale,fl])=>({k,n,a,p,col,pale,fl}));
+await Promise.all(C.map(q=>{const i=new Image();i.src=q.fl;q.im=i;return i.decode();}));
+const LB={kz:[36,430],uz:[-330,-330],tm:[-660,-640],kg:[640,-372],tj:[330,-715]};
+const mk=(ps,close=1)=>{const p=new Path2D();for(const r of ps){r.forEach((q,i)=>i?p.lineTo(q[0],-q[1]):p.moveTo(q[0],-q[1]));if(close)p.closePath();}return p;};
+const NB=mk(G.nb.flat()),RV=mk(SU.r,0),LK=mk(SU.l);
+const BD=1350,MN=43000;
+for(const q of C){const rs=G[q.k].flat();q.path=mk(rs);const o=rs.flat(),X=o.map(a=>a[0]),Y=o.map(a=>-a[1]);q.bb=[Math.min(...X),Math.min(...Y),Math.max(...X),Math.max(...Y)];
+ const w=Math.ceil((q.bb[2]-q.bb[0])/2),h=Math.ceil((q.bb[3]-q.bb[1])/2),m=new OffscreenCanvas(w,h),g=m.getContext('2d');g.scale(.5,.5);g.translate(-q.bb[0],-q.bb[1]);g.fill(q.path,'evenodd');
+ const d=g.getImageData(0,0,w,h).data;let s=q.k.charCodeAt(0)*7919+q.k.charCodeAt(1);const R=()=>{s=(s+0x6D2B79F5)|0;let t=Math.imul(s^s>>>15,1|s);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296;};
+ const pt=()=>{for(;;){const a=R()*w,b=R()*h;if(d[((b|0)*w+(a|0))*4+3]>200)return[q.bb[0]+a*2,q.bb[1]+b*2];}};
+ q.n0=Math.round(q.p);q.n1=Math.round(q.a*BD/1000);q.n2=Math.round(q.a*MN/1000);q.pts=[];
+ for(let i=0;i<q.n2;i++){if(i<q.n0){let B,bd=-1;for(let k=0;k<30;k++){const p=pt();const e=Math.min(1e9,...q.pts.map(z=>Math.hypot(z[0]-p[0],z[1]-p[1])));if(e>bd){bd=e;B=p;}}q.pts.push(B);}else q.pts.push(pt());}}
+// ---- уақыт
+const SC=TL.sc,T=Object.fromEntries(SC.map(s=>[s.id,s])),W=(id,i)=>T[id].t0+T[id].w[i],S0=id=>T[id].t0-.35;
+const BOX=[40,700,1040,1290],fit=(b,m=1)=>{const s=Math.min((BOX[2]-BOX[0])/(b[2]-b[0]),(BOX[3]-BOX[1])/(b[3]-b[1]))*m;return{x:(b[0]+b[2])/2,y:(b[1]+b[3])/2,s};};
+const ALL=fit([-1490,-1164,1457,1087]),CC=Object.fromEntries(C.map(q=>[q.k,fit(q.bb,q.k=='kz'?1:.8)])),SQ=[180,-430],HS=45.55/2;
+const mix=(a,b,k)=>{const s=Math.exp(lerp(Math.log(a.s),Math.log(b.s),k)),u=Math.abs(a.s-b.s)<1e-6?k:(1/s-1/a.s)/(1/b.s-1/a.s);return{s,x:lerp(a.x,b.x,u),y:lerp(a.y,b.y,u)};};
+const CAM=[[0,ALL],[S0('s2'),CC.kz],[S0('s3'),CC.tm],[S0('s4'),CC.uz],[S0('s5'),CC.kg],[S0('s6'),CC.tj],[S0('s7'),ALL],[S0('s10'),CC.kz],[S0('s11'),ALL]];
+const TZ=W('s14',11);
+function cam(t){if(t>=S0('s14'))return mix({x:SQ[0],y:SQ[1],s:11},CC.kz,prog(t,TZ,3));if(t>=S0('s16'))return ALL;let r=CAM[0][1];for(let i=1;i<CAM.length;i++)if(t>=CAM[i][0])r=mix(CAM[i-1][1],CAM[i][1],prog(t,CAM[i][0],1.1));return r;}
+// ---- адам
+const PC=['#0089B3','#E07B12','#25914A','#D33434','#7446BD','#E8B21E','#2F4B7C','#D65A9A'],SK=['#F2C9A0','#E3AE80','#C98F62'],HR=['#2A1C14','#4A2E1C','#15151A'];
+const SP=[...Array(24)].map((_,i)=>{const o=new OffscreenCanvas(120,240),g=o.getContext('2d');const rr=(a,b,w,h,r,f)=>{g.fillStyle=f;g.beginPath();g.roundRect(a,b,w,h,r);g.fill();};
+ rr(36,150,21,84,9,'#26344A');rr(63,150,21,84,9,'#26344A');rr(16,82,20,74,10,PC[i%8]);rr(84,82,20,74,10,PC[i%8]);rr(28,76,64,92,22,PC[i%8]);
+ g.fillStyle=HR[(i>>1)%3];g.beginPath();g.arc(60,38,31,0,7);g.fill();g.fillStyle=SK[i%3];g.beginPath();g.ellipse(60,45,25,26,0,0,7);g.fill();
+ g.fillStyle='#20160F';for(const e of[51,69]){g.beginPath();g.arc(e,44,3.6,0,7);g.fill();}g.strokeStyle='#8A3B2A';g.lineWidth=3.5;g.lineCap='round';g.beginPath();g.arc(60,50,9,.4,2.74);g.stroke();return o;});
+function crowd(t){ // бір шаршы метрден шексіз тобырға дейін
+ const k=prog(t,W('s13',7),3.2),s=Math.exp(lerp(Math.log(330),Math.log(24),k)),cx=510,cy=lerp(930,800,k),kx=s,ky=s*.55;
+ x.save();x.beginPath();x.rect(0,480,1080,620);x.clip();x.fillStyle='#C9D7DF';x.fillRect(0,480,1080,620);
+ const X0=Math.floor(-cx/kx)-1,X1=Math.ceil((1080-cx)/kx)+1,Y0=Math.floor((470-cy)/ky)-1,Y1=Math.ceil((1100-cy)/ky)+5;
+ x.fillStyle='#fff';x.fillRect(cx-kx/2,cy-ky/2,kx,ky);x.strokeStyle='#E32636';x.lineWidth=7*(1-k)+1;x.strokeRect(cx-kx/2,cy-ky/2,kx,ky);
+ const pop=i=>prog(t,W('s13',5)+i*.13,.35),all=prog(t,W('s13',7)-.1,1.2);
+ for(let j=Y0;j<=Y1;j++)for(let r=0;r<2;r++)for(let i=X0;i<=X1;i++)for(let m=0;m<2;m++){const me=!i&&!j,id=(i+500)*7349+(j+500)*911+r*2+m,dd=Math.hypot(i,j);
+  const a=me?pop(r*2+m):clamp(all*24-dd*.8);if(a<=0)continue;const h=s*1.12*(.92+.1*rnd(id)),w=h/2,px=cx+(i-.25+m*.5+(rnd(id+3)-.5)*.05)*kx,py=cy+(j-.22+r*.48)*ky-Math.abs(Math.sin(t*3.2+rnd(id+9)*6.3))*h*.025;
+  x.drawImage(SP[Math.floor(rnd(id+5)*24)],px-w/2,py-h*a,w,h*a);}
+ const la=(1-prog(t,W('s13',7)-.2,.4))*prog(t,W('s13',2),.4);if(la>0){x.globalAlpha=la;x.fillStyle='#E32636';x.font='900 44px M';x.textAlign='center';x.fillText('1 метр',cx,cy+ky/2+52);x.globalAlpha=1;}
+ x.restore();}
+const fmt=(v,d=0)=>v.toFixed(d).replace('.',',').replace(/\B(?=(\d{3})+(?!\d))(?<!,\d*)/g,'\u00a0');
+const big=v=>v>=1e6?fmt(v/1e6,v>=1e7?1:2)+' трлн':v>=1000?fmt(v/1000,v>=1e5?0:1)+' млрд':fmt(v)+' млн';
+let cu={};const put=(id,h)=>{if(cu[id]!==h){$(id).innerHTML=h;cu[id]=h;}};
+const title=(k,h,s='',col='#12233A')=>`${k?`<div class="k" style="background:${col}">${k}</div>`:''}<div class="h">${h}</div>${s?`<div class="s">${s}</div>`:''}`;
+const rows=(m,g)=>`<div class="st" style="padding:26px 34px">${C.map(q=>`<div class="row"><img src="${q.fl}"><span class="n">${q.n}</span><span class="b"><i style="width:${Math.max(2,q.a/2724.9*100*g)}%;background:${q.col}"></i></span><span class="q">${big(q.a*m*g)}</span></div>`).join('')}</div>`;
+const total=(l,v,s,o=1)=>`<div class="st" style="opacity:${o}"><div class="l" style="margin-top:14px">${l}</div><div class="v" style="font-size:112px;color:#E32636">${v}</div><div class="l" style="font-size:38px;margin-top:14px;color:#12233A">${s}</div></div>`;
+function draw(t){
+ let id='s1';for(const s of SC)if(t>=s.t0-.35)id=s.id;const n=+id.slice(1),t0=S0(id),foc=n>=2&&n<=6?C[n-2]:n==10||n==15||n==14?C[0]:null;
+ const v=cam(t),br=1+.012*Math.sin(t*.7),s=v.s*br,cx=(BOX[0]+BOX[2])/2,cy=(BOX[1]+BOX[3])/2;
+ const g=x.createLinearGradient(0,0,0,1920);g.addColorStop(0,'#DCEAF3');g.addColorStop(1,'#F4F7F9');x.setTransform(1,0,0,1,0,0);x.fillStyle=g;x.fillRect(0,0,1080,1920);
+ const dry=n>=16?prog(t,W('s16',5)-.2,1.2):0,TR=()=>x.setTransform(s,0,0,s,cx-v.x*s,cy-v.y*s);
+ if(n==13)crowd(t);else{
+ TR();x.fillStyle='#CFDAE2';x.fill(NB);x.strokeStyle='#EDF3F7';x.lineWidth=2/s;x.stroke(NB);
+ C.forEach((q,i)=>{const a=prog(t,.1+i*.12,.5);TR();x.globalAlpha=a;const d=foc&&foc!==q?1-.55*prog(t,t0,.8):1;
+  x.translate(0,7/s);x.fillStyle=q.col;x.fill(q.path,'evenodd');x.translate(0,-7/s);x.fillStyle=q.pale;x.fill(q.path,'evenodd');
+  if(dry){x.globalAlpha=a*dry;x.fillStyle='#E9CF97';x.fill(q.path,'evenodd');x.globalAlpha=a;}
+  // нүктелер
+  let N,r;const st=n>=2&&n<=6?W('s'+(i+2),[11,9,9,7,8][i]):0;
+  if(n<9)N=q.n0*prog(t,st,1.6)*(n>i+1&&n>1?1:0),r=8.5;
+  else if(n<11){const k=prog(t,W('s9',2),3.6);N=lerp(q.n0,q.n1,k);r=lerp(8.5,2.9,prog(t,W('s9',2)-.5,1.2));}
+  else if(n<13){const k=prog(t,W('s11',2),4);N=q.n1*Math.pow(q.n2/q.n1,k);r=lerp(2.9,.85,k);}else N=0;
+  N=Math.round(N);if(N>0){r*=Math.pow(s/ALL.s,.75);x.setTransform(1,0,0,1,0,0);x.globalAlpha=d;x.fillStyle=q.col;const ox=cx-v.x*s,oy=cy-v.y*s;x.beginPath();
+   if(r>1.6){for(let j=0;j<N;j++){const p=q.pts[j],X=p[0]*s+ox,Y=p[1]*s+oy;x.moveTo(X+r,Y);x.arc(X,Y,r,0,6.284);}x.fill();}
+   else for(let j=0;j<N;j++){const p=q.pts[j];x.fillRect(p[0]*s+ox-r,p[1]*s+oy-r,2*r,2*r);}}
+  TR();x.globalAlpha=a;x.strokeStyle='#fff';x.lineWidth=3/s;x.stroke(q.path);
+  if(d<1){x.globalAlpha=(1-d);x.fillStyle='#DDE7EE';x.fill(q.path,'evenodd');}x.globalAlpha=1;});
+ if(dry){TR();x.globalAlpha=dry;x.strokeStyle='#1583D8';x.lineWidth=(3+Math.sin(t*3)*.6)/s;x.lineJoin='round';x.save();const cl=new Path2D();C.forEach(q=>cl.addPath(q.path));x.clip(cl,'evenodd');x.stroke(RV);x.fillStyle='#1583D8';x.fill(LK);x.restore();x.globalAlpha=1;}
+ x.setTransform(1,0,0,1,0,0);
+ // ту белгілері
+ if(n<9||n>=16)C.forEach((q,i)=>{const L=LB[q.k],X=(L[0]-v.x)*s+cx,Y=(-L[1]-v.y)*s+cy;let a=prog(t,.5+i*.15,.4);if(n>=2&&n<=8)a*=n==7||n==8?0:1-prog(t,S0('s2'),.5);if(n>=16)a=prog(t,S0('s16'),.5)*(1-dry);if(a<=0)return;const R=q.k=='kz'?56:34;
+  x.save();x.globalAlpha=a;x.translate(X,Y);x.scale(.6+.4*a,.6+.4*a);x.shadowColor='rgba(0,0,0,.3)';x.shadowBlur=12;x.fillStyle='#fff';x.beginPath();x.arc(0,0,R+4,0,7);x.fill();x.shadowBlur=0;x.beginPath();x.arc(0,0,R,0,7);x.clip();const ar=q.im.naturalWidth/q.im.naturalHeight||1.6;x.drawImage(q.im,-R*ar,-R,R*2*ar,R*2);x.restore();});
+ // бүкіл адамзат сыятын шаршы
+ if(n==14||n==15){const h=HS*s,X=(SQ[0]-v.x)*s+cx,Y=(SQ[1]-v.y)*s+cy,z=prog(t,TZ,3),a=prog(t,W('s14',2),.6),hh=h*a;x.fillStyle='#E32636';x.fillRect(X-hh,Y-hh,2*hh,2*hh);
+  if(h>40){x.save();x.beginPath();x.rect(X-hh,Y-hh,2*hh,2*hh);x.clip();const M=26,cs=2*h/M;for(let j=0;j<=M;j++)for(let i=0;i<M;i++){const e=i*91+j*37,ap=clamp(a*1.4*M-(i+j)*.5);if(ap<=0)continue;const H=cs*1.7;x.globalAlpha=1-z*.6;x.drawImage(SP[Math.floor(rnd(e)*24)],X-h+i*cs+(j%2)*cs*.4-cs*.1,Y-h+(j+1)*cs-H-Math.abs(Math.sin(t*3+e))*3,H/2,H);}x.restore();x.globalAlpha=1;}
+  x.strokeStyle='#E32636';x.lineWidth=lerp(8,3,z);x.strokeRect(X-hh,Y-hh,2*hh,2*hh);
+  const la=prog(t,W('s14',6),.4)*(1-prog(t,TZ,.5));if(la>0){x.globalAlpha=la;x.fillStyle='#E32636';x.font='900 46px M';x.textAlign='center';x.fillText('46 км',X,Y+h+52>1090?1085:Y+h+48);x.save();x.translate(X+h+48,Y);x.rotate(-Math.PI/2);x.fillText('46 км',0,14);x.restore();x.globalAlpha=1;}
+  const ra=prog(t,TZ+2.6,.5);if(ra>0){for(let k=0;k<2;k++){const p=((t*.8+k*.5)%1);x.globalAlpha=ra*(1-p);x.lineWidth=6;x.beginPath();x.arc(X,Y,18+p*62,0,7);x.stroke();}x.globalAlpha=ra;x.fillStyle='#12233A';x.font='900 38px M';x.textAlign='center';x.fillText('бүкіл адамзат',X,Y-96);x.globalAlpha=1;}}
+ }
+ const tg=x.createLinearGradient(0,430,0,540);tg.addColorStop(0,'rgba(222,234,242,1)');tg.addColorStop(1,'rgba(222,234,242,0)');if(0){x.globalAlpha=.94;x.fillStyle=tg;x.fillRect(0,0,1080,540);x.globalAlpha=1;}
+ // тақырып
+ let T1,CD='',co=1;const cnt=(a,d=1.3)=>prog(t,a,d);
+ if(n==1)T1=title('','Қанша адам<br><span style="color:#E32636">сыяды?</span>','Орталық Азия: 5 ел'),co=0;
+ else if(foc&&n<=6){const i=n-2,p0=W(id,[13,12,14,8,9][i]);T1=title(`${n-1} / 5`,foc.n,'Жер көлемі және халқы',foc.col);
+  CD=`<div class="st"><img class="fl" src="${foc.fl}"><div class="l">Жер көлемі</div><div class="v" style="color:${foc.col};margin-bottom:20px">${fmt(Math.round(foc.a*10*cnt(W(id,2)))*100)} км²</div><div class="l">Халқы, 2026 жыл</div><div class="v">${t<p0?'<span style="color:#C3CEDA">?</span>':fmt(foc.p*cnt(p0),1)+' млн'}</div></div>`;}
+ else if(n<=8){T1=n==7?title('','Бес ел бірге'):title('','Енді лық<br>толтырамыз!');CD=`<div class="st"><div class="l">Жалпы жер көлемі</div><div class="v" style="color:#0089B3;margin-bottom:20px">${fmt(Math.round(4008*cnt(W('s7',3)))*1000)} км²</div><div style="opacity:${cnt(W('s7',8),.4)}"><div class="l">Жалпы халқы</div><div class="v">${fmt(86.2*cnt(W('s7',10)),0)} млн</div></div></div>`;}
+ else if(n<=10){T1=title('1-ТӘСІЛ','Бангладештей тығыз','1 км² жерде 1 350 адам','#25914A');const k=cnt(W('s9',2),3.6);CD=t<W('s9',13)+.9?total('Орталық Азияға сыяды',big(5411*k),'қазіргіден 60 есе көп'):rows(1.35,cnt(W('s9',13)+.9,.9));}
+ else if(n<=12){T1=title('2-ТӘСІЛ','Манила сияқты қала','1 км² жерде 43 000 адам','#E07B12');const k=cnt(W('s11',2),4);CD=n==11?(t<W('s11',14)-1.2?rows(43,k):total('Орталық Азияға сыяды',big(172344*cnt(W('s11',9)-.2,.5)),'адам')):total('Орталық Азияға сыяды','172 млрд',`<b style="color:#E32636">20 есе</b> – қазіргі адамзаттан көп`);if(n==11&&t>=W('s11',9)-.2)CD=total('Орталық Азияға сыяды',big(5411+(172344-5411)*cnt(W('s11',9)-.2,.9)),'адам');}
+ else if(n==13){T1=title('3-ТӘСІЛ','Иық тіресіп тұрса','1 м² жерде 4 адам','#E32636');CD=t<W('s13',7)-.1?total('Әр шаршы метрде',Math.round(4*cnt(W('s13',5),.6))+' адам','яғни 1 км² жерде 4 миллион'):t<W('s13',10)-.2?rows(4000,cnt(W('s13',7)-.1,1.1)):total('Орталық Азияға сыяды',big(16032000*cnt(W('s13',10)-.2,.9)).replace(/,\d+/,''),'адам');}
+ else if(n<=15){T1=title('','Бүкіл адамзат<br>бір шаршыда','8,3 миллиард адам');CD=n==14&&t<W('s14',6)?total('Жер бетінде қазір','8,3 млрд','адам тұрады'):n==14?total('Керек жер көлемі',fmt(2075*cnt(W('s14',6),.8))+' км²','қабырғасы 46 км шаршы'):total('Қазақстан жерінің','1/1300','бөлігі ғана');}
+ else{T1=title('','Шек – жер емес,<br><span style="color:#1583D8">су</span>','Шөл, дала және тау');co=0;}
+ if(n==17){T1=title('','Ұнады ма?<br>Тіркеліңіз!');}
+ put('ttl',T1);const tk=n>=9&&n<=12?S0(n<11?'s9':'s11'):n==8?t0:n>=14&&n<=15?S0('s14'):t0,ta=n==1?1:prog(t,tk,.45);$('ttl').style.opacity=ta;$('ttl').style.transform=`translateX(${(1-ta)*-50}px)`;
+ put('card',CD);const ck=n>=7&&n<=8?S0('s7'):tk,ca=co*prog(t,ck,.5);$('card').style.opacity=ca;$('card').style.transform=`translateY(${(1-ca)*60}px)`;
+ $('leg').style.opacity=n>=2&&n<=12?prog(t,S0('s2')+.3,.5)*(n==12?1-prog(t,S0('s13')-.3,.3):1):0;
+ // субтитр
+ const q=T[id];let w=0,tx='',ts=0;for(const[a,k]of q.ch){const b=q.t0+q.w[w];if(t>=b-.05){tx=a;ts=b-.05;}w+=k;}if(t>q.t1+.25)tx='';put('sub',tx?`<span>${tx}</span>`:'');$('sub').style.transform=`scale(${.9+.1*prog(t,ts,.15)})`;
+ // түйме
+ const b=n==17?prog(t,T.s17.t0-.1,.5):0,cl=T.s17.t0+1.25,pr=Math.exp(-Math.pow((t-cl)/.12,2)),on=n==17&&t>cl;$('btn').style.opacity=b;$('btn').style.transform=`scale(${(.7+.3*b)*(1-.1*pr)*(1+.02*Math.sin(t*6))})`;$('btn').style.background=on?'#25914A':'#E32636';put('btn',on?'ТІРКЕЛДІ ✓':'ТІРКЕЛУ');
+}
+start({dur:1,fps:30,draw:()=>{draw(75);for(const i of['ttl','leg','card','sub','btn'])$(i).style.display='none';}});
+document.body.insertAdjacentHTML('beforeend',`<div style="position:absolute;left:70px;top:345px;width:940px;font:900 104px/1.02 M;letter-spacing:-2px;z-index:9">Мұнда<br><span style="color:#E32636">қанша адам</span><br>сыяды?</div><div style="position:absolute;left:70px;right:70px;top:1330px;background:#12233A;color:#fff;border-radius:36px;padding:34px;text-align:center;font:900 62px/1.15 M;z-index:9">Қазір – 86 миллион<br><span style="color:#FFD23F">Ең көбі – ???</span></div>`);
+</script></body></html>
