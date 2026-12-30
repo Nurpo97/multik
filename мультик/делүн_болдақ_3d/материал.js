@@ -1,6 +1,7 @@
 // МАТЕРИАЛ: барлық текстура осы жерде canvas-та кодпен салынады (түс + бедер). Кездейсоқ сан жоқ: бәрі тұрақты.
 import * as THREE from 'three';
 import {mergeGeometries} from 'three/addons/utils/BufferGeometryUtils.js';
+import {translucent,insideMat} from './түн.js';
 const PI=Math.PI,fl=Math.floor,cl=(v,a=0,b=1)=>v<a?a:v>b?b:v,mix=(a,b,k)=>a+(b-a)*k,ss=(a,b,x)=>{x=cl((x-a)/(b-a));return x*x*(3-2*x);};
 const hs=(i,j,s)=>{let h=Math.imul(i,374761393)^Math.imul(j,668265263)^Math.imul(s,1274126177);h=Math.imul(h^(h>>>13),1274126177);return ((h^(h>>>16))>>>0)/4294967296;};
 export const R1=n=>hs(fl(n),17,91);                                         // реттік саннан 0..1
@@ -57,9 +58,7 @@ const DEF={
  needle:()=>make(512,512,(u,v)=>{const n=fb(u,v,12,12,4,290),k=.6+.6*(n-.5);return [k,k,k*.9,n];},k=>{for(let i=0;i<5200;i++){const l=9+15*R1(i*4+3),d=R1(i*4+4);k.line(R1(i*4+1)*k.w,R1(i*4+2)*k.h,(d-.5)*18,l,1.3,d>.5?'rgba(205,225,165,.30)':'rgba(8,16,10,.42)',d>.5?'rgba(255,255,255,.5)':'rgba(0,0,0,.45)');}}),
  // жер: топырақ, шөп түбі, ұсақ тас
  soil:()=>make(1024,1024,(u,v)=>{const n=fb(u,v,6,6,6,300),g=ss(.44,.62,fb(u,v,9,9,5,310)),f=fb(u,v,130,130,2,320),k=.60+.34*(n-.5)+.22*(f-.5);return [mix(k*1.08,k*.92,g),mix(k*.93,k*.98,g),mix(k*.72,k*.56,g),cl(.4+.5*(n-.5)+.35*(f-.5)+.08*g)];},k=>{for(let i=0;i<12000;i++){const x=R1(i*6+1)*1024,y=R1(i*6+2)*1024;if(fb(x/1024,1-y/1024,9,9,5,310)<.47)continue;const an=-PI/2+(R1(i*6+3)-.5)*2.6,l=7+15*R1(i*6+4),d=R1(i*6+5);k.line(x,y,Math.cos(an)*l,Math.sin(an)*l,1.4,d>.6?'rgba(214,196,118,.55)':d>.25?'rgba(126,128,62,.55)':'rgba(48,44,22,.5)',d>.25?'rgba(255,255,255,.5)':'rgba(0,0,0,.4)',30);}peb(k,240,5,400);}),
- dirt:()=>make(1024,1024,(u,v)=>{const n=fb(u,v,5,5,6,330),f=fb(u,v,150,150,2,340),k=.62+.36*(n-.5)+.26*(f-.5);return [k,k*.92,k*.79,cl(.4+.5*(n-.5)+.35*(f-.5))];},k=>{peb(k,520,5,500);cracks(k,14,700,.08);}),
- inner:()=>make(256,384,(u,v)=>{                                                    // есіктен көрінетін іші: от, кереге
-   const d=Math.hypot((u-.5)*1.1,(v-.16)*.85),f=Math.exp(-d*3.0),la=Math.min(Math.abs(((u*4+v*6)%1)-.5),Math.abs(((u*4-v*6+9)%1)-.5)),ker=v>.34&&v<.8?.62+.38*ss(.02,.09,la):1,fire=Math.exp(-(((u-.5)/.09)**2)-(((v-.15)/.12)**2)),sh=1-.75*Math.exp(-(((u-.5)/.2)**2)-(((v-.045)/.045)**2));const k=(.16+.95*f)*ker*sh;return [cl(k*1.0+fire),cl(k*.56+fire*.75),cl(k*.22+fire*.3),.5];})
+ dirt:()=>make(1024,1024,(u,v)=>{const n=fb(u,v,5,5,6,330),f=fb(u,v,150,150,2,340),k=.62+.36*(n-.5)+.26*(f-.5);return [k,k*.92,k*.79,cl(.4+.5*(n-.5)+.35*(f-.5))];},k=>{peb(k,520,5,500);cracks(k,14,700,.08);})
 };
 function peb(k,n,r0,sd){for(let i=0;i<n;i++){const x=R1(i*6+sd)*k.w,y=R1(i*6+sd+1)*k.h,r=1.4+r0*R1(i*6+sd+2)**3,a=R1(i*6+sd+3)*3,v=95+90*R1(i*6+sd+4);for(const [g,c,d] of [[k.a,`rgb(${v},${v*.93},${v*.84})`,'rgba(20,14,8,.3)'],[k.b,'#f4f4f4','rgba(0,0,0,.45)']]){g.fillStyle=d;g.beginPath();g.ellipse(x+1,y+1.4,r*1.15,r*.95,a,0,7);g.fill();g.fillStyle=c;g.beginPath();g.ellipse(x,y,r,r*.75,a,0,7);g.fill();}}}
 
@@ -74,11 +73,11 @@ export function mat(kind,color='#fff',o={}){const key=kind+color+JSON.stringify(
   if(t){const x=tex(t);m.map=x.map;m.bumpMap=x.bumpMap;if(o.u||o.v){m.map=x.map.clone();m.bumpMap=x.bumpMap.clone();m.map.repeat.set(o.u||1,o.v||1);m.bumpMap.repeat.copy(m.map.repeat);}m.bumpScale=b*(o.bump??1);}
   if(kind==='metal'){m.metalness=.85;m.envMap=env();m.envMapIntensity=.8;}
   if(kind==='hair'){m.vertexColors=true;m.side=THREE.DoubleSide;}
-  if(o.side)m.side=THREE.DoubleSide;if(o.lift)lift(m,o.lift);
+  if(o.side)m.side=THREE.DoubleSide;if(o.lift)lift(m,o.lift);if(kind==='wall'||kind==='roof')translucent(m,kind);   // түнде ішкі жарық киізден өтеді
   m.userData={kind,tu:o.u?0:tu,tv,tint:!!o.tint};return MC[key]=m;}
 // көлеңкеде қарайып кетпесін: өз түсінен сәл жарық
 export function lift(m,k){if(m.userData.kind==='metal')return m;m.emissive.copy(m.color);m.emissiveMap=m.map;m.emissiveIntensity=k;return m;}
-export function glowMat(tint){const m=new THREE.MeshStandardMaterial({color:'#000',roughness:1,emissive:'#ffffff',emissiveMap:tex('inner').map,emissiveIntensity:1.15});m.userData={kind:'glow',tu:0,tint};if(tint)m.onBeforeCompile=s=>{s.fragmentShader=s.fragmentShader.replace('#include <emissivemap_fragment>','#include <emissivemap_fragment>\n#ifdef USE_COLOR\ntotalEmissiveRadiance*=vColor;\n#endif');};return m;}
+export const glowMat=insideMat;                                              // есіктен көрінетін үйдің іші
 
 // ---- UV: текстура метрмен жатады, ағаш талшығы бөлшектің ұзын бойымен жүреді
 let seq=0;

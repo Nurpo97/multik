@@ -3,7 +3,7 @@ import * as THREE from 'three';
 import {rnd,lerp} from '../../lib/mult.js';
 import {pose,height} from './дала.js';
 export const V=1.15;const PI=Math.PI,S=Math.sin,C=Math.cos;            // V — м/с, өгіз жүрісі
-import {mat,fit,loft,strands,glowMat} from './материал.js';
+import {mat,fit,loft,strands,glowMat} from './материал.js';import {flick,U} from './түн.js';import {makeSmoke} from './түтін.js';import {makeFlames,makeSparks} from './от.js';
 // m: материал.js-тегі mat(...)
 function add(p,g,m,x=0,y=0,z=0,rx=0,ry=0,rz=0){const o=new THREE.Mesh(fit(g,m),m);o.position.set(x,y,z);o.rotation.set(rx,ry,rz);o.castShadow=o.receiveShadow=true;p.add(o);return o;}
 const box=(a,b,c)=>new THREE.BoxGeometry(a,b,c),cyl=(a,b,h,n=12)=>new THREE.CylinderGeometry(a,b,h,n),cap=(r,l)=>new THREE.CapsuleGeometry(r,l,6,16),ball=(r,a=16,b=12)=>new THREE.SphereGeometry(r,a,b),ring=(r,t,a=8,b=28,arc=PI*2)=>new THREE.TorusGeometry(r,t,a,b,arc);
@@ -85,8 +85,11 @@ function rider(robe,hat,o={}){const Lf=o.lift||.16,g=horse(o.h||'#9a6a48',o.m||'
   add(r,new THREE.LatheGeometry([[.0,-.02],[.29,-.02],[.275,.1],[.225,.2],[.235,.32],[.245,.46],[.2,.57],[.09,.63],[0,.63]].map(a=>new THREE.Vector2(...a)),24),clothL(robe,Lf)).scale.set(1.06,1,.82);
   add(r,box(.075,.46,.02),tr,.045,.42,-.193,-.05,0,.42);                                                     // шапанның өңірі
   add(r,ring(.228,.034,8,28),lea,0,.2,0,PI/2).scale.set(1.06,.85,1.3);add(r,box(.085,.075,.025),ir,0,.2,-.225);for(let i=0;i<8;i++){const a=(i+.5)/8*PI*2;add(r,ball(.016,8,6),ir,S(a)*.275,.2,C(a)*.215);}
+  // алау: көтерілген қолда, ұшына қара майлы киіз оралған сап
+  if(o.torch){const s=o.torch,q=grp(r,s*.50,.30,-.40);q.rotation.set(-.10,0,-s*.16);add(q,cyl(.020,.026,.95,8),mat('pole',W1,{lift:Lf*.5}),0,.22);add(q,cyl(.050,.036,.17,12),mat('felt','#4a3a2c'),0,.72);for(const y of [.655,.70,.745])add(q,ring(.049,.008,5,16),mat('rope','#6d5638'),0,y,0,PI/2);const e=grp(q,0,.77,0);g.userData.tip=e;
+    add(r,cap(.080,.24),cl,s*.33,.44,-.12,.85,0,s*.75);add(r,ball(.088),cl,s*.41,.37,-.24);add(r,cap(.064,.16),cl,s*.455,.33,-.33,1.25,0,-s*.25);add(r,ball(.055,10,8),sk,s*.50,.315,-.41);}
   for(const s of [-1,1]){const q=add(r,cap(.125,.42),cl,s*.29,-.1,-.12,.55,0,s*.28);q.scale.set(1.05,1,1.25);add(r,cap(.085,.16),lea,s*.375,-.36,-.10,.15);add(r,cap(.062,.17),lea,s*.38,-.47,-.17,PI/2-.12);
-    add(r,cap(.082,.3),cl,s*.26,.36,-.14,.75,0,s*.25);add(r,ball(.1),cl,s*.215,.5,-.0);add(r,cap(.066,.22),cl,s*.2,.21,-.33,1.35,0,-s*.35);add(r,cyl(.074,.07,.075,14),tr,s*.158,.225,-.445,1.35,0,-s*.35);add(r,ball(.052,10,8),sk,s*.125,.235,-.52);}
+    add(r,ball(.1),cl,s*.215,.5,-.0);if(s===o.torch)continue;add(r,cap(.082,.3),cl,s*.26,.36,-.14,.75,0,s*.25);add(r,cap(.066,.22),cl,s*.2,.21,-.33,1.35,0,-s*.35);add(r,cyl(.074,.07,.075,14),tr,s*.158,.225,-.445,1.35,0,-s*.35);add(r,ball(.052,10,8),sk,s*.125,.235,-.52);}
   furRing(r,.125,900,.05,o.f||'#b39a7a',0,.63,-.005,.12,.085);
   const h=grp(r,0,.78,0);add(h,ball(.145,20,16),sk).scale.set(.93,1.06,1);add(h,ball(.024,8,8),sk,0,-.02,-.148).scale.set(.9,1.3,1);for(const s of [-1,1]){eye(h,s*.05,.018,-.129,.0135);add(h,box(.046,.010,.012),mat('hair','#17110e'),s*.05,.05,-.134,0,0,-s*.12);add(h,ball(.03,8,6),sk,s*.134,-.01,.005);}for(const s of [-1,1])add(h,cap(.006,.028),mat('hair','#3a2a20'),s*.02,-.058,-.139,0,0,PI/2+s*.3);add(h,cap(.005,.03),mat('skin','#a8604c'),0,-.078,-.132,0,0,PI/2);
   furRing(h,.152,1100,.042,o.f2||'#80634a',0,.115,0,0,.085);add(h,new THREE.ConeGeometry(.158,.3,20),mat('cloth',hat,{lift:Lf}),0,.30);add(h,ball(.022,8,6),ir,0,.46);
@@ -94,10 +97,10 @@ function rider(robe,hat,o={}){const Lf=o.lift||.16,g=horse(o.h||'#9a6a48',o.m||'
   if(o.spear){const p=grp(r,.34,.2,-.3);add(p,cyl(.018,.018,2.9,8),mat('pole',W1),0,.75);add(p,new THREE.ConeGeometry(.045,.26,8),mat('metal','#aeb6bd'),0,2.32).scale.z=.4;const f=grp(p,0,2.0,0),k=new THREE.Mesh(strands(120,(i,a,q,v)=>({p:[S(i)*.03,0,C(i)*.03],d:[S(i)*.35,-.6,C(i)*.35],l:.34+.14*v,g:.35,w:.006}),'#2a1e18'),mat('hair','#fff'));k.castShadow=true;f.add(k);g.userData.f=f;}
   else{add(r,ring(.42,.018,8,24,PI*1.05),mat('pole',W2),-.05,.32,.26,0,PI*.5,-.5);}
   add(r,cyl(.075,.055,.46,12),lea,.16,.3,.26,.2,0,.45);for(let i=0;i<5;i++)add(r,cyl(.007,.007,.6,5),mat('pole',W1),.13+.02*i-.05,.36,.25+.02*(i%2),.2,0,.45);
-  g.userData.go=(s,ph,t)=>{go(s,ph,t);r.rotation.x=S(s*7.8+ph)*.025;h.rotation.y=S(t*.45+ph)*.16;if(g.userData.f)g.userData.f.rotation.x=.2+S(t*3)*.12;};return g;}
+  g.userData.go=(s,ph,t)=>{go(s,ph,t);r.rotation.x=S(s*7.8+ph)*.025;h.rotation.y=(o.look||0)+S(t*.45+ph)*.16;if(g.userData.f)g.userData.f.rotation.x=.2+S(t*3)*.12;};return g;}
 const clothL=(c,l)=>mat('cloth',c,{lift:l,u:4,v:3});
 
-export function makeArba(scene){
+export function makeArba(scene,wide=false){
   const cart=new THREE.Group();scene.add(cart);const wd=mat('wood',W1),w2=mat('wood',W2),w3=mat('pole',W3),AX=1.95,wh=[];
   for(const z of [-AX,AX]){add(cart,cyl(.13,.13,7.0,14),mat('mud','#a8957e'),0,WR,z,0,0,PI/2);for(const x of [-3.3,3.3])wh.push(wheel(cart,x,z));}
   const body=grp(cart,0,WR+.2,0);for(const x of [-2,-.7,.7,2])add(body,box(.22,.22,6.4),w3,x,0,0);for(let i=0;i<21;i++)add(body,box(6.0,.09,.27),i%3?wd:w2,0,.16,-3+i*.3);
@@ -107,29 +110,33 @@ export function makeArba(scene){
   for(const x of [-.5,.5])rope(body,[x,.1,3.13],[x,-.66,3.62],.03);
   for(const x of [-1,1])rope(cart,[x*1.2,WR+.1,-3],[x*1.2,1.32,-12.6],.085,w3);    // тәртелер
   // ілулі май шам: ағаш кронштейнге үш жіппен ілінген қола табақша, ішінде кішкентай жалын
-  const br=mat('metal','#a8813f'),lamp=grp(house,1.5,1.28,3.0),lm=new THREE.MeshStandardMaterial({color:'#000',emissive:'#ff8420',emissiveIntensity:1.5});rope(house,[1.40,1.22,2.28],[1.52,1.33,3.04],.028,w3);
+  const br=mat('metal','#a8813f'),lamp=grp(house,1.5,1.28,3.0);rope(house,[1.40,1.22,2.28],[1.52,1.33,3.04],.028,w3);
   add(lamp,new THREE.SphereGeometry(.10,20,8,0,PI*2,PI*.52,PI*.48),mat('metal','#a8813f',{side:1}),0,-.36);add(lamp,ring(.10,.010,6,22),br,0,-.367,0,PI/2);for(let i=0;i<3;i++){const a=i/3*PI*2+.5;rope(lamp,[S(a)*.098,-.36,C(a)*.098],[0,.02,0],.005);}
-  const flame=add(lamp,new THREE.LatheGeometry([[0,0],[.020,.018],[.026,.042],[.017,.08],[.006,.115],[0,.135]].map(a=>new THREE.Vector2(...a)),12),lm,0,-.395);flame.castShadow=false;
-  const fire=new THREE.PointLight('#ff9a4a',26,17,1.7);fire.position.set(0,1.3,4.1);body.add(fire);
+  const wick=grp(lamp,0,-.385,0);
+  const fire=new THREE.PointLight(wide?'#ff8c3e':'#ff9a4a',26,17,1.7);fire.position.set(0,1.3,4.1);body.add(fire);
   // өгіздер: 2 қатар, әрқайсысында 4-тен
   const cols=['#85705e','#a88a6c','#73675d','#b59c7c','#8d7461','#7d6c61','#ab906f','#d6cab3'],oxen=[],yokes=[],YH=1.445;
   for(let r=0;r<2;r++){for(let i=0;i<4;i++){const o=ox(cols[r*4+i],r*4+i);scene.add(o);oxen.push([o,7.3+r*3.7,(i-1.5)*1.45,rnd(i*3+r)*6.3]);}const y=new THREE.Group();scene.add(y);add(y,cyl(.07,.07,5.5,12),w3,0,YH,0,0,0,PI/2);for(let i=0;i<4;i++)for(const s of [-1,1])add(y,ring(.082,.016,6,16),mat('rope','#a58a62'),(i-1.5)*1.45+s*.17,YH,0,0,PI/2);for(const x of [-1.2,1.2])for(const d of [-.05,0,.05])add(y,ring(.125,.018,6,18),mat('rope','#a58a62'),x+d,YH-.065,0,0,PI/2).scale.y=1.35;yokes.push([y,7.3+r*3.7+.97]);}
   // салт аттылар
-  const riders=[[rider('#5d7a9a','#506c8c',{spear:1,h:'#8d7462',lift:.20}),8.0,-5.7,.4],[rider('#a85a4e','#a0564a',{h:'#b9814f',f:'#917a60'}),-4.2,4.7,2.2]];riders.forEach(r=>scene.add(r[0])); // салт аттылар сәл жарық
+  const riders=[[rider('#5d7a9a','#506c8c',{spear:1,torch:-1,h:'#8d7462',lift:.20}),8.0,-5.7,.4],[rider('#a85a4e','#a0564a',{h:'#b9814f',f:'#917a60',torch:1,look:.62}),-4.2,4.7,2.2]];riders.forEach(r=>scene.add(r[0])); // салт аттылар сәл жарық
   // түтін мен шаң: жиегі жұмсақ дақтар
   const cv=document.createElement('canvas');cv.width=cv.height=128;const x=cv.getContext('2d'),gr=x.createRadialGradient(64,64,0,64,64,64);gr.addColorStop(0,'rgba(255,255,255,1)');gr.addColorStop(.4,'rgba(255,255,255,.5)');gr.addColorStop(1,'rgba(255,255,255,0)');x.fillStyle=gr;x.fillRect(0,0,128,128);const soft=new THREE.CanvasTexture(cv);
   const puff=(n,c,op)=>Array.from({length:n},()=>{const m=new THREE.Sprite(new THREE.SpriteMaterial({map:soft,color:c,transparent:true,opacity:op,depthWrite:false}));scene.add(m);return m;});
-  const smoke=puff(360,'#66676d',.2),dust=puff(40,'#a5815f',.1);
+  const smoke=makeSmoke(scene,[{x:0,y:0,z:0,ph:1.7,s:1}],.85),dust=puff(40,'#a5815f',.1);
   const put=(o,s,side)=>{const p=pose(s,side);o.position.set(p.x,p.y,p.z);o.rotation.y=p.ry;return p;};
+  // от: екі алау, есік алдындағы жарық — үш нағыз көз; шамның жалыны мен ұшқындар жарықсыз
+  const TL=riders.map(()=>{const l=new THREE.PointLight('#ff7628',0,24,1.55);scene.add(l);return l;}),FD=[0,1,2,3,4].map(i=>({x:0,y:-50,z:0,w:.19,h:.62,sd:i*2.3+1})),fl_=makeFlames(scene,FD),sp=makeSparks(scene,[0,1].map(()=>({x:0,y:-50,z:0,h:.55})),14),W3_=new THREE.Vector3();
   const S0=3;
-  return {cart,at:t=>pose(S0+V*t),update(t){
+  return {cart,lights:[fire,...TL],at:t=>pose(S0+V*t),update(t){
     const s=S0+V*t,p=pose(s),a=pose(s+AX),b=pose(s-AX);cart.rotation.order='YXZ';cart.position.set(p.x,(a.y+b.y)/2,p.z);const L=pose(s,-3.3).y,Rr=pose(s,3.3).y;cart.rotation.set(Math.atan2(a.y-b.y,2*AX),p.ry,(Rr-L)/6.6*.6+S(s*2.3)*.006);
     body.rotation.z=S(s*1.9)*.012;body.rotation.x=S(s*2.7+1)*.006;wh.forEach(w=>w.rotation.x=-s/WR);
     oxen.forEach(([o,f,sd,ph])=>{put(o,s+f,sd);o.userData.go(s,ph,t);});yokes.forEach(([y,f])=>{const c=put(y,s+f,0),h=[-2.175,-.725,.725,2.175].map(d=>pose(s+f-.97,d).y);y.position.y=(h[0]+h[1]+h[2]+h[3])/4;y.rotation.set(0,c.ry,(3*(h[3]-h[0])+h[2]-h[1])/14.5,'YXZ');});   // мойынтұрық өгіздердің мойнына жатады
     riders.forEach(([o,f,sd,ph],i)=>{const u=s+f+S(t*.23+i*2)*.5;put(o,u,sd);o.userData.go(u,ph,t);});
-    const fl=1+.10*S(t*11.3)+.07*S(t*17.9+1);fire.intensity=26*fl;glowM.emissiveIntensity=1.25*fl;flame.scale.set(1.9,1.45+.8*(fl-.83),1.9);lamp.rotation.set(S(t*1.3)*.05,0,S(t*1.7+1)*.06);
-    // түтін: жіңішке бұйра екі талшық, желмен (WX,WZ) бір жаққа иіледі, ~3,5 м-де сейіледі
-    const WX=.86,WZ=.5;smoke.forEach((m,i)=>{const j=i%2,n=smoke.length,k=(t/5+i/n)%1,b=(t-k*5)*4.2+j*2.6,am=.04+.42*k,cu=am*(S(b)+.45*S(b*2.3+1)),cv=am*(C(b)+.4*S(b*1.7+2)),w=2.3*k**1.6;
-      m.position.set(p.x+w*WX-cu*WZ,p.y+WR+3.35+3.1*k**.85+cv*.45,p.z+w*WZ+cu*WX);m.scale.setScalar(.15+.30*k);m.material.opacity=.34*(1-k)**1.2*Math.min(1,k*14);});
+    const fl=1+.10*S(t*11.3)+.07*S(t*17.9+1);fire.intensity=(26-13*U.uN.value)*fl;glowM.uniforms.uT.value=t;glowM.uniforms.uI.value=fl;cart.updateMatrixWorld(true);glowM.uniforms.uYI.value.copy(house.matrixWorld).invert();lamp.rotation.set(S(t*1.3)*.05,0,S(t*1.7+1)*.06);
+    smoke.set(0,p.x,cart.position.y+WR+3.35,p.z);smoke.update(t);
+    // алаулар: жалын қозғалысқа қарсы сәл шалқаяды, жарығы дірілдейді, түн түскен сайын күшейеді
+    riders.forEach(([o],i)=>{const e=o.userData.tip;e.updateWorldMatrix(true,false);W3_.setFromMatrixPosition(e.matrixWorld);const k=.5+.5*U.uN.value,f=flick(t,i*2.7+1);for(const j of [0,1])fl_.set(i*2+j,{x:W3_.x+(j-.5)*.05,y:W3_.y-.07,z:W3_.z+(j-.5)*.04,w:.20-.03*j,h:.66*(1-.12*j),sd:1+i*5.3+j*2.1,lean:.42});
+      sp.set(i,{x:W3_.x,y:W3_.y,z:W3_.z});TL[i].position.set(W3_.x+Math.sin(t*7.3+i)*.05,W3_.y+.62,W3_.z+Math.sin(t*9.1+i)*.05);TL[i].intensity=16*k*f;});
+    wick.updateWorldMatrix(true,false);W3_.setFromMatrixPosition(wick.matrixWorld);fl_.set(4,{x:W3_.x,y:W3_.y,z:W3_.z,w:.055,h:.20,sd:7});fl_.update(t);sp.update(t);
     dust.forEach((m,i)=>{const life=2.6,T=t+rnd(i)*life,k=(T%life)/life,born=t-k*life,sd=(i%2?3.3:-3.3)+(rnd(i+20)-.5)*.6,q=pose(S0+V*born-AX*(i%4<2?1:-1),sd);m.position.set(q.x+(rnd(i+50)-.5)*k,q.y+.12+k*.75,q.z+(rnd(i+60)-.5)*k);m.scale.setScalar(.5+k*2.2);m.material.opacity=.3*(1-k)*Math.min(1,k*8);});
   }};}

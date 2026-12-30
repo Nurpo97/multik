@@ -1,0 +1,61 @@
+// ТҮН: ымырттан түнге ауысудың ортақ сандары, жалын мен киіздің ішкі жарығының шейдерлері. Бәрі тек t-ге тәуелді.
+import * as THREE from 'three';
+import {ease,clamp} from '../../lib/mult.js';
+export const NIGHT0=4,NIGHT=4,LIT0=5.2,LIT=6.2;                              // түн 4-8 секундта түседі; үйлер 5,2-ден бастап бірінен соң бірі жанады
+export const night=t=>ease(clamp((t-NIGHT0)/NIGHT));
+export const flick=(t,p=0)=>1+.09*Math.sin(t*11.3+p)+.06*Math.sin(t*17.9+1+p*2)+.05*Math.sin(t*5.3+p*3);
+const c3=(...a)=>new THREE.Color(...a);
+// uT — түн сахнасының уақыты, uN — 0 ымырт … 1 түн, uHC — алыстағы тұман түсі, uK — өзі жарық шығармайтын көбік, түтіннің жарықтығы
+export const U={uT:{value:-1e3},uN:{value:0},uHC:{value:c3(.215,.205,.255)},uK:{value:c3(1,1,1)},uMoon:{value:new THREE.Vector3(-.735,.196,-.675).normalize()}};
+export const NOISE=`
+ float h1(vec2 p){vec3 q=fract(vec3(p.xyx)*.1031);q+=dot(q,q.yzx+33.33);return fract((q.x+q.y)*q.z);}
+ float vn(vec2 p){vec2 i=floor(p),f=fract(p);f=f*f*(3.-2.*f);return mix(mix(h1(i),h1(i+vec2(1,0)),f.x),mix(h1(i+vec2(0,1)),h1(i+vec2(1,1)),f.x),f.y);}
+ float fb(vec2 p){return .54*vn(p)+.29*vn(p*2.07+5.2)+.17*vn(p*4.2+9.7);}`;
+// жалын: p.x -1..1, p.y 0..1. Алты тіл бірінің үстіне бірі түседі, шеті қызыл, ортасы сары
+export const FLAME=`
+ vec4 flame(vec2 p,float sd,float t){if(p.y<-.02||p.y>1.||abs(p.x)>1.)return vec4(0.);float inv=1.,core=0.;
+  for(int i=0;i<6;i++){float f=float(i),r=h1(vec2(f+sd,3.7)),r2=h1(vec2(f*1.7+sd,8.1));float hh=(.42+.56*(1.-abs(f-2.5)/3.1))*(.78+.22*sin(t*(3.1+r*3.)+r2*6.3+sd))*(.85+.25*r),y=p.y/hh;if(y>=1.)continue;
+   float n=fb(vec2(p.x*1.9+f*7.3+sd,p.y*2.6-t*(1.9+.5*r)))-.5,x=p.x-(f-2.5)*.21*(1.-.55*y)-n*1.0*y-.10*sin(t*(2.3+r)+f*2.1+p.y*5.)*y;
+   float w=(.23+.13*r2)*pow(1.-y,.62)*smoothstep(-.12,.16,p.y),k=1.-smoothstep(.25,1.,abs(x)/max(w,.001));inv*=1.-.62*k;core+=k*(1.-y)*.55;}
+  float e=1.-inv;e*=smoothstep(.12,.42,fb(vec2(p.x*3.4+sd,p.y*3.2-t*2.7))+(1.-p.y)*.62-.18);
+  vec3 c=mix(vec3(.95,.085,.008),vec3(2.1,.46,.035),smoothstep(.15,.72,e));c=mix(c,vec3(2.6,1.05,.14),smoothstep(.65,1.4,core)*smoothstep(.5,.95,e));
+  return vec4(c*(1.-.35*p.y),smoothstep(.04,.42,e)*smoothstep(-.02,.05,p.y));}`;
+// киіз арқылы өтетін жарық: aL = (жанатын уақыты, жарықтығы, фазасы, жылылығы); арбадағы үйге тұрақты мән
+const ON=`float onL(vec4 L,float t){float d=t-L.x;return d<0.?0.:smoothstep(0.,.9,d)*(1.+.35*sin(d*21.)*exp(-d*2.6))*(.95+.05*sin(t*6.1+L.z*6.3)+.03*sin(t*13.7+L.z*11.));}\n`;
+export const ATTR=`#ifdef USE_INSTANCING\nattribute vec4 aL;\n#define AL aL\n#else\n#define AL vec4(4.1,.80,.3,.22)\n#endif\n`;
+export function translucent(m,kind){const body={
+  wall:`float a=vU.x*40.,b=vU.y*3.5,w=max(fwidth(a),fwidth(b)),l=min(abs(fract(a+b)-.5),abs(fract(a-b)-.5));
+    g=1.-.80*(1.-smoothstep(.04,.13+w,l))*(1.-smoothstep(.25,.8,w));g*=mix(.62,1.12,smoothstep(.02,.55,vU.y))*(1.-.22*smoothstep(.7,1.,vU.y));
+    float y=vU.y*1.75,u=vU.x*17.;g*=1.-.55*(1.-smoothstep(.0,.10,y-.12-.62*smoothstep(.45,.62,vn(vec2(u*.55,1.5)))));`,             // төменде сандық пен жүктің көлеңкесі
+  roof:`float a=vU.x*76.,w=fwidth(a),l=abs(fract(a)-.5);g=1.-.62*(1.-smoothstep(.07,.24+w,l))*(1.-smoothstep(.35,.9,w));g*=.82+.30*smoothstep(0.,.6,vU.y)-.25*smoothstep(.8,1.,vU.y);`,
+  far:`g=.74+.18*smoothstep(.0,.8,vU.y);`}[kind];
+  m.onBeforeCompile=s=>{s.uniforms.uTn=U.uT;s.uniforms.uN=U.uN;s.vertexShader=ATTR+'varying vec4 vL;varying vec2 vU;\n'+s.vertexShader.replace('#include <begin_vertex>','#include <begin_vertex>\nvL=AL;vU=uv;');
+   s.fragmentShader='uniform float uTn,uN;varying vec4 vL;varying vec2 vU;\n'+NOISE+ON+s.fragmentShader.replace('#include <emissivemap_fragment>',`#include <emissivemap_fragment>
+    {float g=1.;${body}g*=.42+.72*pow(abs(dot(normalize(vNormal),normalize(vViewPosition))),1.3);totalEmissiveRadiance+=min(vec3(1.05),mix(vec3(1.,.27,.045),vec3(1.,.39,.095),vL.w)*diffuseColor.rgb*onL(vL,uTn)*vL.y*g*uN*1.45);}`);};
+  m.customProgramCacheKey=()=>'kiiz'+kind;return m;}
+// есіктен көрінетін шынайы іш: дөңгелек қабырға, кереге, еден, ортада ошақ пен жалын (көру бұрышына қарай жылжиды)
+export function insideMat(){const m=new THREE.ShaderMaterial({uniforms:{uT:{value:0},uTn:U.uT,uN:U.uN,uHC:U.uHC,uI:{value:1},uYI:{value:new THREE.Matrix4()}},
+  vertexShader:ATTR+`uniform mat4 uYI;varying vec3 vP,vC;varying vec4 vL;void main(){vL=AL;vec4 w=vec4(position,1.);
+   #ifdef USE_INSTANCING
+   vP=position;vC=(inverse(modelMatrix*instanceMatrix)*vec4(cameraPosition,1.)).xyz;w=modelMatrix*instanceMatrix*w;
+   #else
+   w=modelMatrix*w;vP=(uYI*w).xyz;vC=(uYI*vec4(cameraPosition,1.)).xyz;
+   #endif
+   gl_Position=projectionMatrix*viewMatrix*w;}`,
+  fragmentShader:`uniform float uT,uTn,uI,uN;uniform vec3 uHC;varying vec3 vP,vC;varying vec4 vL;`+NOISE+FLAME+ON+`
+   void main(){vec3 d=normalize(vP-vC);float a=max(dot(d.xz,d.xz),1e-4),b=dot(vP.xz,d.xz),c=dot(vP.xz,vP.xz)-6.4,t=(-b+sqrt(max(b*b-a*c,0.)))/a;vec3 h=vP+d*t,al;
+    if(h.y<.1&&d.y<-.001){t=(.1-vP.y)/d.y;h=vP+d*t;float r=length(h.xz);al=mix(vec3(.34,.10,.06),vec3(.42,.27,.13),step(.5,fract(r*2.6)))*(r<.62?.35:1.);}
+    else{float u=atan(h.x,-h.z)/6.2832,p=u*40.,q=h.y*2.,l=min(abs(fract(p+q)-.5),abs(fract(p-q)-.5));al=vec3(.78,.62,.43);
+     if(h.y<1.72){float s=smoothstep(.05,.13,l);al*=mix(.30,1.,s);if(abs(u)<.075&&h.y>.55&&h.y<1.45){vec2 z=vec2(u/.075,(h.y-1.)/.45);float e=max(abs(z.x),abs(z.y)),m=abs(z.x)+abs(z.y);al=e>.86?vec3(.62,.42,.18):(abs(m-.62)<.09?vec3(.62,.42,.18):vec3(.38,.055,.04));}}
+     else al*=.45+.4*smoothstep(.1,.3,abs(fract(u*76.)-.5));}
+    vec3 q0=h-vec3(0.,.45,0.);vec3 col=al*vec3(1.,.36,.075)*(2.5/(.8+dot(q0,q0)*.55))*(.96+.04*sin(uT*9.));
+    vec2 dh=d.xz/sqrt(a);float tf=-dot(vP.xz,dh)/max(dot(d.xz,dh),1e-3);if(tf<t&&tf>0.){vec3 q=vP+d*tf;float s=dot(q.xz,vec2(-dh.y,dh.x));
+     vec4 f=flame(vec2(s/.52,(q.y-.17)/1.0),2.3,uT);col=mix(col,f.rgb,f.a*.92);col+=vec3(1.,.38,.08)*.35*exp(-(s*s+pow(q.y-.5,2.))*3.);
+     float st=smoothstep(.06,0.,q.y-.17-.05*sin(s*17.))*step(abs(s),.46);col=mix(col,vec3(.05,.022,.012),st*step(.0,q.y));}
+    #ifdef USE_INSTANCING
+    col*=mix(.10,1.,min(1.,onL(vL,uTn)))*mix(.8,1.,vL.y);
+    #endif
+    float D=length(vP-vC),fg=1.-exp(-pow(D*.0038,2.));gl_FragColor=vec4(mix(col*uI,uHC,fg*.6),1.);
+    #include <tonemapping_fragment>
+    #include <colorspace_fragment>
+   }`});m.userData={kind:'glow',tu:0,tint:1};return m;}

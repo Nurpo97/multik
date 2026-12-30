@@ -1,7 +1,7 @@
 // ДАЛА: жер бедері, жол, Онон өзені, шөп, ағаш, алыс таулар. Бәрі метрмен, керуен -Z бағытына жүреді.
 import * as THREE from 'three';
 import {rnd,clamp,lerp,ease} from '../../lib/mult.js';
-import {mat,fit,tex} from './материал.js';
+import {mat,fit,tex} from './материал.js';import {U as TU} from './түн.js';
 import {makeSu,WATER} from './су.js';import {makeJaga,bigRocks,boulder,wetMat} from './жаға.js';
 const h2=(i,j)=>rnd(i*1.37+j*57.13);
 export function noise(x,y){const i=Math.floor(x),j=Math.floor(y),u=ease(x-i),v=ease(y-j);return lerp(lerp(h2(i,j),h2(i+1,j),u),lerp(h2(i,j+1),h2(i+1,j+1),u),v);}
@@ -26,9 +26,9 @@ export function height(x,z){
 export function pose(s,side=0){const z=-s,e=.5,dx=(pathX(z-e)-pathX(z+e))/(2*e),l=Math.hypot(dx,1),x=pathX(z)+side/l,zz=z+side*dx/l;return {x,z:zz,y:height(x,zz),ry:Math.atan2(-dx,1)};}
 
 // алыс пен тау етегіне жеңіл тұман: биік жер мен жақын жерге тимейді
-const HAZE=`float hz=smoothstep(105.,330.,length(vW-vec3(0.,0.,-20.)))*(.30+.70*exp(-max(vW.y+1.,0.)*.055));`,HC='vec3(.215,.205,.255)';
-const hazy=(m,vs='',fs='',pars='')=>{m.onBeforeCompile=h=>{Object.assign(h.uniforms,m.userData.u||{});h.vertexShader=('varying vec3 vW;\n'+h.vertexShader).replace('#include <begin_vertex>','#include <begin_vertex>\nvW=(modelMatrix*vec4(position,1.)).xyz;'+vs);
-  h.fragmentShader=('varying vec3 vW;\n'+pars+h.fragmentShader).replace('#include <opaque_fragment>',HAZE+`outgoingLight=mix(outgoingLight,${HC},hz*.56);\n#include <opaque_fragment>`);if(fs)h.fragmentShader=fs(h.fragmentShader);};return m;};
+const HAZE=`float hz=smoothstep(105.,330.,length(vW-vec3(0.,0.,-20.)))*(.30+.70*exp(-max(vW.y+1.,0.)*.055));`,HC='uHC';
+const hazy=(m,vs='',fs='',pars='')=>{m.onBeforeCompile=h=>{Object.assign(h.uniforms,m.userData.u||{},{uHC:TU.uHC});h.vertexShader=('varying vec3 vW;\n'+h.vertexShader).replace('#include <begin_vertex>','#include <begin_vertex>\nvW=(modelMatrix*vec4(position,1.)).xyz;'+vs);
+  h.fragmentShader=('varying vec3 vW;uniform vec3 uHC;\n'+pars+h.fragmentShader).replace('#include <opaque_fragment>',HAZE+`outgoingLight=mix(outgoingLight,${HC},hz*.56);\n#include <opaque_fragment>`);if(fs)h.fragmentShader=fs(h.fragmentShader);};return m;};
 // торды ортасында жиі (1 м), шетке қарай сирек қылып, көкжиекке дейін созу
 const axis=(a,b,far,n)=>{const L=[];for(let i=n;i>0;i--)L.push(a-(far)*(i/n)**2.4-i);for(let i=a;i<=b;i++)L.push(i);for(let i=1;i<=n;i++)L.push(b+far*(i/n)**2.4+i);return L;};
 function ground(){
@@ -50,7 +50,11 @@ function ground(){
    diffuseColor.rgb=mix(diffuseColor.rgb,vec3(1.02,.98,.89)*mix(dg,a,.25)*mix(vec3(1.),pow(texture2D(uD,q*4.1).rgb*1.62,vec3(3.2)),.8)*1.06,vA*.8);diffuseColor.rgb*=mix(vec3(1.),vec3(.50,.45,.41),wet);diffuseColor.rgb*=mix(vec3(1.),vec3(.95,.72,.50),dp);`)
    .replace('#include <roughnessmap_fragment>',`#include <roughnessmap_fragment>\nroughnessFactor=mix(1.,.74,wet*smoothstep(-.02,.03,wy));`)
    .replace('#include <normal_fragment_maps>',`#include <normal_fragment_maps>
-   {float hh=-.30*ruts(vW,.3);normal=perturbNormalArb(-vViewPosition,normal,vec2(dFdx(hh),dFdy(hh)),faceDirection);}`),
+   {float hh=-.30*ruts(vW,.3);normal=perturbNormalArb(-vViewPosition,normal,vec2(dFdx(hh),dFdy(hh)),faceDirection);}`)
+   // су түбіне ағаш пен қамыстың көлеңкесі түспейді: мөлдір судан доға тәрізді жолақ болып көрінетін
+   .replace('#include <lights_fragment_begin>',THREE.ShaderChunk.lights_fragment_begin.replace(/getShadow\( directionalShadowMap[^;]*?\) : 1\.0;/,s=>'mix('+s.slice(0,-7)+',1.,smoothstep(-.02,.0,-wy)) : 1.0;'))
+   // ылғал құм батқан күннен қызармайды: қара қоңыр-сұр
+   .replace('#include <opaque_fragment>',`{float sw=vA*mix(.42,.93,1.-smoothstep(.10,.55,wy+(nz-.32)*.35));outgoingLight=mix(outgoingLight,dot(outgoingLight,vec3(.34,.50,.16))*vec3(1.27,.99,.79),sw);}\n#include <opaque_fragment>`),
    // доңғалақ ізі: ескі екі із, оған қоса арба өткен жерде жаңа, терең із
    `uniform sampler2D uD;uniform float uBack;varying float vA;
    float pX(float z){return 5.*sin(z*.022)+2.*sin(z*.051+1.);}

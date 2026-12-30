@@ -2,12 +2,12 @@
 *{margin:0}html,body{background:#000;overflow:hidden}body{position:relative;width:1920px;height:1080px;transform:none!important}canvas{position:absolute;inset:0;width:1920px;height:1080px}
 #logo{top:40px!important;right:44px!important;width:130px!important;height:130px!important;border-radius:22px!important}</style>
 <script type="importmap">{"imports":{"three":"../node_modules/three/build/three.module.min.js","three/addons/":"../node_modules/three/examples/jsm/"}}</script><body><script type="module">
-// Делүн-Болдақ, Онон жағасы, ≈1162 жыл. 2-қадам: бүкіл ауыл, шынайы материал. Бөліктері: дала, арба, ауыл, камера, жарық. Бәрі тек t-ге тәуелді.
+// Делүн-Болдақ, Онон жағасы, ≈1162 жыл. Бүкіл ауыл, өзен, түнгі от жарығы. Бөліктері: дала, су, жаға, арба, ауыл, от, түтін, түн, жарқыл, камера, жарық. Бәрі тек t-ге тәуелді.
 import * as THREE from 'three';import {start} from '../lib/mult.js';
-import {makeDala} from './делүн_болдақ_3d/дала.js';import {makeArba} from './делүн_болдақ_3d/арба.js';import {makeAul,plan} from './делүн_болдақ_3d/ауыл.js';import {makeCamera} from './делүн_болдақ_3d/камера_ауыл.js';import {makeLight,sky} from './делүн_болдақ_3d/жарық.js';
-const DUR=20,R=new THREE.WebGLRenderer({antialias:true,preserveDrawingBuffer:true});R.setPixelRatio(1);R.setSize(1920,1080,false);R.shadowMap.enabled=true;R.shadowMap.type=THREE.PCFSoftShadowMap;R.toneMapping=THREE.ACESFilmicToneMapping;R.toneMappingExposure=1.15;document.body.append(R.domElement);
-const S=new THREE.Scene(),light=makeLight(S,true),dala=makeDala(S,sky,plan().Y),arba=makeArba(S),aul=makeAul(S),kam=makeCamera();
+import {makeDala} from './делүн_болдақ_3d/дала.js';import {makeArba} from './делүн_болдақ_3d/арба.js';import {makeAul,plan} from './делүн_болдақ_3d/ауыл.js';import {makeCamera,DUR} from './делүн_болдақ_3d/камера_ауыл.js';import {makeBloom} from './делүн_болдақ_3d/жарқыл.js';import {makeLight,sky} from './делүн_болдақ_3d/жарық.js';
+const R=new THREE.WebGLRenderer({antialias:false,preserveDrawingBuffer:true});R.setPixelRatio(1);R.setSize(1920,1080,false);R.shadowMap.enabled=true;R.shadowMap.type=THREE.PCFSoftShadowMap;R.toneMapping=THREE.ACESFilmicToneMapping;R.toneMappingExposure=1.15;document.body.append(R.domElement);
+const S=new THREE.Scene(),light=makeLight(S,true),dala=makeDala(S,sky,plan().Y),arba=makeArba(S,true),aul=makeAul(S,dala.jg.lite),kam=makeCamera(),bloom=makeBloom();
 window.SHOTS=[0];window.SAHNA={R,S,cam:kam.cam,arba,aul,dala}; // KOZ: сурет үлгісіне жақыннан қарау үшін ғана
 
-start({dur:DUR,fps:25,draw(t){dala.update(t,arba.at(t).z+1.95);arba.update(t);light.update(t,arba.at(t));kam.update(t);aul.update(t,kam.cam);if(window.KOZ)window.KOZ(kam.cam,t);dala.mirror(R,S,kam.cam);R.render(S,kam.cam);}});
+start({dur:DUR,fps:25,draw(t){light.update(t,arba.at(t));dala.update(t,arba.at(t).z+1.95);arba.update(t);kam.update(t);aul.update(t,kam.cam);if(window.KOZ)window.KOZ(kam.cam,t);dala.mirror(R,S,kam.cam);bloom.render(R,S,kam.cam);}});
 </script>

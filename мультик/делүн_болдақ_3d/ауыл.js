@@ -4,8 +4,8 @@ import * as THREE from 'three';
 import {rnd,clamp,lerp} from '../../lib/mult.js';
 import {height,pathX,riverX,pose,treeAt,rockAt,TREES,ROCKS} from './дала.js';
 import {yurt,horse,V} from './арба.js';
-import {mat,fit,bake,strands,glowMat} from './материал.js';
-export const COUNT=400,GROW0=5.5,GROW=3;                    // үйлер 5,5-секундтан бастап 3 секундта шығады
+import {mat,fit,bake,strands,glowMat} from './материал.js';import {translucent,LIT0,LIT,flick} from './түн.js';import {makeSmoke} from './түтін.js';import {makeFlames,makeSparks,makePools} from './от.js';
+export const COUNT=400,GROW0=0,GROW=3;                      // үйлер басынан бастап 3 секундта шығады: өзен жақтан арбаның артында көрініп тұрады
 const PI=Math.PI,S=Math.sin,C=Math.cos,V3=(...a)=>new THREE.Vector3(...a);
 
 // ---- пішіндер. Жақын үлгі: толық материал. Алыс үлгі: түсі төбеде, бір ғана жеңіл текстура
@@ -29,7 +29,6 @@ function horseFar(){const k=kit(),h=mat('hide','#fff'),d=mat('hide','#2a1f19');k
 function sheepNear(){const k=kit(),w=wt('wool','#efe5d0'),f=mat('hide','#5a483c');k.a(ball(.34,2),w,0,.52,0,0,0,0,.85,.82,1.3);k.a(ball(.2,1),w,0,.62,-.38);k.a(ball(.12,1),f,0,.58,-.56,.3,0,0,.8,1,1.5);for(const x of [-1,1]){k.a(ball(.05,1),f,x*.12,.63,-.5,0,0,0,1.5,.5,.8);for(const z of [-.25,.25])k.a(cyl(.035,.03,.32,5),f,x*.14,.16,z);}return bake(k.G);}
 function sheepFar(){const k=kit();k.a(ball(.34,0),mat('wool','#e0d6c2'),0,.52,0,0,0,0,.85,.82,1.3);k.a(ball(.14,0),mat('wool','#3a2f28'),0,.56,-.52,0,0,0,.8,1,1.4);return k;}
 function hearth(){const k=kit(),st=mat('stone','#a09080'),ir=mat('metal','#5a5550',{side:1});for(let i=0;i<7;i++){const a=i/7*2*PI;k.a(ball(.17,1),st,S(a)*.52,.08,C(a)*.52,i,i);}for(let i=0;i<3;i++){const a=i/3*2*PI;k.rod([S(a)*.42,0,C(a)*.42],[S(a)*.36,.52,C(a)*.36],.02,ir);}k.a(new THREE.SphereGeometry(.44,18,8,0,2*PI,PI/2,PI/2),ir,0,.78);k.a(new THREE.TorusGeometry(.44,.03,6,20),ir,0,.78,0,PI/2);return bake(k.G);}
-function fire(m){const k=kit();for(let i=0;i<5;i++)k.a(new THREE.ConeGeometry(.1,.34+.1*(i%2),6),m,S(i*2.5)*.17,.17,C(i*2.5)*.17);return bake(k.G);}
 function qos(){const k=kit(),n=11,f=mat('felt','#b79f7c',{side:1}),p=mat('pole','#8a6242');                               // қос: шошақ жеңіл баспана, жанында қыл шашақты ту
   k.a(new THREE.ConeGeometry(1.55,2.2,n,1,true),f,0,1.1);k.a(new THREE.ConeGeometry(.62,1.35,3,1,true),mat('felt','#3d3026',{side:1}),0,.68,1.02,-.38);for(let i=0;i<4;i++){const a=i/4*2*PI+.4;k.rod([S(a)*.12,2.0,C(a)*.12],[-S(a)*.2,2.55,-C(a)*.2],.025,p,5);}
   k.rod([2.1,0,.3],[2.1,3.3,.3],.028,p);k.a(new THREE.ConeGeometry(.06,.3,6),mat('metal','#aeb6bd'),2.1,3.45,.3);k.a(cyl(.07,.08,.07,8),mat('leather','#80502f'),2.1,3.2,.3);
@@ -56,7 +55,7 @@ function layout(){const Y=[],K=[];
     K.push({x,z,R,c});m.forEach((o,j)=>{o.ry=(rnd(c+j*.61)-.5)*1.5;o.y=low(o.x,o.z,2*o.s)-.03;o.k=K.length-1;Y.push(o);});}
   Y.forEach(o=>occ.push({x:o.x,z:o.z,r:2.9*o.s}));return {Y,K};}
 
-export function makeAul(scene){
+export function makeAul(scene,lite=scene){
   const {Y,K}=plan(),o0=pose(3+V*GROW0),carts=[],horses=[],hearths=[],qos_=[],sheep=[];
   const near=(k,r,seed,ex)=>{for(let j=0;j<90;j++){const a=rnd(seed+j*1.3)*2*PI,q=(k.R+ex)*Math.sqrt(rnd(seed*1.9+j*.7)),x=k.x+C(a)*q,z=k.z+S(a)*q;if(free(x,z,r)){occ.push({x,z,r});return {x,z,y:height(x,z),s:1,ry:rnd(seed+.5)*2*PI};}}return null;};
   K.forEach((k,i)=>{let o;if((o=near(k,1.1,i*11+1,2)))hearths.push(o);if(i%3===0&&(o=near(k,2.6,i*11+2,5)))qos_.push({...o,ry:(rnd(i)-.5)*1.2});
@@ -71,33 +70,28 @@ export function makeAul(scene){
 
   // бір түр: жақын және алыс үлгі. Әр кадрда қашықтыққа қарай бөлінеді
   const M=new THREE.Matrix4(),q=new THREE.Quaternion(),up=V3(0,1,0),p=V3(),sc=V3();
-  function kind(L,lv,col,dist,mv){const ms=lv.map(({geo,mats})=>{const m=new THREE.InstancedMesh(geo,mats,L.length);m.frustumCulled=false;m.castShadow=m.receiveShadow=mats[0].userData.kind!=='glow';if(col)m.setColorAt(0,col[0]);scene.add(m);return m;});
+  function kind(L,lv,col,dist,mv,al){const ms=lv.map(({geo,mats})=>{if(al)geo.setAttribute('aL',new THREE.InstancedBufferAttribute(new Float32Array(L.length*4),4));const m=new THREE.InstancedMesh(geo,mats,L.length);m.frustumCulled=false;m.castShadow=m.receiveShadow=mats[0].userData.kind!=='glow';if(col)m.setColorAt(0,col[0]);scene.add(m);return m;});
     return (t,cam)=>{const n=[0,0];L.forEach((o,i)=>{const g=grow(o,t);if(g<=0)return;const f=lv.length>1&&(o.x-cam.x)**2+(o.y-cam.y)**2+(o.z-cam.z)**2>dist*dist?1:0;let x=o.x,z=o.z,ry=o.ry,y=o.y;if(mv){const d=mv(o,t);x+=d[0];z+=d[1];ry+=d[2];y=height(x,z);}
-        const w=o.s*(.55+.45*Math.min(1,g));M.compose(p.set(x,y,z),q.setFromAxisAngle(up,ry),sc.set(w,o.s*g,w));ms[f].setMatrixAt(n[f],M);if(col)ms[f].setColorAt(n[f],col[i]);n[f]++;});
-      ms.forEach((m,f)=>{m.count=n[f];m.visible=n[f]>0;m.instanceMatrix.needsUpdate=true;if(col)m.instanceColor.needsUpdate=true;});};}
+        const w=o.s*(.55+.45*Math.min(1,g));M.compose(p.set(x,y,z),q.setFromAxisAngle(up,ry),sc.set(w,o.s*g,w));ms[f].setMatrixAt(n[f],M);if(col)ms[f].setColorAt(n[f],col[i]);if(al)ms[f].geometry.attributes.aL.setXYZW(n[f],...al[i]);n[f]++;});
+      ms.forEach((m,f)=>{m.count=n[f];m.visible=n[f]>0;m.instanceMatrix.needsUpdate=true;if(al)m.geometry.attributes.aL.needsUpdate=true;if(col)m.instanceColor.needsUpdate=true;});};}
   const Cc=(a,b=1)=>new THREE.Color(a).multiplyScalar(b),pal=['#fffaf0','#fbf3e4','#f1e9da','#cbc8c4','#b0adab','#d3b591','#b8946e'];
   const tint=Y.map((o,i)=>Cc(pal[Math.floor(rnd(i*1.9+.4)*pal.length)],.86+.2*rnd(i+.3)));
   const isO=(o,i)=>i%10===0||rnd(i*2.7+.8)<.05,O=Y.filter(isO),N0=Y.filter((o,i)=>!isO(o,i)),tO=tint.filter((c,i)=>isO(Y[i],i)),tN=tint.filter((c,i)=>!isO(Y[i],i));   // есігі ашық үйден от жарығы түседі
-  FAR=FM('felt',{side:1});const FH=FM('hide'),FW=FM('wool'),FP=FM('pole'),gm=glowMat(false),isG=o=>o.material.userData.kind==='glow';gm.emissiveIntensity=.95;
-  const fm=new THREE.MeshStandardMaterial({color:'#000',emissive:'#ff8a2c',emissiveIntensity:1.6});fm.userData={kind:'glow'};
+  // ішкі жарық: дәл 60 пайызы жанады (есігі ашықтардың бәрі, қалғаны rnd бойынша), арбаға жақынынан бастап бірінен соң бірі
+  const lit=new Set(O);[...N0].sort((a,b)=>rnd(Y.indexOf(a)*3.7+.6)-rnd(Y.indexOf(b)*3.7+.6)).slice(0,Math.round(COUNT*.6)-O.length).forEach(o=>lit.add(o));
+  const pc=pose(3+V*9),Ds=o=>Math.hypot(o.x-pc.x,o.z-pc.z)+22*rnd(o.x*3.1+o.z);[...lit].sort((a,b)=>Ds(a)-Ds(b)).forEach((o,i)=>{const j=Y.indexOf(o);o.L=[LIT0+LIT*(i/lit.size)**.8,.30+.85*rnd(j*1.3+.2),rnd(j+.71),rnd(j*2.1+.5)];});
+  const AL=o=>o.L||[1e5,0,0,0];
+  FAR=FM('felt',{side:1});translucent(FAR,'far');const FH=FM('hide'),FW=FM('wool'),FP=FM('pole'),gm=glowMat(false),isG=o=>o.material.userData.kind==='glow';
   const near1=yurtNear(true,gm),glowN=new THREE.Group();near1.traverse(o=>{if(o.isMesh&&isG(o))glowN.add(o.clone());});
   const hc=horses.map(o=>Cc(['#a87550','#c08a5c','#7d695c','#cfae84','#e4dccd','#946a50'][o.h%6])),wc=sheep.map((o,i)=>Cc(rnd(i+.9)<.12?'#6a5748':'#fff6e4',.85+.25*rnd(i)));
-  const K1=[kind(O,[bake(near1,isG),yurtFar(true)],tO,70),kind(O,[bake(glowN),bake(gfar(gm))],null,70),kind(N0,[bake(yurtNear(false)),yurtFar(false)],tN,70),
+  const K1=[kind(O,[bake(near1,isG),yurtFar(true)],tO,70,null,O.map(AL)),kind(O,[bake(glowN),bake(gfar(gm))],null,70,null,O.map(AL)),kind(N0,[bake(yurtNear(false)),yurtFar(false)],tN,70,null,N0.map(AL)),
     kind(carts,[bake(cart(26).G),flat(cart(9),FP)],null,60),kind(horses,[horseNear(),flat(horseFar(),FH)],hc,55),
-    kind(sheep,[sheepNear(),flat(sheepFar(),FW)],wc,45,(o,t)=>[S(t*.21+o.j)*.35,C(t*.17+o.j*1.7)*.35,S(t*.3+o.j)*.3]),kind(hearths,[hearth()],null,0),kind(hearths,[fire(fm)],null,0),kind(qos_,[qos()],null,0)];
+    kind(sheep,[sheepNear(),flat(sheepFar(),FW)],wc,45,(o,t)=>[S(t*.21+o.j)*.35,C(t*.17+o.j*1.7)*.35,S(t*.3+o.j)*.3]),kind(hearths,[hearth()],null,0),kind(qos_,[qos()],null,0)];
 
-  // түтін: әр оныншы үйден, арбадағы түтінмен бірдей жіңішке бұйра талшық (бәрі бір Points)
-  const src=Y.filter((o,i)=>i%10===0),PN=240,N=src.length*PN,a0=new Float32Array(N*3),a1=new Float32Array(N*3);
-  src.forEach((o,i)=>{for(let j=0;j<PN;j++){a0.set([o.x,o.y+3.2*o.s,o.z],(i*PN+j)*3);a1.set([j/PN,rnd(i+.5)*6.28,o.b+UP],(i*PN+j)*3);}});
-  const sg=new THREE.BufferGeometry();sg.setAttribute('position',new THREE.BufferAttribute(a0,3));sg.setAttribute('a',new THREE.BufferAttribute(a1,3));
-  const sm=new THREE.ShaderMaterial({transparent:true,depthWrite:false,uniforms:{uT:{value:0},uF:{value:1},uC:{value:new THREE.Color('#66676d')}},
-   vertexShader:`uniform float uT,uF;attribute vec3 a;varying float o;void main(){float k=fract(uT/5.+a.x+a.y),age=k*5.,j=mod(floor(a.x*${PN}.+.5),2.),b=(uT-age)*4.2+j*2.6+a.y,am=.04+.42*k;
-    float cu=am*(sin(b)+.45*sin(b*2.3+1.)),cv=am*(cos(b)+.4*sin(b*1.7+2.)),w=2.3*pow(k,1.6);vec3 p=position+vec3(w*.86-cu*.5,3.1*pow(k,.85)+cv*.45,w*.5+cu*.86);
-    o=.3*pow(1.-k,1.2)*min(1.,k*14.)*step(a.z,uT-age);vec4 m=viewMatrix*vec4(p,1.);gl_Position=projectionMatrix*m;gl_PointSize=max(1.5,(.24+.42*k)*uF/-m.z);}`,
-   fragmentShader:`uniform vec3 uC;varying float o;void main(){float d=length(gl_PointCoord-.5)*2.;if(d>1.||o<=0.)discard;gl_FragColor=vec4(uC,o*(1.-d)*(1.-d*.5));
-   #include <tonemapping_fragment>
-   #include <colorspace_fragment>
-   }`});
-  const pts=new THREE.Points(sg,sm);pts.frustumCulled=false;scene.add(pts);
-  const info={үй:Y.length,топ:K.length,түтін:src.length,арба:carts.length,жылқы:horses.length,қой:sheep.length,ошақ:hearths.length,қос:qos_.length,соңы:Math.max(...all.flat().map(o=>o.b+UP))};
-  return {info,Y,K,update(t,cam){K1.forEach(f=>f(t,cam.position));sm.uniforms.uT.value=t;sm.uniforms.uF.value=1080/(2*Math.tan(cam.fov*PI/360));pts.visible=t>GROW0;}};}
+  // түтін: әр оныншы үйден, біртұтас жұмсақ бұйра
+  const src=Y.filter((o,i)=>i%10===0),smoke=makeSmoke(scene,src.map((o,i)=>({x:o.x,y:o.y+3.2*o.s,z:o.z,b:o.b+UP,ph:rnd(i+.5)*40,s:.9})),.8);
+  // ошақ: әрқайсысында үш қабат жалын, ұшқын; жерде жарық дағы
+  const flames=makeFlames(scene,hearths.flatMap((o,i)=>[0,1,2].map(j=>{const a=j*2.1+i;return {x:o.x+S(a)*.30,y:o.y+.03,z:o.z+C(a)*.30,w:.46-.05*j,h:1.30-.17*j,sd:rnd(i*3+j)*30,b:o.b+UP};}))),sparks=makeSparks(scene,hearths.map(o=>({x:o.x,y:o.y+.4,z:o.z,h:.9,b:o.b+UP})),12);
+  makePools(lite,[...hearths.map((o,i)=>({x:o.x,z:o.z,r:5.2,b:o.b+UP,k:1.0,ph:rnd(i+.3)})),...O.map((o,i)=>({x:o.x+S(o.ry)*3.9*o.s,z:o.z+C(o.ry)*3.9*o.s,r:2.7,b:o.L[0],k:.62*o.L[1]+.15,ph:o.L[2]}))],height);
+  const info={үй:Y.length,топ:K.length,түтін:src.length,арба:carts.length,жылқы:horses.length,қой:sheep.length,ошақ:hearths.length,жанған:lit.size,қос:qos_.length,соңы:Math.max(...all.flat().map(o=>o.b+UP))};
+  return {info,Y,K,update(t,cam){K1.forEach(f=>f(t,cam.position));gm.uniforms.uT.value=t;gm.uniforms.uI.value=.95*flick(t,2);smoke.update(t);flames.update(t);sparks.update(t);}};}
