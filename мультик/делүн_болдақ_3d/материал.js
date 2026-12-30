@@ -87,6 +87,7 @@ export function fit(g,m){const {tu,tv,kind}=m.userData||{};if(!tu)return g;const
    case 'CylinderGeometry':case 'ConeGeometry':{const r=Math.max(P.radiusTop??0,P.radiusBottom??P.radius??0);sc(rn(2*PI*r,tu),P.height/tv);return g;}
    case 'TorusGeometry':sc(rn(2*PI*P.radius,tv),rn(2*PI*P.tube,tu),true);return g;
    case 'CapsuleGeometry':{const k=rn(2*PI*P.radius,tu),p=g.attributes.position;for(let i=0;i<U.count;i++)U.setXY(i,U.getX(i)*k+o1,p.getY(i)/tv+o2);return g;}
+   case 'TubeGeometry':sc(P.path.getLength()/tv,rn(2*PI*P.radius,tu),true);return g;
    case 'Loft':sc(rn(P.circ,tu),1/tv);return g;
    case 'SphereGeometry':sc(rn(2*PI*P.radius,tu),PI*P.radius/tv);return g;}
   const p=g.attributes.position,n=g.attributes.normal;g.computeBoundingBox();const s=g.boundingBox.getSize(new THREE.Vector3()).toArray(),a=[0,0,0],q=[0,0,0];const uv=U||new THREE.BufferAttribute(new Float32Array(p.count*2),2);

@@ -8,5 +8,5 @@ import {makeDala} from './делүн_болдақ_3d/дала.js';import {makeAr
 const DUR=20,R=new THREE.WebGLRenderer({antialias:true,preserveDrawingBuffer:true});R.setPixelRatio(1);R.setSize(1920,1080,false);R.shadowMap.enabled=true;R.shadowMap.type=THREE.PCFSoftShadowMap;R.toneMapping=THREE.ACESFilmicToneMapping;R.toneMappingExposure=1.15;document.body.append(R.domElement);
 const S=new THREE.Scene(),light=makeLight(S),dala=makeDala(S,sky),arba=makeArba(S),kam=makeCamera(DUR);
 window.SHOTS=[0];
-start({dur:DUR,fps:25,draw(t){dala.update(t);arba.update(t);light.update(t,arba.at(t));kam.update(t);R.render(S,kam.cam);}});
+start({dur:DUR,fps:25,draw(t){dala.update(t);arba.update(t);light.update(t,arba.at(t));kam.update(t);dala.mirror(R,S,kam.cam);R.render(S,kam.cam);}});
 </script>
