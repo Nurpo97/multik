@@ -3,63 +3,112 @@ import * as THREE from 'three';
 import {rnd,lerp} from '../../lib/mult.js';
 import {pose,height} from './дала.js';
 export const V=1.15;const PI=Math.PI,S=Math.sin,C=Math.cos;            // V — м/с, өгіз жүрісі
-const mats={},M=(c,o={})=>mats[c+JSON.stringify(o)]||(mats[c+JSON.stringify(o)]=new THREE.MeshStandardMaterial({color:c,roughness:.92,...o}));
-function add(p,g,m,x=0,y=0,z=0,rx=0,ry=0,rz=0){const o=new THREE.Mesh(g,typeof m==='string'?M(m):m);o.position.set(x,y,z);o.rotation.set(rx,ry,rz);o.castShadow=o.receiveShadow=true;p.add(o);return o;}
-const box=(a,b,c)=>new THREE.BoxGeometry(a,b,c),cyl=(a,b,h,n=12)=>new THREE.CylinderGeometry(a,b,h,n),cap=(r,l)=>new THREE.CapsuleGeometry(r,l,5,12);
+import {mat,fit,loft,strands,glowMat} from './материал.js';
+// m: материал.js-тегі mat(...)
+function add(p,g,m,x=0,y=0,z=0,rx=0,ry=0,rz=0){const o=new THREE.Mesh(fit(g,m),m);o.position.set(x,y,z);o.rotation.set(rx,ry,rz);o.castShadow=o.receiveShadow=true;p.add(o);return o;}
+const box=(a,b,c)=>new THREE.BoxGeometry(a,b,c),cyl=(a,b,h,n=12)=>new THREE.CylinderGeometry(a,b,h,n),cap=(r,l)=>new THREE.CapsuleGeometry(r,l,6,16),ball=(r,a=16,b=12)=>new THREE.SphereGeometry(r,a,b),ring=(r,t,a=8,b=28,arc=PI*2)=>new THREE.TorusGeometry(r,t,a,b,arc);
 const grp=(p,x=0,y=0,z=0)=>{const g=new THREE.Group();g.position.set(x,y,z);p.add(g);return g;};
-function rope(p,a,b,r=.025,c='#8a7350'){const A=new THREE.Vector3(...a),B=new THREE.Vector3(...b),m=add(p,cyl(r,r,A.distanceTo(B),6),c);m.position.copy(A).lerp(B,.5);m.quaternion.setFromUnitVectors(new THREE.Vector3(0,1,0),B.clone().sub(A).normalize());return m;}
+function rope(p,a,b,r=.025,m=mat('rope','#a58a62')){const A=new THREE.Vector3(...a),B=new THREE.Vector3(...b),o=add(p,cyl(r,r,A.distanceTo(B),7),m);o.position.copy(A).lerp(B,.5);o.quaternion.setFromUnitVectors(new THREE.Vector3(0,1,0),B.clone().sub(A).normalize());return o;}
+const RED='#93594c',W1='#b0977c',W2='#94806a',W3='#7d6b59';
+// белдеу арқан: есік тұсында үзіледі
+const wrap=(r,t,seg,gap=.29)=>{const g=new THREE.TorusGeometry(r,t,6,seg,PI*2-2*gap);g.rotateZ(PI/2+gap);return g;};
 
 export const WR=1.15;                                                   // доңғалақ радиусы
-function wheel(p,x,z){const w=grp(p,x,WR,z),wd='#5b3c24';add(w,new THREE.TorusGeometry(WR-.09,.09,8,36),wd,0,0,0,0,PI/2,0);add(w,cyl(.2,.2,.5,12),'#3f2917',0,0,0,0,0,PI/2);
-  for(let i=0;i<10;i++){const a=i/10*PI*2;add(w,box(.07,WR-.2,.09),wd,0,C(a)*(WR/2),S(a)*(WR/2),a);}return w;}
-export function yurt(p){ // R=2.7 м
-  const R=2.7,H=1.75,felt=M('#d9ccb2'),red='#8d3026',gold='#c9973f';add(p,cyl(R,R*1.02,H,40),felt,0,H/2);
-  const pts=[[R*1.06,-.05],[R*.98,.22],[R*.72,.72],[R*.42,1.16],[.62,1.38],[.56,1.42]].map(a=>new THREE.Vector2(...a));add(p,new THREE.LatheGeometry(pts,40),M('#cfc1a5',{side:THREE.DoubleSide}),0,H);
-  const glowM=new THREE.MeshStandardMaterial({color:'#c8742a',emissive:'#ff8a2c',emissiveIntensity:1.0});
-  add(p,new THREE.TorusGeometry(.6,.07,8,28),red,0,H+1.42,0,PI/2);add(p,new THREE.CircleGeometry(.56,24),glowM,0,H+1.41,0,-PI/2);for(const a of [0,PI/2])add(p,box(1.2,.05,.05),red,0,H+1.47,0,0,a);
-  add(p,cyl(R*1.035,R*1.035,.2,40,1),red,0,H-.12);add(p,cyl(R*1.045,R*1.045,.05,40),gold,0,H-.25);for(let i=0;i<32;i++){const a=i/32*PI*2;add(p,new THREE.OctahedronGeometry(.075),gold,S(a)*R*1.045,H-.11,C(a)*R*1.045);}
-  for(const y of [.45,1.0])add(p,new THREE.TorusGeometry(R*1.03,.03,6,48),'#7a6243',0,y,0,PI/2);
-  for(let i=0;i<12;i++){const a=i/12*PI*2+.26;rope(p,[S(a)*.62,H+1.43,C(a)*.62],[S(a)*R*1.07,H-.02,C(a)*R*1.07]);}
-  // есік: арт жағында (+Z), ішінен от жарығы түсіп тұр
-  add(p,box(1.3,1.62,.16),red,0,.8,R+.04);add(p,box(1.02,1.42,.18),glowM,0,.76,R+.07);for(const x of [-.72,.72])add(p,box(.42,1.4,.07),'#a8572a',x*1.08,.76,R+.2,0,x<0?-.9:.9);
-  add(p,box(1.35,.5,.05),felt,0,1.72,R+.1,-.35);return glowM;}
+function wheel(p,x,z){const w=grp(p,x,WR,z),md=mat('mud','#b8a48c');add(w,ring(WR-.09,.09,10,44),md,0,0,0,0,PI/2,0);add(w,cyl(.2,.2,.5,16),mat('pole',W3),0,0,0,0,0,PI/2);for(const s of [-.2,.2])add(w,ring(.2,.018,6,20),mat('metal','#6d675f'),s,0,0,0,PI/2);
+  for(let i=0;i<10;i++){const a=i/10*PI*2;add(w,box(.07,WR-.2,.09),i%2?md:mat('pole',W1),0,C(a)*(WR/2),S(a)*(WR/2),a);}return w;}
+// киіз үй: open — есігі ашық, ішінен от жарығы көрінеді; жабық болса, екі жармасы орнында
+export function yurt(p,{open=true,glow=null,light=false}={}){ // R=2.7 м; light: инстанс үшін жеңілірек
+  const R=2.7,H=1.75,felt=mat('felt','#e2d7bf',{tint:1}),rp=mat('rope','#a58a62'),red=mat('wood',RED),g44=light?40:64;
+  add(p,new THREE.CylinderGeometry(R,R*1.02,H,g44,1,true),wallM(),0,H/2);
+  const pts=[[R*1.06,-.05],[R*.98,.22],[R*.72,.72],[R*.42,1.16],[.62,1.38],[.56,1.42]].map(a=>new THREE.Vector2(...a));add(p,new THREE.LatheGeometry(pts,g44),roofM(),0,H);add(p,ring(R*1.06,.028,6,g44),felt,0,H-.05,0,PI/2);
+  const gm=glow||glowMat(false);
+  add(p,ring(.6,.07,8,28),red,0,H+1.42,0,PI/2);for(const a of [0,PI/2])add(p,box(1.2,.05,.05),red,0,H+1.47,0,0,a);
+  if(open)add(p,new THREE.CircleGeometry(.56,24),gm,0,H+1.41,0,-PI/2).userData.glow=1;else add(p,new THREE.CircleGeometry(.58,20),mat('felt','#5b4c3b'),0,H+1.43,0,-PI/2);
+  add(p,new THREE.CylinderGeometry(R*1.04,R*1.04,.27,g44,1,true),bandM(),0,H-.17);add(p,wrap(R*1.045,.022,g44),rp,0,H-.31,0,PI/2);
+  if(!light)for(let i=0;i<16;i++){const a=(i+.5)/16*PI*2;add(p,ball(.035,8,6),mat('metal','#a8813f'),S(a)*R*1.05,H-.31,C(a)*R*1.05);}
+  for(const y of [.45,1.0])add(p,wrap(R*1.018,.028,g44),rp,0,y,0,PI/2);
+  for(let i=0;i<12;i++){const a=i/12*PI*2+.26;let q=[.62,H+1.43];for(const [r,y] of [[R*.72,H+.745],[R*1.075,H-.03]]){rope(p,[S(a)*q[0],q[1],C(a)*q[0]],[S(a)*r,y,C(a)*r],.02,rp);q=[r,y];}}
+  // есік: арт жағында (+Z)
+  for(const x of [-.6,.6])add(p,box(.16,1.66,.2),red,x,.82,R+.03);add(p,box(1.36,.16,.2),red,0,1.58,R+.03);add(p,box(1.36,.12,.26),mat('wood',W2),0,.05,R+.05);
+  if(open){add(p,box(1.06,1.42,.1),gm,0,.8,R+.0).userData.glow=1;for(const s of [-1,1])add(p,box(.5,1.42,.06),doorM(),s*.84,.8,R+.24,0,s*-.95);}
+  else for(const s of [-1,1])add(p,box(.515,1.42,.07),doorM(),s*.262,.8,R+.07);
+  const f=grp(p,0,1.70,R+.25);f.rotation.x=-.35;add(f,box(1.4,.5,.05),felt);add(f,box(1.4,.13,.06),mat('band','#e8d8c8',{u:5}),0,-.19,.002);for(const x of [-.55,.55])add(f,ball(.03,8,6),mat('metal','#a8813f'),x,.17,.04);
+  return gm;}
+// өз UV-і бар материалдар: айналымға бүтін рет қайталанады
+const wallM=()=>mat('wall','#eee5d0',{tint:1,u:4}),roofM=()=>mat('roof','#ece2cb',{tint:1,side:1,u:4}),bandM=()=>mat('band','#f2e6da',{u:34}),doorM=()=>mat('door','#f0e4d8');
 
-function ox(col,horn=1){const g=new THREE.Group(),m=M(col),d=M('#2a2019'),b=grp(g,0,1.02,0);add(b,cap(.42,.95),m,0,0,0,PI/2).scale.set(1,1,1.08);add(b,new THREE.SphereGeometry(.36,12,10),m,0,.27,-.5);add(b,new THREE.SphereGeometry(.4,12,10),m,0,.03,.55);
-  const n=grp(b,0,.12,-.85);add(n,cap(.24,.35),m,0,0,-.12,PI/2-.25);const h=grp(n,0,-.02,-.48);add(h,box(.3,.32,.38),m,0,0,-.02);add(h,box(.24,.22,.26),d,0,-.07,-.28);
-  for(const s of [-1,1]){add(h,cyl(.02,.055,.34,7),'#d8cbb0',s*.27,.2,.02,0,0,-s*1.15);add(h,cyl(.004,.022,.26,7),'#efe6d2',s*.45,.36,-.02,0,0,-s*.25);add(h,box(.2,.05,.1),m,s*.25,.06,.1,0,0,-s*.4);}
-  const tail=grp(b,0,.2,.98);add(tail,cyl(.03,.02,.75,6),m,0,-.36,.05,-.1);add(tail,new THREE.SphereGeometry(.08,8,6),d,0,-.76,.09);
-  const L=[[-.24,-.5],[.24,-.5],[-.24,.52],[.24,.52]].map(([x,z])=>{const a=grp(g,x,.84,z);add(a,cyl(.14,.1,.48),m,0,-.2);const k=grp(a,0,-.42,0);add(k,cyl(.085,.07,.4),m,0,-.18);add(k,cyl(.085,.1,.1),d,0,-.38);return [a,k];});
+function eye(p,x,y,z,r=.022){add(p,ball(r,8,6),mat('horn','#15100d',{bump:0}),x,y,z);}
+function ox(col,i0){const L0=.20,g=new THREE.Group(),m=mat('hide',col,{lift:L0}),d=mat('hide','#6a5748',{lift:L0}),lt=mat('hide','#b99f80',{lift:L0}),hf=mat('horn','#4a4038',{lift:L0}),b=grp(g,0,1.02,0);
+  const z3=(z,y,a,c)=>[[0,y,z],a,c];
+  add(b,loft([z3(1.0,.12,.05,.08),z3(.93,.10,.22,.24),z3(.72,.06,.38,.38),z3(.35,.0,.44,.43),z3(-.05,-.02,.46,.46),z3(-.35,.05,.42,.49),z3(-.58,.12,.35,.45),z3(-.8,.08,.26,.36),z3(-1.0,.06,.14,.2)],24),m);
+  const n=grp(b,0,.12,-.85);add(n,loft([z3(.25,-.02,.26,.36),z3(.0,-.05,.23,.33),z3(-.25,-.05,.185,.25),z3(-.5,-.02,.13,.17)],18),m);const h=grp(n,0,-.02,-.48);
+  add(h,loft([z3(.13,.07,.05,.06),z3(.08,.07,.13,.13),z3(-.02,.05,.168,.17),z3(-.15,-.01,.14,.15),z3(-.28,-.06,.105,.115),z3(-.34,-.08,.10,.105)],18),m);add(h,loft([z3(-.31,-.07,.098,.104),z3(-.38,-.095,.112,.104),z3(-.45,-.115,.10,.085),z3(-.485,-.12,.045,.04)],16),lt);
+  for(const s of [-1,1]){eye(h,s*.148,.06,-.10,.026);eye(h,s*.055,-.085,-.468,.018);add(h,loft([[[s*.13,.06,.08],.03,.025],[[s*.24,.04,.10],.03,.055],[[s*.34,-.01,.11],.012,.04],[[s*.38,-.03,.11],.003,.006]],10,4),m);
+    const H=[];for(let k=0;k<7;k++){const u=k/6,a=u*1.45;H.push([[s*(.09+.27*Math.sin(a)),.17+.30*(1-Math.cos(a))*1.15+.02*u,.02-.10*u],.044*(1-u*.93),.044*(1-u*.93)]);}add(h,loft(H,12,3),mat('horn','#f3e8cd',{lift:.22,bump:.5}));}
+  rope(h,[-.13,-.07,-.27],[.13,-.07,-.27],.012);add(h,ring(.135,.014,6,18),mat('rope','#a58a62'),0,-.07,-.25,.2);
+  const hr=(n,f,c)=>{const o=new THREE.Mesh(strands(n,f,c,3),mat('hair','#fff',{lift:.0}));o.castShadow=true;return o;},cc='#'+new THREE.Color(col).multiplyScalar(.95).getHexString();
+  h.add(hr(70,(i,a,q,r)=>({p:[(a-.5)*.2,.17+q*.03,.02+r*.08],d:[(a-.5)*.5,.35,-1],l:.16+.1*q,g:.9,w:.009}),cc));                                   // маңдай жүні
+  b.add(hr(110,(i,a,q,r)=>({p:[(a-.5)*.16,.55-.28*ease0(q),-.72+q*.9],d:[(a-.5)*1.6,.45,.5],l:.09+.07*r,g:.7,w:.009}),cc));                         // арқа жүні
+  const tail=grp(b,0,.2,.98);add(tail,cyl(.03,.02,.75,8),m,0,-.36,.05,-.1);tail.add(hr(60,(i,a,q)=>({p:[(a-.5)*.03,-.68+q*.06,.08],d:[(a-.5)*.5,-1,(q-.5)*.5],l:.26+.1*q,g:.05,w:.007}),'#3a2c22'));
+  const L=[[-.24,-.5],[.24,-.5],[-.24,.52],[.24,.52]].map(([x,z])=>{const a=grp(g,x,.84,z),e=z>0?1:.82;add(a,loft([[[0,.2,0],.13,.24*e],[[0,.02,0],.14,.21*e],[[0,-.2,0],.105,.135*e],[[0,-.42,0],.078,.09]],14,4),m);const k=grp(a,0,-.42,0);add(k,loft([[[0,.05,0],.07,.08],[[0,-.02,0],.08,.09],[[0,-.16,0],.058,.064],[[0,-.28,0],.06,.066],[[0,-.36,0],.075,.082]],14,4),m);add(k,cyl(.085,.105,.1,12),hf,0,-.38);return [a,k];});
   g.userData.go=(s,ph,t)=>{const w=s*3.1+ph;[0,PI,PI*1.5,PI*.5].forEach((o,i)=>{L[i][0].rotation.x=S(w+o)*.36;L[i][1].rotation.x=-Math.max(0,C(w+o))*.55;});b.position.y=1.02+S(w*2)*.018;n.rotation.x=S(w*2+.6)*.05-.08;tail.rotation.z=S(t*1.7+ph)*.25;};return g;}
+const ease0=x=>x*x*(3-2*x);
 
-export function horse(col,mane){const g=new THREE.Group(),m=M(col),d=M(mane),b=grp(g,0,1.02,0);add(b,cap(.32,.85),m,0,0,0,PI/2);add(b,new THREE.SphereGeometry(.35,12,10),m,0,.05,.48);
-  const n=grp(b,0,.16,-.62);add(n,cap(.17,.55),m,0,.3,-.2,-.7);add(n,box(.07,.72,.2),d,0,.42,-.06,-.7);const h=grp(n,0,.62,-.46);add(h,box(.2,.25,.32),m,0,0,-.02,.45);add(h,box(.15,.17,.32),m,0,-.13,-.26,.55);for(const s of [-1,1])add(h,new THREE.ConeGeometry(.045,.15,5),m,s*.07,.18,.08);
-  const tail=grp(b,0,.2,.82);add(tail,cap(.07,.6),d,0,-.36,.06,-.12);
-  add(b,box(.7,.05,.72),'#7d2c25',0,.33,0);add(b,box(.72,.34,.6),'#7d2c25',0,.14,0);add(b,box(.42,.12,.5),'#4a2f1c',0,.38,0);
-  const L=[[-.18,-.46],[.18,-.46],[-.18,.48],[.18,.48]].map(([x,z])=>{const a=grp(g,x,.86,z);add(a,cyl(.11,.07,.46),m,0,-.2);const k=grp(a,0,-.42,0);add(k,cyl(.055,.045,.42),m,0,-.18);add(k,cyl(.06,.075,.08),'#1d1613',0,-.4);return [a,k];});
+// жылқы: жалы мен құйрығы жіңішке талшықтан, былғары ноқта-ер, темір үзеңгі
+export function horse(col,mane,{light=false,lift:Lf=0,tint=false}={}){const g=new THREE.Group(),o1=tint?{tint:1}:{lift:Lf},m=mat('hide',col,{...o1,bump:.6}),lea=mat('leather','#8a5a3a',{lift:Lf}),ir=mat('metal','#8d8a85'),hf=mat('horn','#3a322c'),b=grp(g,0,1.02,0),K=light?.38:1;
+  const z3=(z,y,a,c)=>[[0,y,z],a,c],nr=light?12:20,nk=light?3:5;
+  add(b,loft([z3(.86,.12,.04,.06),z3(.80,.11,.17,.19),z3(.62,.08,.29,.31),z3(.38,.04,.32,.34),z3(.05,-.02,.325,.345),z3(-.28,-.02,.31,.35),z3(-.55,.04,.26,.33),z3(-.74,.08,.17,.24),z3(-.83,.09,.05,.08)],nr,nk),m);
+  const n=grp(b,0,.16,-.62);add(n,loft([[[0,-.18,.16],.20,.30],[[0,.08,.0],.165,.255],[[0,.33,-.18],.12,.19],[[0,.55,-.35],.095,.145],[[0,.68,-.46],.07,.10]],nr-2,nk),m);const h=grp(n,0,.62,-.46);
+  add(h,loft([[[0,.10,.09],.03,.04],[[0,.08,.05],.085,.09],[[0,.02,-.04],.10,.135],[[0,-.05,-.15],.092,.125],[[0,-.13,-.27],.068,.09],[[0,-.20,-.38],.064,.075],[[0,-.24,-.44],.052,.055],[[0,-.255,-.462],.02,.02]],nr-2,nk),m);
+  for(const s of [-1,1]){add(h,new THREE.ConeGeometry(.042,.17,8),m,s*.07,.17,.07,-.1,0,-s*.15).scale.z=.55;eye(h,s*.09,.03,-.10,.02);eye(h,s*.04,-.20,-.425,.011);}
+  const hair=(p,n,f)=>{const o=new THREE.Mesh(strands(Math.round(n*K),f,mane,light?3:5),mat('hair','#fff'));o.castShadow=true;p.add(o);};
+  hair(n,420,(i,a,q,r)=>{const u=a,s=q>.35?1:-1;return {p:[s*.02*r,.06+u*.62+.13,.05-u*.52+.03],d:[s*(.35+.35*r),.32,.35],l:.24+.16*r,g:1.05,w:light?.02:.0075};});   // жал
+  hair(h,60,(i,a,q,r)=>({p:[(a-.5)*.07,.12,.03-q*.05],d:[(a-.5)*.4,.3,-.8],l:.18+.1*r,g:.8,w:light?.016:.007}));                                                     // кекіл
+  const tail=grp(b,0,.2,.82);hair(tail,300,(i,a,q,r)=>({p:[(a-.5)*.08,.02+(q-.5)*.08,-.02],d:[(a-.5)*.30,-.12+.1*q,.34+.16*r],l:.80+.18*q,g:.95-.05*r,w:light?.022:.0085,curl:.09}));
+  // ер-тұрман
+  add(b,box(.7,.035,.72),mat('cloth',RED,{lift:Lf}),0,.325,0);for(const s of [-1,1]){add(b,box(.035,.40,.70),mat('cloth',RED,{lift:Lf}),s*.345,.14,0,0,0,s*.10);add(b,box(.04,.08,.71),mat('band','#f2e6da',{u:4}),s*.368,-.04,0,0,0,s*.10);
+    add(b,box(.03,.36,.05),lea,s*.375,.02,-.08);add(b,ring(.07,.012,6,16),ir,s*.385,-.24,-.1,0,PI/2);add(b,cap(.03,.02),lea,s*.33,.3,.2);}
+  add(b,cap(.13,.24),lea,0,.38,.02,PI/2).scale.set(1.55,1,.62);for(const [z,H] of [[-.24,.2],[.27,.15]]){const q=add(b,ring(.15,.032,8,16,PI),mat('pole',W2),0,.36,z);q.scale.set(1,H/.15,1);}
+  add(b,ring(.352,.012,4,28),lea,0,-.02,-.12).scale.z=2.4;
+  add(h,ring(.098,.011,5,18),lea,0,-.11,-.24,.52).scale.set(1,1.1,1.6);add(h,ring(.128,.011,5,18),lea,0,.02,.0,.9).scale.set(1,1.15,1.6);
+  for(const s of [-1,1]){rope(h,[s*.115,.03,-.02],[s*.096,-.13,-.24],.010,lea);add(h,ring(.026,.007,5,12),ir,s*.1,-.15,-.27,0,PI/2);if(!light)rope(n,[s*.10,.47,-.72],[s*.09,.42,.42],.009,lea);}
+  const L=[[-.18,-.46],[.18,-.46],[-.18,.48],[.18,.48]].map(([x,z])=>{const a=grp(g,x,.86,z);const e=z>0?1.25:.95;add(a,loft([[[0,.2,0],.10,.17*e],[[0,.03,0],.105,.15*e],[[0,-.18,0],.075,.098*e],[[0,-.42,0],.052,.062]],nr-6,nk),m);const k=grp(a,0,-.42,0);add(k,loft([[[0,.05,0],.05,.056],[[0,-.01,0],.055,.062],[[0,-.13,0],.036,.043],[[0,-.27,0],.036,.043],[[0,-.33,.005],.048,.054],[[0,-.38,-.01],.045,.052]],nr-6,nk),m);add(k,cyl(.055,.075,.08,12),hf,0,-.4);return [a,k];});
   g.userData={b,go:(s,ph,t)=>{const w=s*3.9+ph;[0,PI,PI*1.5,PI*.5].forEach((o,i)=>{L[i][0].rotation.x=S(w+o)*.42;L[i][1].rotation.x=-Math.max(0,C(w+o))*.7;});b.position.y=1.02+S(w*2)*.022;n.rotation.x=S(w*2+.7)*.06;tail.rotation.z=S(t*2.1+ph)*.2;}};return g;}
-function rider(robe,hat,o={}){const g=horse(o.h||'#6e4429',o.m||'#1c1411'),b=g.userData.b,r=grp(b,0,.42,.04),go=g.userData.go;
-  add(r,cyl(.19,.29,.62,14),robe,0,.3);add(r,cyl(.225,.225,.09,14),'#c9973f',0,.2);for(const s of [-1,1]){add(r,cap(.12,.42),robe,s*.29,-.1,-.12,.55,0,s*.28);add(r,box(.13,.14,.32),'#241a14',s*.37,-.44,-.12);add(r,cap(.075,.3),robe,s*.26,.36,-.14,.75,0,s*.25);add(r,cap(.06,.24),robe,s*.2,.2,-.34,1.35,0,-s*.35);}
-  const h=grp(r,0,.78,0);add(h,new THREE.SphereGeometry(.145,14,12),'#c98f63');add(h,cyl(.19,.2,.11,14),'#4a3322',0,.09);add(h,new THREE.ConeGeometry(.155,.3,14),hat,0,.28);add(h,cyl(.028,.02,.42,6),'#15100e',0,-.17,.14,-.15);
-  if(o.spear){const p=grp(r,.34,.2,-.3);add(p,cyl(.018,.018,2.9,6),'#6b4a2c',0,.75);add(p,new THREE.ConeGeometry(.05,.26,6),'#aeb6bd',0,2.32);const f=grp(p,0,1.95,0);for(let i=0;i<6;i++)add(f,cyl(.012,.005,.5,4),'#201815',S(i)*.05,-.2,C(i)*.05);g.userData.f=f;}
-  else{add(r,new THREE.TorusGeometry(.42,.022,6,20,PI*1.05),'#7a5330',-.05,.32,.26,0,PI*.5,-.5);add(r,cyl(.08,.06,.5,8),'#5b3a22',.16,.3,.26,.2,0,.45);}
+// жүн жиек: шеңбер бойымен қысқа талшық
+const furRing=(p,r,n,l,c,x,y,z,rx=0,th=.05)=>{const o=new THREE.Mesh(strands(n,(i,a,q,v)=>{const w=i/n*PI*2,e=q*PI*2,k=C(e);return {p:[S(w)*(r+k*th*.5),S(e)*th*.5,C(w)*(r+k*th*.5)],d:[S(w)*(.5+k)+(a-.5)*.7,S(e)*.9+(v-.5)*.6,C(w)*(.5+k)+(q-.5)*.7],l:l*(.6+.7*v),g:.25,w:.007};},c,2),mat('hair','#fff'));o.position.set(x,y,z);o.rotation.x=rx;o.castShadow=true;p.add(o);add(p,ring(r,th*.62,8,24),mat('wool',c),x,y,z,PI/2+rx);};
+function rider(robe,hat,o={}){const Lf=o.lift||.16,g=horse(o.h||'#9a6a48',o.m||'#1c1411',{lift:Lf}),b=g.userData.b,r=grp(b,0,.42,.04),go=g.userData.go,cl=mat('cloth',robe,{lift:Lf}),lea=mat('leather','#80502f',{lift:Lf}),sk=mat('skin','#cf9468',{lift:Lf}),tr=mat('band','#f2e6da',{lift:Lf*.6,u:2}),ir=mat('metal','#b08a4c');
+  add(r,new THREE.LatheGeometry([[.0,-.02],[.29,-.02],[.275,.1],[.225,.2],[.235,.32],[.245,.46],[.2,.57],[.09,.63],[0,.63]].map(a=>new THREE.Vector2(...a)),24),clothL(robe,Lf)).scale.set(1.06,1,.82);
+  add(r,box(.075,.46,.02),tr,.045,.42,-.193,-.05,0,.42);                                                     // шапанның өңірі
+  add(r,ring(.228,.034,8,28),lea,0,.2,0,PI/2).scale.set(1.06,.85,1.3);add(r,box(.085,.075,.025),ir,0,.2,-.225);for(let i=0;i<8;i++){const a=(i+.5)/8*PI*2;add(r,ball(.016,8,6),ir,S(a)*.275,.2,C(a)*.215);}
+  for(const s of [-1,1]){const q=add(r,cap(.125,.42),cl,s*.29,-.1,-.12,.55,0,s*.28);q.scale.set(1.05,1,1.25);add(r,cap(.085,.16),lea,s*.375,-.36,-.10,.15);add(r,cap(.062,.17),lea,s*.38,-.47,-.17,PI/2-.12);
+    add(r,cap(.082,.3),cl,s*.26,.36,-.14,.75,0,s*.25);add(r,ball(.1),cl,s*.215,.5,-.0);add(r,cap(.066,.22),cl,s*.2,.21,-.33,1.35,0,-s*.35);add(r,cyl(.074,.07,.075,14),tr,s*.158,.225,-.445,1.35,0,-s*.35);add(r,ball(.052,10,8),sk,s*.125,.235,-.52);}
+  furRing(r,.125,900,.05,o.f||'#b39a7a',0,.63,-.005,.12,.085);
+  const h=grp(r,0,.78,0);add(h,ball(.145,20,16),sk).scale.set(.93,1.06,1);add(h,ball(.024,8,8),sk,0,-.02,-.148).scale.set(.9,1.3,1);for(const s of [-1,1]){eye(h,s*.05,.018,-.129,.0135);add(h,box(.046,.010,.012),mat('hair','#17110e'),s*.05,.05,-.134,0,0,-s*.12);add(h,ball(.03,8,6),sk,s*.134,-.01,.005);}for(const s of [-1,1])add(h,cap(.006,.028),mat('hair','#3a2a20'),s*.02,-.058,-.139,0,0,PI/2+s*.3);add(h,cap(.005,.03),mat('skin','#a8604c'),0,-.078,-.132,0,0,PI/2);
+  furRing(h,.152,1100,.042,o.f2||'#80634a',0,.115,0,0,.085);add(h,new THREE.ConeGeometry(.158,.3,20),mat('cloth',hat,{lift:Lf}),0,.30);add(h,ball(.022,8,6),ir,0,.46);
+  const br=new THREE.Mesh(strands(46,(i,a,q,v)=>({p:[(a-.5)*.05,-.04,.14],d:[(a-.5)*.03,-1,.12],l:.42+.06*q,g:.02,w:.007,curl:.05}),'#3a2b22',5),mat('hair','#fff'));br.castShadow=true;h.add(br);
+  if(o.spear){const p=grp(r,.34,.2,-.3);add(p,cyl(.018,.018,2.9,8),mat('pole',W1),0,.75);add(p,new THREE.ConeGeometry(.045,.26,8),mat('metal','#aeb6bd'),0,2.32).scale.z=.4;const f=grp(p,0,2.0,0),k=new THREE.Mesh(strands(120,(i,a,q,v)=>({p:[S(i)*.03,0,C(i)*.03],d:[S(i)*.35,-.6,C(i)*.35],l:.34+.14*v,g:.35,w:.006}),'#2a1e18'),mat('hair','#fff'));k.castShadow=true;f.add(k);g.userData.f=f;}
+  else{add(r,ring(.42,.018,8,24,PI*1.05),mat('pole',W2),-.05,.32,.26,0,PI*.5,-.5);}
+  add(r,cyl(.075,.055,.46,12),lea,.16,.3,.26,.2,0,.45);for(let i=0;i<5;i++)add(r,cyl(.007,.007,.6,5),mat('pole',W1),.13+.02*i-.05,.36,.25+.02*(i%2),.2,0,.45);
   g.userData.go=(s,ph,t)=>{go(s,ph,t);r.rotation.x=S(s*7.8+ph)*.025;h.rotation.y=S(t*.45+ph)*.35;if(g.userData.f)g.userData.f.rotation.x=.2+S(t*3)*.12;};return g;}
+const clothL=(c,l)=>mat('cloth',c,{lift:l,u:4,v:3});
 
 export function makeArba(scene){
-  const cart=new THREE.Group();scene.add(cart);const wd='#6a4629',AX=1.95,wh=[];
-  for(const z of [-AX,AX]){add(cart,cyl(.13,.13,7.0,10),'#46301d',0,WR,z,0,0,PI/2);for(const x of [-3.3,3.3])wh.push(wheel(cart,x,z));}
-  const body=grp(cart,0,WR+.2,0);for(const x of [-2,-.7,.7,2])add(body,box(.22,.22,6.4),'#54371f',x,0,0);for(let i=0;i<21;i++)add(body,box(6.0,.09,.27),i%3?wd:'#5d3d23',0,.16,-3+i*.3);
+  const cart=new THREE.Group();scene.add(cart);const wd=mat('wood',W1),w2=mat('wood',W2),w3=mat('pole',W3),AX=1.95,wh=[];
+  for(const z of [-AX,AX]){add(cart,cyl(.13,.13,7.0,14),mat('mud','#a8957e'),0,WR,z,0,0,PI/2);for(const x of [-3.3,3.3])wh.push(wheel(cart,x,z));}
+  const body=grp(cart,0,WR+.2,0);for(const x of [-2,-.7,.7,2])add(body,box(.22,.22,6.4),w3,x,0,0);for(let i=0;i<21;i++)add(body,box(6.0,.09,.27),i%3?wd:w2,0,.16,-3+i*.3);
   const house=grp(body,0,.21,0),glowM=yurt(house);
-  for(const [x,z] of [[-2.7,-2.7],[2.7,-2.7],[-2.7,2.7],[2.7,2.7]]){add(body,cyl(.06,.06,.6,8),'#46301d',x,.42,z);rope(body,[x,.62,z],[x*.72,1.9,z*.72],.03);}
+  for(const [x,z] of [[-2.7,-2.7],[2.7,-2.7],[-2.7,2.7],[2.7,2.7]]){add(body,cyl(.06,.06,.6,10),w3,x,.42,z);rope(body,[x,.62,z],[x*.72,1.9,z*.72],.03);}
   add(body,box(1.1,.08,.5),wd,0,-.22,3.35);add(body,box(1.1,.08,.4),wd,0,-.62,3.6);      // баспалдақ
-  for(const x of [-1,1])rope(cart,[x*1.2,WR+.1,-3],[x*1.2,1.32,-12.6],.085,'#54371f');    // тәртелер
+  for(const x of [-.5,.5])rope(body,[x,.1,3.13],[x,-.66,3.62],.03);
+  for(const x of [-1,1])rope(cart,[x*1.2,WR+.1,-3],[x*1.2,1.32,-12.6],.085,w3);    // тәртелер
   // шам
-  const lamp=grp(body,1.15,1.75,2.95);add(lamp,box(.16,.24,.16),glowM);
+  const lamp=grp(body,1.15,1.75,2.95),lm=glowMat(false);lm.emissiveMap=null;lm.emissive.set('#d9731f');add(lamp,box(.13,.2,.13),lm);for(const y of [-.12,.12])add(lamp,box(.17,.03,.17),mat('metal','#7a6a50'),0,y);rope(lamp,[0,.13,0],[0,.32,-.1],.008);
   const fire=new THREE.PointLight('#ff9a4a',26,17,1.7);fire.position.set(0,1.3,4.1);body.add(fire);
   // өгіздер: 2 қатар, әрқайсысында 4-тен
-  const cols=['#4b3425','#6d4a30','#2f2723','#8a6a48','#5a3b28','#3a2c25','#77563a','#cbb898'],oxen=[],yokes=[];
-  for(let r=0;r<2;r++){for(let i=0;i<4;i++){const o=ox(cols[r*4+i]);scene.add(o);oxen.push([o,7.3+r*3.7+rnd(i+r*7)*.25,(i-1.5)*1.45,rnd(i*3+r)*6.3]);}const y=new THREE.Group();scene.add(y);add(y,cyl(.075,.075,6,8),'#54371f',0,1.62,0,0,0,PI/2);for(let i=0;i<4;i++)for(const s of [-1,1])add(y,cyl(.03,.03,.7,6),'#46301d',(i-1.5)*1.45+s*.3,1.3,0);yokes.push([y,7.85+r*3.7]);}
+  const cols=['#85705e','#a88a6c','#73675d','#b59c7c','#8d7461','#7d6c61','#ab906f','#d6cab3'],oxen=[],yokes=[];
+  for(let r=0;r<2;r++){for(let i=0;i<4;i++){const o=ox(cols[r*4+i],r*4+i);scene.add(o);oxen.push([o,7.3+r*3.7+rnd(i+r*7)*.25,(i-1.5)*1.45,rnd(i*3+r)*6.3]);}const y=new THREE.Group();scene.add(y);add(y,cyl(.075,.075,6,12),w3,0,1.62,0,0,0,PI/2);for(let i=0;i<4;i++)for(const s of [-1,1])add(y,cyl(.03,.03,.7,8),w3,(i-1.5)*1.45+s*.3,1.3,0);yokes.push([y,7.85+r*3.7]);}
   // салт аттылар
-  const riders=[[rider('#2f5276','#23405e',{spear:1,h:'#2b2422'}),8.0,-5.7,.4],[rider('#7a2f27','#8d3026',{h:'#8d5a34'}),-4.2,4.7,2.2]];riders.forEach(r=>{scene.add(r[0]);r[0].traverse(o=>{if(o.isMesh){o.material=o.material.clone();o.material.emissive.copy(o.material.color);o.material.emissiveIntensity=r[1]>0?.38:.16;}});}); // салт аттылар сәл жарық
+  const riders=[[rider('#5d7a9a','#506c8c',{spear:1,h:'#8d7462',lift:.20}),8.0,-5.7,.4],[rider('#a85a4e','#a0564a',{h:'#b9814f',f:'#917a60'}),-4.2,4.7,2.2]];riders.forEach(r=>scene.add(r[0])); // салт аттылар сәл жарық
   // түтін мен шаң: жиегі жұмсақ дақтар
   const cv=document.createElement('canvas');cv.width=cv.height=128;const x=cv.getContext('2d'),gr=x.createRadialGradient(64,64,0,64,64,64);gr.addColorStop(0,'rgba(255,255,255,1)');gr.addColorStop(.4,'rgba(255,255,255,.5)');gr.addColorStop(1,'rgba(255,255,255,0)');x.fillStyle=gr;x.fillRect(0,0,128,128);const soft=new THREE.CanvasTexture(cv);
   const puff=(n,c,op)=>Array.from({length:n},()=>{const m=new THREE.Sprite(new THREE.SpriteMaterial({map:soft,color:c,transparent:true,opacity:op,depthWrite:false}));scene.add(m);return m;});
@@ -71,7 +120,7 @@ export function makeArba(scene){
     body.rotation.z=S(s*1.9)*.012;body.rotation.x=S(s*2.7+1)*.006;wh.forEach(w=>w.rotation.x=-s/WR);
     oxen.forEach(([o,f,sd,ph])=>{put(o,s+f,sd);o.userData.go(s,ph,t);});yokes.forEach(([y,f])=>{put(y,s+f,0);});
     riders.forEach(([o,f,sd,ph],i)=>{const u=s+f+S(t*.23+i*2)*.5;put(o,u,sd);o.userData.go(u,ph,t);});
-    const fl=1+.10*S(t*11.3)+.07*S(t*17.9+1);fire.intensity=26*fl;glowM.emissiveIntensity=1.0*fl;
+    const fl=1+.10*S(t*11.3)+.07*S(t*17.9+1);fire.intensity=26*fl;glowM.emissiveIntensity=1.25*fl;
     // түтін: жіңішке бұйра екі талшық, желмен (WX,WZ) бір жаққа иіледі, ~3,5 м-де сейіледі
     const WX=.86,WZ=.5;smoke.forEach((m,i)=>{const j=i%2,n=smoke.length,k=(t/5+i/n)%1,b=(t-k*5)*4.2+j*2.6,am=.04+.42*k,cu=am*(S(b)+.45*S(b*2.3+1)),cv=am*(C(b)+.4*S(b*1.7+2)),w=2.3*k**1.6;
       m.position.set(p.x+w*WX-cu*WZ,p.y+WR+3.35+3.1*k**.85+cv*.45,p.z+w*WZ+cu*WX);m.scale.setScalar(.15+.30*k);m.material.opacity=.34*(1-k)**1.2*Math.min(1,k*14);});
