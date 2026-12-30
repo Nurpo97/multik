@@ -18,12 +18,12 @@ if (!V[key]) { console.log('Дауыстар: ' + Object.keys(V).join(', ')); pr
 const name = opt['атауы'] || 'дауыс_' + key, out = `дауыс/${name}.mp3`;
 const rate = (Number(opt['жылдамдық'] ?? -4) >= 0 ? '+' : '') + Number(opt['жылдамдық'] ?? -4) + '%';
 const esc = s => s.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
-fs.mkdirSync('дауыс', { recursive: true }); fs.mkdirSync('.tmp', { recursive: true });
+fs.mkdirSync(path.dirname(out), { recursive: true }); fs.mkdirSync('.tmp', { recursive: true });
 
 async function online() {
   const { MsEdgeTTS, OUTPUT_FORMAT } = await import('msedge-tts');
   const px = process.env.HTTPS_PROXY || process.env.https_proxy; let agent;
-  if (px) { const { HttpsProxyAgent } = await import('https-proxy-agent'); agent = new HttpsProxyAgent(px); }
+  if (px) { const m = await import('https-proxy-agent'), HttpsProxyAgent = m.HttpsProxyAgent || m.default?.HttpsProxyAgent || m.default; agent = new HttpsProxyAgent(px); }
   const t = new MsEdgeTTS(agent ? { agent } : undefined);
   await t.setMetadata(V[key], OUTPUT_FORMAT.AUDIO_24KHZ_96KBITRATE_MONO_MP3, { wordBoundaryEnabled: true });
   const { audioStream, metadataStream } = t.toStream(esc(text), { rate });
@@ -31,7 +31,7 @@ async function online() {
   metadataStream?.on('data', d => { try { for (const m of JSON.parse(d.toString()).Metadata) if (m.Type === 'WordBoundary') words.push({ w: m.Data.text.Text, t: m.Data.Offset / 1e7, d: m.Data.Duration / 1e7 }); } catch {} });
   await new Promise((ok, no) => { metadataStream?.on('error', no); audioStream.on('data', c => buf.push(c)); audioStream.on('end', ok); audioStream.on('error', no); });
   t.close(); const b = Buffer.concat(buf); if (b.length < 2000) throw new Error('бос дыбыс');
-  fs.writeFileSync('.tmp/tts.mp3', b); return { src: '.tmp/tts.mp3', words };
+  fs.writeFileSync(`.tmp/tts_${process.pid}.mp3`, b); return { src: `.tmp/tts_${process.pid}.mp3`, words };
 }
 // Интернеттегі дауыс ашылмаса: компьютердің өзінде жұмыс істейтін тегін модель
 function local() {

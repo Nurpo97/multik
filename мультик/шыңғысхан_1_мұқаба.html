@@ -1,0 +1,55 @@
+<!doctype html><html lang="kk"><meta charset="utf-8"><style>
+@font-face{font-family:M;font-weight:700;src:url(../lib/Montserrat-Bold.woff2)}@font-face{font-family:M;font-weight:900;src:url(../lib/Montserrat-Black.woff2)}
+*{margin:0}html,body{background:#000;overflow:hidden}body{position:relative;width:1920px;height:1080px}canvas{position:absolute;inset:0}
+#logo{top:40px!important;right:44px!important;width:130px!important;height:130px!important;border-radius:22px!important}</style>
+<body><canvas id="v" width="1920" height="1080"></canvas><script type="module">
+import {start} from '../lib/mult.js';import * as D from '../lib/dala.js';
+const {clamp,ease,prog,lerp,rnd,P,E,G,A,glow,grade,lin,cam,env,sky,grass,snowfall,embers,dust,fire,water,tree,yurt,rider,horse,spear,banner,sabre,hawk,wolf,deer,sheep,cart,person,bust,baby,fist,arrow,inside,palace,txt,silh}=D;
+const S=Math.sin,PI=Math.PI,TL=await(await fetch('шыңғысхан_1/timeline.json')).json(),GEO=await(await fetch('шыңғысхан_1/geo.json')).json();
+await document.fonts.load('900 40px M');await document.fonts.load('700 40px M');
+const vx=v.getContext('2d'),v2=document.createElement('canvas');v2.width=1920;v2.height=1080;const x2=v2.getContext('2d');D.use(vx);
+const wt=(s,q,n=0)=>{const l=TL.scenes[s].w.filter(x=>x[2].replace(/[«»—]/g,'').startsWith(q));if(!l[n])throw Error('сөз жоқ '+s+' '+q);return l[n][0];};
+// ---- кейіпкерлер ----
+const CH={alan:{hat:'boqta',woman:1,robe:'#A5352B',r2:'#5c1b1c',sd:1},dobun:{mus:1,robe:'#2C7A7B',r2:'#133b40',furC:1,sd:2,hc:'#C98A2E'},
+ bod:{hat:'loop',mus:1,robe:'#5C7A3B',r2:'#2c3d1f',sd:3,trim:'#C9A25A'},kabul:{hat:'khan',beard:1,robe:'#23405E',r2:'#0f1d30',furC:1,brow:-.6,sd:4},
+ jin:{hat:'jin',jin:1,beard:1,bl:80,robe:'#D29A2E',r2:'#7a5212',trim:'#B3261E',sd:5,skin:'#EDBE92',skin2:'#C98F62'},amb:{hat:'khan',beard:2,old:1,robe:'#5B3A6E',r2:'#2b1a38',furC:1,sd:6,hc:'#6E4C8A'},
+ khut:{hat:'khan',beard:1,robe:'#A85A22',r2:'#54280f',furC:1,brow:-1,sd:7,hc:'#C98A2E'},yes:{beard:1,bl:70,robe:'#2F5D8C',r2:'#152c47',furC:1,brow:-.5,sd:8,hc:'#23405E'},
+ oel:{hat:'band',woman:1,robe:'#D8CDB8',r2:'#8f8270',trim:'#C22F26',belt:'#C22F26',sd:9,hc:'#C22F26',skin:'#EDBE92',skin2:'#C98F62'},chil:{mus:1,robe:'#8A6A2E',r2:'#43320f',sd:10,hc:'#6B7A3A'},
+ tem:{hat:'kid',kid:1,robe:'#6B5A48',r2:'#352c24',trim:'#8A6A44',sd:11,furC:1}};
+const R={yes:{robe:'#2F5D8C',hc:'#23405E',beard:1,h:'black'},nek:{robe:'#7A2A20',hc:'#A5352B',h:'bay'},dar:{robe:'#4F6B3A',hc:'#C98A2E',h:'dun'},chil:{robe:'#8A6A2E',hc:'#6B7A3A',h:'chest'},amb:{robe:'#5B3A6E',hc:'#6E4C8A',beard:2,h:'white'},tat:{robe:'#4A3A34',hat:'helm',beard:1,h:'black'},kab:{robe:'#23405E',beard:1,h:'white'},khut:{robe:'#A85A22',hc:'#C98A2E',beard:1,h:'white'}};
+const gold='#F6C95C';
+function plate(n,d,T,t0,len=4.2,x=110,y=330){const k=prog(T,t0,.5)*(1-prog(T,t0+len,.4));if(k<=0)return;A(k,()=>{const o=(1-k)*-40;P(new Path2D(`M${x-26+o} ${y-66}h10v${d?118:84}h-10Z`),'#C22F26');txt(n,x+o,y,66,gold,{al:'left'});if(d)txt(d,x+o,y+44,32,'#fff',{al:'left',w:700});});}
+const vil=(t,k='day',lit=0)=>{for(const [x,s] of [[260,.62],[560,.5],[1390,.55],[1690,.7]])yurt(x,835,s,{lit});};
+const smoke=(x,y,t,q='#EDE6DA')=>{for(let i=0;i<9;i++){const p=(t*.16+i/9)%1;A((1-p)*.3*Math.min(1,p*6),()=>E(x+S(t*.7+i)*8*p+p*90,y-p*240,12+p*44,10+p*34,q));}};
+function army(t,n,y,s,sp,o={}){for(let i=0;i<n;i++){const x=(i*(2300/n)+rnd(i)*80+t*sp)%2300-190;rider(x,y+rnd(i+4)*26,s,t+rnd(i)*3,{g:2,itemF:i%4==1?banner(t+i):i%2?spear():undefined,h:['bay','black','dun','chest'][i%4],hat:i%3?'helm':0,...o});if(!o.nd)dust(x-90*s,y+20,t+i,5,s*1.1);}}
+// ---- карта ----
+const K=98,mx=l=>(l-94)*K*.68,my=b=>(57-b)*K,MW=2240,MH=1960;
+const mapC=()=>D.lay('map',MW,MH,()=>{const c=vctx();c.fillStyle='#7FA9B5';c.fillRect(0,0,MW,MH);const pl=(l,cl)=>{const p=new Path2D();l.forEach(([a,b],i)=>i?p.lineTo(mx(a),my(b)):p.moveTo(mx(a),my(b)));if(cl)p.closePath();return p;};
+ const land=new Path2D();GEO.a.forEach(l=>land.addPath(pl(l,1)));c.save();c.clip(land,'evenodd');const tx=D.pix('paper',560,490,(x,y)=>{const n=D.fbm(x/70,y/70,5),m=D.fbm(x/6,y/6,2),q=n*.75+m*.25;return [205+q*46,176+q*48,122+q*52];});c.drawImage(tx,0,0,MW,MH);
+ // тау белгілері: Хэнтэй, Алтай, Хангай, Саян, Үлкен Хинган
+ const mt=(a,b)=>{const x=mx(a),y=my(b),s=.8+rnd(a*7+b)*.6;P(new Path2D(`M${x-26*s} ${y+16*s}L${x} ${y-20*s}L${x+28*s} ${y+16*s}Z`),'#A98558');P(new Path2D(`M${x} ${y-20*s}L${x+28*s} ${y+16*s}L${x+6*s} ${y+16*s}Z`),'#7E5D3B');P(new Path2D(`M${x-26*s} ${y+16*s}L${x} ${y-20*s}L${x+28*s} ${y+16*s}`),null,'#5E4229',2.5);};
+ const rg=(a0,b0,a1,b1,n,sp)=>{for(let i=0;i<n;i++){const k=i/(n-1);mt(lerp(a0,a1,k)+(rnd(i*3+a0)-.5)*sp,lerp(b0,b1,k)+(rnd(i*5+b0)-.5)*sp*.6);}};
+ rg(107.3,48.1,110.3,49.4,15,1.1);rg(97,47.6,102,47.2,14,1.2);rg(94.5,48.5,98,45.6,12,1);rg(96,52,102,52.2,16,1.2);rg(118.7,44.5,121.6,51,20,1.1);rg(110.5,40.9,114.5,41.2,9,.6);
+ c.lineCap=c.lineJoin='round';for(const [n,r,l] of GEO.r){c.strokeStyle='#3F7F9E';c.lineWidth=n=='Onon'||n=='Herlen'?7:clamp(7-(r||6)*.7,1.6,5);c.stroke(pl(l));}
+ for(const [n,l] of GEO.l){const p=pl(l,1);c.fillStyle='#5E9DB8';c.fill(p);c.strokeStyle='#33708E';c.lineWidth=3;c.stroke(p);}c.restore();c.strokeStyle='#4A3420';c.lineWidth=5;c.stroke(land);});
+let _c;const vctx=()=>{const q=D.use(null);D.use(q);return q;};
+const river=(n,col,k)=>{const c=vctx();c.save();c.globalAlpha*=k;c.strokeStyle=col;c.lineWidth=13;c.lineCap=c.lineJoin='round';c.shadowColor=col;c.shadowBlur=22;for(const [m,,l] of GEO.r)if(m==n){c.beginPath();l.forEach(([a,b],i)=>i?c.lineTo(mx(a),my(b)):c.moveTo(mx(a),my(b)));c.stroke();}c.restore();};
+function map(T){const c=vctx(),jin=prog(T,wt('s02','Ал'),2.6),z0=prog(T,23,5),z=lerp(lerp(1.5,1.02,z0),1.0,jin),X=lerp(lerp(mx(109.2),mx(109.4),z0),mx(112),jin),Y=lerp(lerp(my(48.6),my(48.9),z0),my(43.1),jin);
+ cam(z,clamp(X,960/z,MW-960/z),Y,()=>{c.drawImage(mapC(),0,0);
+ const blob=(a,b,rx,ry,q,k)=>{if(k<=0)return;c.save();c.translate(mx(a),my(b));c.scale(rx*k,ry*k);const g=c.createRadialGradient(0,0,.1,0,0,1);g.addColorStop(0,q+'CC');g.addColorStop(.7,q+'88');g.addColorStop(1,q+'00');c.fillStyle=g;c.beginPath();c.arc(0,0,1,0,7);c.fill();c.restore();};
+ const lb=(s,a,b,q,t0,sz=46)=>{const k=prog(T,t0,.6);blob(a,b,210,150,q,k);A(k,()=>{txt(s,mx(a),my(b)+lerp(34,14,k),sz,'#fff',{sb:14});});};
+ const tj=prog(T,wt('s02','Ал'),1.6);if(tj>0){c.save();c.globalAlpha*=tj*.62;c.fillStyle='#B3261E';const g=c.createLinearGradient(0,my(44),0,my(41.2));g.addColorStop(0,'#B3261E00');g.addColorStop(1,'#B3261E');c.fillStyle=g;c.fillRect(mx(103),my(44),mx(124.5)-mx(103),1000);c.restore();}
+ river('Onon','#1F9CD8',prog(T,wt('s02','Онон'),1));river('Herlen','#1F9CD8',prog(T,wt('s02','Керулен'),1));
+ A(prog(T,wt('s02','Онон'),.8),()=>txt('Онон',mx(113.6),my(50.35),36,'#D8F2FF',{w:700}));A(prog(T,wt('s02','Керулен'),.8),()=>txt('Керулен',mx(113.2),my(47.75),36,'#D8F2FF',{w:700}));
+ const kb=prog(T,wt('s02','Бурхан'),.8);if(kb>0){const x=mx(108.95),y=my(48.75);glow(x,y,150+S(T*3)*16,'#FFD35A',.8*kb);G(x,y,kb*1.25,0,()=>{P('M-56 34L0 -44L58 34Z','#7A5A3C');P('M0 -44L58 34L14 34Z','#4F3826');P('M-19 -18L0 -44L20 -17L8 -22L0 -12L-9 -22Z','#fff');});A(kb,()=>txt('Бурхан-Халдун',x,y+88,42,'#fff',{sb:12}));}
+ lb('Татарлар',117.3,48.75,'#8E3B2F',wt('s02','татарлар'));lb('Меркіттер',106.2,51.1,'#6B7A3A',wt('s02','меркіттер'));lb('Керейлер',103.9,47.35,'#2C7A7B',wt('s02','керейлер'));lb('Наймандар',98.3,49.2,'#5B3A6E',wt('s02','наймандар'));lb('Қоңыраттар',119.6,46.9,'#B9722A',wt('s02','қоңыраттар'));
+ A(prog(T,wt('s02','Цзинь'),.8),()=>{txt('ЦЗИНЬ',mx(113.5),my(40.3),92,gold,{ls:10});txt('империясы',mx(113.5),my(39.75),46,'#fff');});},1);}
+// ---- шаблондар ----
+const shots=[];const sh=(t,f)=>shots.push({t,f});const s0=k=>TL.scenes[k].t-.35;
+const pushIn=(l,a=1,b=1.08,x=960,y=540)=>f=>cam(lerp(a,b,clamp(l)),x,y,f);
+const beam=(x,y,w,h,k,t)=>{const c=vctx();c.save();c.globalAlpha*=k;c.globalCompositeOperation='lighter';const g=c.createLinearGradient(0,y,0,y+h);g.addColorStop(0,'rgba(255,240,190,.85)');g.addColorStop(1,'rgba(255,205,110,.10)');c.fillStyle=g;c.beginPath();c.moveTo(x-w*.35,y);c.lineTo(x+w*.35,y);c.lineTo(x+w,y+h);c.lineTo(x-w,y+h);c.fill();c.fillStyle='#FFF2C0';for(let i=0;i<46;i++){const p=(rnd(i)+t*(.05+rnd(i+3)*.07))%1;c.globalAlpha=k*.8*S(p*PI);c.beginPath();c.arc(x+(rnd(i+9)*2-1)*w*(.35+.6*p)+S(t+i)*8,y+h*p,1.5+rnd(i+5)*3,0,7);c.fill();}c.restore();};
+const five=(t,o={})=>[['#2C7A7B',.92,'loop'],['#7A5A2E',.86,'loop'],['#5C7A3B',.7,'kid'],['#8E3B5E',.62,'kid'],['#3A5E9C',.54,'kid']].forEach(([q,s,h],i)=>{const x=(o.x||[820,1010,1200,1370,1530])[i];if(o.k&&o.k(i)<=0)return;A(o.k?o.k(i):1,()=>person(x,o.y||940,s,t,{hat:h,kid:i>1,robe:q,r2:'#1e1a1a',sd:i*1.3,look:-.8,aL:o.aL||[.15,-.3],aR:o.aR||[.15,-.3],iL:o.iL&&o.iL(i),brow:o.brow||0,mus:0}));});
+const hand=(x,y,s,q,r=0)=>G(x,y,s,r,()=>{P('M-60 40L-52 260L52 260L60 40Z',q);P('M-66 60L-66 96L66 96L66 60Z','#E8B54C');E(0,0,58,52,'#DFA273');for(let i=0;i<4;i++)P(`M${-50+i*26} -44q12 -14 24 0l0 58q-12 12 -24 0Z`,'#E8B183','#A86A42',2.5);P('M-58 6Q-20 20 14 12Q26 24 8 34Q-40 42 -58 6Z','#DFA273','#A86A42',2.5);});
+sh(0,(l,T)=>{cam(1.12,960,560,()=>{env('blood',2,420);const c=vctx();glow(1330,470,760,'#FF7A2A',.45);wolf(430,985,2.5,2,{});embers(3,90,'#FF8A3A');grass('blood',2);});P('M1260 760L1215 1300L1545 1300L1490 760Z','#D58A62');fist(1370,600,3.3,.35,1);grade('#000','source-over',.05);
+ const c=vctx();const big=(s,x,y,z,q)=>{c.save();c.font=`900 ${z}px M`;c.lineJoin='round';c.lineWidth=26;c.strokeStyle='#12040A';c.strokeText(s,x,y);c.fillStyle=q;c.fillText(s,x,y);c.restore();};big('ШЫҢҒЫСХАН',70,230,190,gold);big('туғанға дейін',76,370,112,'#fff');c.fillStyle='#E0221C';c.beginPath();c.roundRect(76,420,330,96,18);c.fill();txt('1-БӨЛІМ',241,490,62,'#fff',{ns:1});});
+start({dur:1,fps:25,draw(){D.use(vx);vx.setTransform(1,0,0,1,0,0);shots[0].f(0,2);D.vignette();}});window.SHOTS=[0];</script>
