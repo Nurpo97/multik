@@ -1,0 +1,94 @@
+<!doctype html><html lang="kk"><meta charset="utf-8"><link rel="stylesheet" href="../lib/base.css">
+<style>
+body{background:#EDF3F7;color:#12233A}
+#ttl{position:absolute;left:70px;top:270px;width:780px;z-index:6}
+#ttl .k{display:inline-block;font:900 34px/1 M;color:#fff;padding:12px 22px;border-radius:12px;margin-bottom:16px}
+#ttl .h{font:900 66px/1.08 M;letter-spacing:-1px}#ttl .s{font:700 36px/1.25 M;color:#4A5D75;margin-top:10px}
+#sub{position:absolute;left:70px;width:880px;top:1482px;text-align:center;z-index:7}
+#sub span{display:inline-block;background:#12233A;color:#fff;font:900 54px/1.1 M;padding:16px 30px;border-radius:20px;white-space:nowrap}
+#btn{position:absolute;left:170px;width:680px;top:1190px;height:170px;border-radius:85px;color:#fff;font:900 84px/170px M;text-align:center;z-index:9;box-shadow:0 18px 44px rgba(18,35,58,.3)}
+</style><body><canvas id="c" width="1080" height="1920"></canvas><div id="ttl"></div><div id="sub"></div><div id="btn"></div>
+<script type="module">
+import {start,prog,ease,lerp,clamp,rnd} from '../lib/mult.js';
+const D='тұран/',J=f=>fetch(D+f).then(r=>r.json()),[G,SU,TL]=await Promise.all(['geo.json','su.json','timeline.json'].map(J));
+const $=i=>document.getElementById(i),x=$('c').getContext('2d');
+const TQ='#0FA3B5',GR='#25914A',RD='#D93636',INK='#12233A';
+const C=[['kz','#0089B3','#CBE7F0','../lib/kz.svg',[36,430],[0,-150],19300,'Сәлем!'],['tm','#E07B12','#FAE1C4','../lib/flags/tm.svg',[-660,-640],[-230,90],10900,'Salam!'],['uz','#25914A','#CDEBD6','../lib/flags/uz.svg',[-330,-330],[-70,60],4500,'Salom!'],['kg','#D33434','#F8D3D3','../lib/flags/kg.svg',[690,-372],[250,0],3600,'Салам!'],['tj','#7446BD','#E0D4F3','../lib/flags/tj.svg',[330,-715],[130,200],1900,'Салом!']]
+ .map(([k,col,pale,fl,lb,ap,gdp,hi])=>({k,col,pale,fl,lb,ap,gdp,hi}));
+await Promise.all(C.map(q=>{const i=new Image();i.src=q.fl;q.im=i;return i.decode();}));
+const mk=(ps,close=1)=>{const p=new Path2D();for(const r of ps){r.forEach((q,i)=>i?p.lineTo(q[0],-q[1]):p.moveTo(q[0],-q[1]));if(close)p.closePath();}return p;};
+const NB=mk(G.nb.flat()),RV=mk(SU.r,0),LK=mk(SU.l),AL=new Path2D();for(const q of C){q.path=mk(G[q.k].flat());AL.addPath(q.path);}
+// қала координаттары (картаның өз проекциясы)
+const ra=Math.PI/180,P1=38*ra,P2=52*ra,nn=(Math.sin(P1)+Math.sin(P2))/2,CC=Math.cos(P1)**2+2*nn*Math.sin(P1),rr=p=>6371*Math.sqrt(CC-2*nn*Math.sin(p*ra))/nn;
+const PR=(lo,la)=>{const a=nn*(lo-67)*ra,q=rr(la);return[q*Math.sin(a),-(rr(45)-q*Math.cos(a))];};
+const AST=PR(71.45,51.17),TAS=PR(69.24,41.3),ASH=PR(58.38,37.95),BIS=PR(74.57,42.87),DUS=PR(68.78,38.56),ALM=PR(76.9,43.24),AKT=PR(57.2,50.28);
+const SC=TL.sc,T=Object.fromEntries(SC.map(s=>[s.id,s])),S0=id=>T[id].t0-.3,W=(id,i)=>T[id].t0+T[id].w[i];
+const VW={s:.243,x:-16,y:-39,cx:510,cy:790};
+const X=p=>[(p[0]-VW.x)*VW.s+VW.cx,(p[1]-VW.y)*VW.s+VW.cy];
+const emo=(e,a,b,sz,al=1)=>{if(al<=0)return;x.save();x.globalAlpha=al;x.translate(a,b);x.scale(.5+.5*al,.5+.5*al);x.font=`${sz}px "Noto Color Emoji"`;x.textAlign='center';x.textBaseline='middle';x.fillStyle='#000';x.fillText(e,0,sz*.06);x.restore();};
+const pill=(s,a,b,col,sz=36,al=1,fg='#fff')=>{if(al<=0)return;x.save();x.globalAlpha=al;x.translate(a,b);x.scale(.6+.4*al,.6+.4*al);x.font=`900 ${sz}px M`;const w=x.measureText(s).width+sz*1.1;x.fillStyle=col;x.shadowColor='rgba(18,35,58,.3)';x.shadowBlur=14;x.beginPath();x.roundRect(-w/2,-sz*.85,w,sz*1.7,sz*.55);x.fill();x.shadowBlur=0;x.fillStyle=fg;x.textAlign='center';x.textBaseline='middle';x.fillText(s,0,sz*.04);x.restore();};
+const disc=(q,a,b,R,al=1,gray=0)=>{if(al<=0)return;x.save();x.globalAlpha=al;x.translate(a,b);x.fillStyle='#fff';x.shadowColor='rgba(0,0,0,.3)';x.shadowBlur=12;x.beginPath();x.arc(0,0,R+4,0,7);x.fill();x.shadowBlur=0;x.beginPath();x.arc(0,0,R,0,7);x.clip();const ar=q.im.naturalWidth/q.im.naturalHeight||1.6;if(gray)x.filter=`grayscale(${gray})`;x.drawImage(q.im,-R*ar,-R,2*R*ar,2*R);x.restore();};
+const qb=(a,m,b,k)=>{const u=1-k;return[u*u*a[0]+2*u*k*m[0]+k*k*b[0],u*u*a[1]+2*u*k*m[1]+k*k*b[1]];};
+const curve=(a,m,b,k,col,w,dash,off=0)=>{x.save();x.strokeStyle=col;x.lineWidth=w;x.lineCap='round';if(dash)x.setLineDash(dash),x.lineDashOffset=off;x.beginPath();for(let i=0;i<=40;i++){const p=qb(a,m,b,i/40*k);i?x.lineTo(...p):x.moveTo(...p);}x.stroke();x.restore();};
+const FM={p1:['ПЛЮС 1','Ортақ нарық','86 миллион тұтынушы'],p2:['ПЛЮС 2','Байлығы толық','Бірінде жоғы бірінде бар'],p3:['ПЛЮС 3','Су ортақ','Сырдария мен Әмудария'],p4:['ПЛЮС 4','Үлкен жол','Қытай – Еуропа арасы'],p5:['ПЛЮС 5','Сөзі өтімді','Үлкен елдермен тең'],
+m1:['МИНУС 1','Елорда қайда?','Астана ма, Ташкент пе?'],m2:['МИНУС 2','Дауыс кімде көп?','Халық саны тең емес'],m3:['МИНУС 3','Табыс әртүрлі','ЖІӨ, жан басына, 2026 жыл'],m4:['МИНУС 4','Тіл әртүрлі','«Сәлем» бес тілде'],m5:['МИНУС 5','Билікті бөлісу','Бәрі келісе ме?'],
+t2:['','Жері 4 млн км²','Әлемде 7-орын'],t3:['','Халқы 86 млн','Германиядан да көп'],t4:['','700 млрд доллар','Бес елдің экономикасы, 2026'],t5:['','Таразыға салайық','Плюс пен минус'],m0:['','Ал енді минустары','Екінші жағы'],v1:['','5 : 5 – тең!','Мүмкін, одақ болар?'],v2:['','Одақ болса','Әр ел тәуелсіз қалады'],e1:['','Сіз қосылар<br>ма едіңіз?',''],e2:['','Ұнады ма?<br>Тіркеліңіз!','']};
+let cu={};const put=(id,h)=>{if(cu[id]!==h){$(id).innerHTML=h;cu[id]=h;}};
+function scale(t,al){ // таразы
+ if(al<=0)return;x.save();x.globalAlpha=al;x.translate(0,(1-al)*60);x.fillStyle='#fff';x.shadowColor='rgba(18,35,58,.18)';x.shadowBlur=36;x.shadowOffsetY=12;x.beginPath();x.roundRect(70,1112,880,340,32);x.fill();x.shadowBlur=0;x.shadowOffsetY=0;
+ const at=id=>W(id,1)+.25;let bal=0,np=0,nm=0;for(let i=1;i<6;i++){const a=t-at('p'+i),b=t-at('m'+i),sp=u=>u<0?0:1-Math.exp(-u*3.2)*Math.cos(u*7);bal+=sp(a)-sp(b);np+=a>=0;nm+=b>=0;}
+ const an=-bal*.036+Math.sin(t*1.7)*.004,cx=510,cy=1160,L=275;x.lineCap='round';
+ x.strokeStyle=INK;x.lineWidth=14;x.beginPath();x.moveTo(cx,cy);x.lineTo(cx,1418);x.stroke();x.fillStyle=INK;x.beginPath();x.roundRect(cx-80,1408,160,22,11);x.fill();
+ const l=[cx-L*Math.cos(an),cy-L*Math.sin(an)],r=[cx+L*Math.cos(an),cy+L*Math.sin(an)];x.lineWidth=13;x.beginPath();x.moveTo(...l);x.lineTo(...r);x.stroke();x.fillStyle='#F2B91D';x.beginPath();x.arc(cx,cy,17,0,7);x.fill();
+ for(const[p,col,sg,k]of[[l,GR,'+','p'],[r,RD,'–','m']]){const y=p[1]+158,w=122;x.strokeStyle='#8595A8';x.lineWidth=4;x.beginPath();x.moveTo(p[0]-w,y);x.lineTo(...p);x.lineTo(p[0]+w,y);x.stroke();x.fillStyle=col;x.beginPath();x.moveTo(p[0]-w-10,y);x.lineTo(p[0]+w+10,y);x.quadraticCurveTo(p[0]+w-22,y+40,p[0]+40,y+42);x.lineTo(p[0]-40,y+42);x.quadraticCurveTo(p[0]-w+22,y+40,p[0]-w-10,y);x.fill();
+  for(let i=1;i<6;i++){const u=clamp((t-at(k+i)+.45)/.45);if(u<=0)continue;const bx=p[0]+(i<4?(i-2)*64:(i-4.5)*64),by=y-30-(i<4?0:58)-(1-u*u)*170;x.save();x.globalAlpha=al*Math.min(1,u*2);x.fillStyle=col;x.beginPath();x.roundRect(bx-29,by-27,58,54,12);x.fill();x.fillStyle='#fff';x.font='900 40px M';x.textAlign='center';x.textBaseline='middle';x.fillText(i,bx,by+2);x.restore();}}
+ x.fillStyle=GR;x.font='900 58px M';x.textAlign='center';x.fillText(np,430,1300);x.fillStyle=RD;x.fillText(nm,590,1300);x.restore();}
+function draw(t){
+ let id='t1';for(const s of SC)if(t>=S0(s.id))id=s.id;const t0=S0(id),q0=T[id],A=(i,d=.5)=>prog(t,W(id,i)-.1,d),out=1-prog(t,q0.t1+.0,.3),IN=(k,i,d=.5)=>id==k?A(i,d)*out:0;
+ x.setTransform(1,0,0,1,0,0);const g=x.createLinearGradient(0,0,0,1920);g.addColorStop(0,'#DCEAF3');g.addColorStop(1,'#F4F7F9');x.fillStyle=g;x.fillRect(0,0,1080,1920);
+ const s=VW.s*(1+.008*Math.sin(t*.8)),TR=()=>x.setTransform(s,0,0,s,VW.cx-VW.x*s,VW.cy-VW.y*s);
+ TR();x.fillStyle='#CFDAE2';x.fill(NB);x.strokeStyle='#EDF3F7';x.lineWidth=2/s;x.stroke(NB);
+ // біріккендік деңгейі: 1 = бір ел, 0 = бөлек
+ const J1=prog(t,W('t1',3)-.2,.9),ap=1-J1,uni=J1*(1-.75*prog(t,S0('m0'),.8))*(1-prog(t,W('v1',7),1)*1),br=1-J1*(1-prog(t,S0('m0'),.6));
+ for(const q of C){TR();x.translate(q.ap[0]*ap,q.ap[1]*ap+7/s);x.fillStyle=q.col;x.fill(q.path,'evenodd');}
+ C.forEach((q,i)=>{TR();x.translate(q.ap[0]*ap,q.ap[1]*ap);let pale=q.pale,hot=0;if(id=='m2')hot=q.k=='uz'?A(5):0;if(id=='m4')hot=q.k=='tj'?A(7):A(3)*.55;
+  x.fillStyle=pale;x.fill(q.path,'evenodd');
+  if(hot){x.globalAlpha=hot*out;x.fillStyle=id=='m4'&&q.k!='tj'?'#7CC7D6':q.col;x.fill(q.path,'evenodd');x.globalAlpha=1;}
+  x.globalAlpha=uni;x.fillStyle=TQ;x.fill(q.path,'evenodd');x.strokeStyle=TQ;x.lineWidth=2.5/s;x.stroke(q.path);x.globalAlpha=br*prog(t,0,.4);x.strokeStyle='#fff';x.lineWidth=3.5/s;x.stroke(q.path);x.globalAlpha=1;});
+ // өзендер
+ const wr=Math.max(IN('p3',1),.0,id=='v2'?A(6):0);if(wr>0){TR();x.save();x.clip(AL,'evenodd');x.globalAlpha=wr;x.strokeStyle='#0B5FC2';x.lineWidth=7/s;x.lineJoin='round';x.stroke(RV);x.strokeStyle='#BFE6FF';x.lineWidth=2.6/s;x.setLineDash([16/s,16/s]);x.lineDashOffset=-t*60/s;x.stroke(RV);x.setLineDash([]);x.fillStyle='#0B5FC2';x.fill(LK);x.restore();}
+ x.setTransform(1,0,0,1,0,0);x.globalAlpha=1;
+ const tg=x.createLinearGradient(0,430,0,530);tg.addColorStop(0,'rgba(222,234,242,1)');tg.addColorStop(1,'rgba(222,234,242,0)');x.globalAlpha=.94;x.fillStyle=tg;x.fillRect(0,0,1080,530);x.globalAlpha=1;
+ const F=q=>{const p=X([q.lb[0]+q.ap[0]*ap,-q.lb[1]+q.ap[1]*ap]);return p;},big=q=>q.k=='kz'?52:33;
+ if(id=='t1')C.forEach((q,i)=>disc(q,...F(q),big(q),prog(t,.0+i*.1,.3)*(1-prog(t,W('t1',3)+.4,.4))));
+ // ТҰРАН жазуы
+ const tn=Math.max(prog(t,W('t1',3)+.5,.6)*(1-prog(t,S0('p1'),.3)),IN('p5',1));if(tn>0){const[a,b]=X([30,-330]);x.save();x.globalAlpha=tn;x.translate(a,b);x.scale(.7+.3*tn,.7+.3*tn);x.font='900 118px M';x.textAlign='center';x.textBaseline='middle';x.fillStyle='#fff';x.shadowColor='rgba(0,60,80,.45)';x.shadowBlur=16;x.fillText('ТҰРАН',0,0);x.restore();}
+ // үлкен сандар
+ const st=(k,l,v,sb)=>{const a=prog(t,S0(k),.4)*(id==k?1:0);if(a<=0)return;x.save();x.globalAlpha=a;x.translate(0,(1-a)*50);x.fillStyle='#fff';x.shadowColor='rgba(18,35,58,.18)';x.shadowBlur=36;x.beginPath();x.roundRect(70,1112,880,320,32);x.fill();x.shadowBlur=0;x.fillStyle='#5B6D84';x.font='700 38px M';x.textAlign='left';x.fillText(l,112,1186);x.fillStyle=TQ;x.font='900 122px M';x.fillText(v,108,1306);x.fillStyle=INK;x.font='900 40px M';x.fillText(sb,112,1384);x.restore();};
+ const cn=(k,i,d=1)=>prog(t,W(k,i)-.1,d);
+ if(id=='t2')st('t2','Жер көлемі',(4*cn('t2',1)).toFixed(1).replace('.',',').replace(',0','')+' млн км²','Үндістан – 3,3 млн км²');if(id=='t3')st('t3','Халқы, 2026 жыл',Math.round(86*cn('t3',1))+' млн','Германия – 84 млн');if(id=='t4')st('t4','Экономикасы, 2026 жыл',Math.round(700*cn('t4',1))+' млрд $','бес ел қосылғанда');
+ // --- плюстер
+ const CT=[AST,TAS,ASH,BIS,DUS,ALM,AKT].map(X);
+ const roads=[[6,0],[0,1],[1,2],[1,3],[1,4],[0,5],[6,2]],trade=al=>{roads.forEach(([a,b],i)=>{const p=CT[a],q=CT[b],m=[(p[0]+q[0])/2+(q[1]-p[1])*.12,(p[1]+q[1])/2-(q[0]-p[0])*.12],k=clamp(al*1.6-i*.08);if(k<=0)return;curve(p,m,q,k,'#fff',9);curve(p,m,q,k,'#F2B91D',4);if(k>=1)for(let j=0;j<1;j++){const u=(t*.28+i*.37)%1,z=qb(p,m,q,i%2?u:1-u);emo('🚚',z[0],z[1]-14,46,Math.min(1,u*8,(1-u)*8));}});CT.forEach(p=>{x.globalAlpha=al;x.fillStyle='#fff';x.beginPath();x.arc(...p,11,0,7);x.fill();x.fillStyle=INK;x.beginPath();x.arc(...p,6,0,7);x.fill();x.globalAlpha=1;});};
+ if(id=='p1'){trade(A(1,1.4)*out);emo('🏭',...X([-750,-700]),86,IN('p1',6));emo('🏭',...X([680,-560]),86,IN('p1',7));}
+ if(id=='p2')[['🛢️',-1000,-480,4],['☢️',300,60,6],['🌾',330,-740,3],['🔥',-660,600,7],['☁️',-240,270,8],['💧',330,700,9],['⛰️',700,380,10]].forEach(([e,a,b,i])=>{const p=X([a,b]),k=IN('p2',i,.35);emo(e,p[0],p[1]+Math.sin(t*3+a)*5,84,k);if(k>0)pill({4:'мұнай',6:'уран',3:'астық',7:'газ',8:'мақта',9:'су',10:'алтын'}[i],p[0],p[1]+66,'#fff',25,k,INK);});
+ if(id=='p4'){const E0=[1040,760],E1=[20,640],m=[560,640],k=A(3,1.4)*out;if(k>0){curve(E0,m,E1,k,'#fff',22);curve(E0,m,E1,k,INK,14);curve(E0,m,E1,k,'#F2B91D',5,[22,18],t*90);for(let j=0;j<4;j++){const u=(t*.2+j*.25)%1;if(u<k){const z=qb(E0,m,E1,u);emo('🚂',z[0],z[1]-34,74,Math.min(1,u*9,(1-u)*9)*out);}}}pill('ҚЫТАЙ',870,850,RD,36,IN('p4',3));pill('ЕУРОПА',165,560,'#2F4B9C',36,IN('p4',5));}
+ if(id=='p5'){const o=X([30,-330]);[['РЕСЕЙ',500,545,'#4A5D75'],['ҚЫТАЙ',868,800,RD],['ЕУРОПА',150,590,'#2F4B9C']].forEach(([n,a,b,c],i)=>{const k=clamp(A(4,1)*1.6-i*.3)*out;if(k>0){if(i)curve([o[0]+(i==1?200:-200),o[1]],[(a+o[0])/2+(i==1?80:-80),b-30],[a,b],k,'#F2B91D',9,[2,20],-t*50);pill(n,a,b,c,34,k);}});emo('🤝',o[0],o[1]+120,120,IN('p5',6));}
+ // --- минустар
+ if(id=='m1'){for(const[p,n,i,c]of[[AST,'Астана?',4,'#0089B3'],[TAS,'Ташкент?',7,GR]]){const z=X(p),k=IN('m1',i,.35),b=Math.abs(Math.sin(t*4+(i==4?0:1.57)))*16;emo('🏛️',z[0],z[1]-44-b,100,k);pill(n,z[0],z[1]+36,c,38,k);}emo('❓',...X([-900,350]),110,IN('m1',1));}
+ if(id=='m2'){const z=X([-300,330]);pill('46%',z[0],z[1],GR,62,IN('m2',2));const y=X([36,-430]);pill('қалған 4 ел – 54%',y[0],y[1],INK,38,IN('m2',5));emo('🗳️',...X([-1130,250]),120,IN('m2',6));}
+ if(id=='m3')C.forEach((q,i)=>{const o={kz:[36,20],tm:[-860,760],uz:[-330,400],kg:[800,420],tj:[400,860]}[q.k],z=X(o),k=clamp(A(1,1.4)*1.7-i*.14)*out;if(k<=0)return;const h=q.gdp/19300*215*k,w=58;x.fillStyle='rgba(18,35,58,.25)';x.beginPath();x.ellipse(z[0]+8,z[1],w*.75,13,0,0,7);x.fill();x.fillStyle=q.col;x.fillRect(z[0]-w/2,z[1]-h,w,h);x.fillStyle='rgba(0,0,0,.22)';x.beginPath();x.moveTo(z[0]+w/2,z[1]);x.lineTo(z[0]+w/2+16,z[1]-11);x.lineTo(z[0]+w/2+16,z[1]-h-11);x.lineTo(z[0]+w/2,z[1]-h);x.fill();x.fillStyle=q.pale;x.beginPath();x.moveTo(z[0]-w/2,z[1]-h);x.lineTo(z[0]-w/2+16,z[1]-h-11);x.lineTo(z[0]+w/2+16,z[1]-h-11);x.lineTo(z[0]+w/2,z[1]-h);x.fill();const hl=t>W('m3',6)-.1&&(q.k=='kz'||q.k=='tj')&&!(q.k=='tj'&&t<W('m3',8));pill((q.gdp/1000).toFixed(1).replace('.',',')+' мың $',z[0],z[1]-h-42,hl?RD:'#fff',hl?32:26,k,hl?'#fff':INK);});
+ if(id=='m4')C.forEach((q,i)=>{const o={kz:[36,-430],tm:[-700,640],uz:[-330,250],kg:[720,330],tj:[400,760]}[q.k],z=X(o),j=q.k=='tj',k=j?IN('m4',7,.4):clamp(A(1,1.2)*1.7-i*.2)*out;if(k<=0)return;const y=z[1]+Math.sin(t*3+i)*5;x.save();x.globalAlpha=k;x.fillStyle=j?q.col:'#fff';x.beginPath();x.moveTo(z[0]-14,y+22);x.lineTo(z[0]+14,y+22);x.lineTo(z[0]-4,y+56);x.fill();x.restore();pill(q.hi,z[0],y,j?q.col:'#fff',q.k=='kz'?46:34,k,j?'#fff':q.col);});
+ if(id=='m5'){const o=X([-60,60]),k=A(4,1.4);C.forEach((q,i)=>{const p=F(q),a=i/5*6.28+t*.5,e=[o[0]+Math.cos(a)*105,o[1]+Math.sin(a)*105];disc(q,lerp(p[0],e[0],k),lerp(p[1],e[1],k),lerp(big(q),42,k),A(1,.3)*out);});emo('👑',...o,110,IN('m5',5));emo('❓',o[0]+300,o[1]-60,110,IN('m5',8));}
+ // --- қорытынды
+ if(id=='v1'||id=='v2'||id=='e1'||id=='e2'){const k=prog(t,W('v1',9),1.2),pts=[F(C[0]),F(C[3]),F(C[4]),F(C[1]),F(C[2])];for(let i=0;i<5;i++)for(let j=i+1;j<5;j++){curve(pts[i],[(pts[i][0]+pts[j][0])/2,(pts[i][1]+pts[j][1])/2],pts[j],k,'#fff',11);curve(pts[i],[(pts[i][0]+pts[j][0])/2,(pts[i][1]+pts[j][1])/2],pts[j],k,'#F2B91D',6);}
+  C.forEach(q=>{const p=F(q);disc(q,...p,big(q)+3*Math.sin(t*3),prog(t,W('v1',7),.5));});
+  if(id=='v2'){[['🛒','сауда',6,215],['💧','су',7,510],['🚆','жол',9,805]].forEach(([e,n,i,a])=>{const k=A(i,.35);if(k<=0)return;emo(e,a,1210+(1-k)*30,150,k);pill(n,a,1350,INK,46,k);});}}
+ const sa=prog(t,S0('t5'),.5)*(1-prog(t,S0('v2')-.1,.35));scale(t,sa);
+ // мәтін
+ const f=FM[id],col=id[0]=='p'?GR:RD,ta=id=='t1'?1:prog(t,t0,.4);put('ttl',id=='t1'?`<div class="h">Тұран құрылса,<br><span style="color:${TQ}">не болады?</span></div><div class="s">5 ел – 1 мемлекет</div>`:`${f[0]?`<div class="k" style="background:${col}">${f[0]}</div>`:''}<div class="h">${f[1]}</div><div class="s">${f[2]}</div>`);$('ttl').style.opacity=ta;$('ttl').style.transform=`translateX(${(1-ta)*-50}px)`;
+ let w=0,tx='',ts=0;for(const[a,k]of q0.ch){const b=q0.t0+q0.w[w];if(t>=b-.05){tx=a;ts=b-.05;}w+=k;}if(t>q0.t1+.25)tx='';put('sub',tx?`<span>${tx}</span>`:'');$('sub').style.transform=`scale(${.9+.1*prog(t,ts,.15)})`;
+ const e=id=='e1'||id=='e2',b=e?prog(t,t0+.1,.4):0,cl=T.e2.t0+1.25,on=id=='e2'&&t>cl,pr=Math.exp(-(((t-cl)/.12)**2));put('btn',id=='e1'?'ИӘ / ЖОҚ':on?'ТІРКЕЛДІ ✓':'ТІРКЕЛУ');$('btn').style.background=id=='e1'?INK:on?GR:'#E32636';$('btn').style.opacity=b;$('btn').style.transform=`scale(${(.7+.3*b)*(1-.1*pr)*(1+.02*Math.sin(t*6))})`;
+}
+await document.fonts.load('40px "Noto Color Emoji"');start({dur:TL.dur,fps:30,draw});
+</script></body></html>
