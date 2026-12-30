@@ -1,0 +1,48 @@
+<!doctype html><html lang="kk"><meta charset="utf-8"><meta name="viewport" content="width=device-width"><link rel="stylesheet" href="../lib/base.css">
+<body><canvas id="c" width="1080" height="1920"></canvas>
+<script type="module">
+import {start,prog,ease,lerp,clamp} from '../lib/mult.js';
+import {MAL,SUM} from '../lib/mal.js';
+await Promise.all(['900 40px M','700 40px M'].map(f=>document.fonts.load(f)));
+const x=document.getElementById('c').getContext('2d');x.imageSmoothingQuality='high';
+const IMG={};await Promise.all(MAL.map(async d=>{const i=new Image();i.src='../lib/mal/'+d[1]+'.svg';i.width=i.height=360;await i.decode();IMG[d[1]]=i;}));
+const Y0=1900,Y1=2026,N=Y1-Y0,T0=1.5,PER=.5,DUR=T0+N*PER+4;
+const at=(a,yr)=>{const k=Math.min(N-1,Math.floor(yr-Y0));return lerp(a[k],a[k+1],yr-Y0-k);};
+const RK=[];for(let k=0;k<=N;k++){const r=[];[0,1,2,3,4].sort((p,q)=>MAL[q][3][k]-MAL[p][3][k]).forEach((i,j)=>r[i]=j);RK.push(r);}
+const pos=(i,yr)=>{const k=Math.min(N-1,Math.floor(yr-Y0));return lerp(RK[k][i],RK[k+1][i],ease(yr-Y0-k));};
+const fmt=v=>Math.round(v).toString().replace(/\B(?=(\d{3})+(?!\d))/g,' ');
+const RED='#A51D1D',TEAL='#0B7F8C';
+const EV=[[1916,1919,'1916: АЛҒАШҚЫ ЖАППАЙ МАЛ САНАҒЫ',TEAL],[1919.4,1923.6,'1919–1922: ЖҰТ ПЕН АШАРШЫЛЫҚ',RED],[1929.2,1935.5,'1929–1933: ҰЖЫМДАСТЫРУ, АШАРШЫЛЫҚ. МАЛ 8 ЕСЕ АЗАЙДЫ',RED],[1941,1945.8,'1941–1945: СОҒЫС ЖЫЛДАРЫ',RED],[1991.6,2000,'1990-ЖЫЛДАР: МАЛ 3 ЕСЕ АЗАЙДЫ',RED],[2024.6,2099,'ЖЫЛҚЫ САНЫ – 1900 ЖЫЛДАН БЕРГІ ЕҢ КӨБІ',TEAL]];
+const note=yr=>yr<1916?'1916 жылға дейін толық санақ болмаған, сандар шамамен':yr<1917?'Дерек: 1916 жылғы ауыл шаруашылығы санағы':yr<1923?'1917–1922: толық санақ жоқ, сандар шамамен':yr<1929?'Дерек: сол кездегі мемлекеттік статистика жинақтары':yr<1933?'1929–1932: сандар шамамен':yr<1991?'Дерек: КСРО статистика жинақтары, санақ арасындағы жылдар шамамен':yr>=2022.4&&yr<2024.6?'2022–2023 жылғы сандарды Статистика бюросы қайта түзеткен':'Дерек: Ұлттық статистика бюросы, 1 қаңтарға';
+const T1=520,H=106,BX=300,BM=430,MX=37e6,NM=['Қой мен ешкі'];
+function draw(t){
+ const yr=clamp(Y0+Math.max(0,t-T0)/PER,Y0,Y1),yi=Math.floor(yr+1e-6);
+ x.globalAlpha=1;x.fillStyle='#C9D7E6';x.fillRect(0,0,1080,1920);
+ x.textAlign='center';x.fillStyle='#111';x.font='900 54px M';x.fillText('Қазақстандағы мал саны',540,395);x.font='900 40px M';x.fillText('1900–2026 жылдар',540,450);
+ x.font='700 18px M';for(let v=0;v<=30e6;v+=1e7){const X=BX+v/MX*BM;x.fillStyle='#333';x.fillText(v?v/1e6+' млн':'0',X,T1-12);x.fillStyle='rgba(20,48,94,.13)';x.fillRect(X-1,T1-4,2,H*5);}
+ // түліктер: масштаб тұрақты, сондықтан азайған жылдары бағана шынымен қысқарады
+ MAL.map((d,i)=>[d,pos(i,yr)]).sort((a,b)=>b[1]-a[1]).forEach(([d,p])=>{const Y=T1+p*H,m=Y+H/2,v=at(d[3],yr),w=Math.max(4,v/MX*BM),r=42,e=BX+Math.max(w,r+6);
+  x.fillStyle='#111';x.textAlign='right';x.font='900 32px M';x.fillText(d[0],BX-14,m+11);
+  x.fillStyle=d[2];x.fillRect(BX,Y+14,w,H-28);
+  x.fillStyle='#fff';x.beginPath();x.arc(e,m,r+3,0,7);x.fill();x.strokeStyle=d[2];x.lineWidth=5;x.stroke();
+  x.save();x.translate(e,m+Math.sin(t*4+p)*1.5);x.scale(-1,1);x.drawImage(IMG[d[1]],-31,-31,62,62);x.restore();
+  x.fillStyle='#111';x.textAlign='left';x.font='900 38px M';x.fillText(fmt(v),e+r+16,m+13);});
+ // жалпы сан графигі
+ x.fillStyle='rgba(255,255,255,.4)';x.beginPath();x.roundRect(36,1072,1008,332,20);x.fill();
+ const ev=EV.find(e=>yr>=e[0]&&yr<e[1]),k=ev?Math.min(prog(yr,ev[0],.4),1-prog(yr,ev[1]-.6,.6)):0;
+ x.globalAlpha=1-k;x.fillStyle='#14305E';x.textAlign='left';x.font='900 30px M';x.fillText('БАРЛЫҚ МАЛ (5 түлік қосындысы)',62,1114);x.globalAlpha=1;
+ if(k>0){x.globalAlpha=k;x.fillStyle=ev[3];x.beginPath();x.roundRect(36,1072,1008,58,[20,20,0,0]);x.fill();x.fillStyle='#fff';x.textAlign='center';x.font='900 30px M';x.fillText(ev[2],540,1112,970);x.globalAlpha=1;}
+ const GX=yy=>70+(yy-Y0)/N*860,GY=v=>1376-v/64e6*225;
+ x.textAlign='center';x.font='700 18px M';for(let y=1900;y<=2020;y+=20){x.fillStyle='rgba(20,48,94,.75)';x.fillText(y,GX(y),1398);}
+ x.beginPath();x.moveTo(GX(Y0),1376);for(let y=Y0;y<=yi;y++)x.lineTo(GX(y),GY(SUM[y-Y0]));x.lineTo(GX(yr),GY(at(SUM,yr)));x.lineTo(GX(yr),1376);x.closePath();x.fillStyle='rgba(217,105,47,.35)';x.fill();
+ x.beginPath();x.moveTo(GX(Y0),GY(SUM[0]));for(let y=Y0;y<=yi;y++)x.lineTo(GX(y),GY(SUM[y-Y0]));x.lineTo(GX(yr),GY(at(SUM,yr)));x.strokeStyle='#D9692F';x.lineWidth=6;x.lineJoin='round';x.stroke();
+ const s=at(SUM,yr),px=GX(yr),py=GY(s);x.fillStyle='#D9692F';x.beginPath();x.arc(px,py,11,0,7);x.fill();
+ x.font='900 30px M';x.strokeStyle='rgba(233,239,245,.95)';x.lineWidth=9;const sl=(s/1e6).toFixed(1).replace('.',',')+' млн',sx=clamp(px,130,955);x.strokeText(sl,sx,py-22);x.fillStyle='#111';x.fillText(sl,sx,py-22);
+ // жыл
+ x.fillStyle='rgba(255,255,255,.22)';x.beginPath();x.roundRect(90,1420,900,272,18);x.fill();
+ x.fillStyle='#14305E';x.font='700 34px M';x.fillText('Барлығы: '+fmt(s)+' бас',540,1474);
+ x.fillStyle='#111';x.font='900 170px M';x.fillText(String(yi),540,1642);
+ x.fillStyle='rgba(30,40,60,.75)';x.font='700 23px M';x.fillText(note(yr),540,1728);
+}
+start({dur:DUR,fps:30,draw});
+</script>

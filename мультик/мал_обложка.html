@@ -1,0 +1,19 @@
+<!doctype html><html lang="kk"><meta charset="utf-8"><meta name="viewport" content="width=device-width"><link rel="stylesheet" href="../lib/base.css">
+<body><canvas id="c" width="1080" height="1920"></canvas>
+<script type="module">
+import {start} from '../lib/mult.js';
+await Promise.all(['900 40px M','700 40px M'].map(f=>document.fonts.load(f)));
+const x=document.getElementById('c').getContext('2d');x.imageSmoothingQuality='high';
+const B=[['Қой мен ешкі','qoi',610,'#2F7D4F'],['Ірі қара','siyr',500,'#B5532A'],['Жылқы','jylqy',430,'#14305E'],['Түйе','tuie',330,'#C8901A']],IMG={};
+await Promise.all(B.map(async b=>{const i=new Image();i.src='../lib/mal/'+b[1]+'.svg';i.width=i.height=360;await i.decode();IMG[b[1]]=i;}));
+start({dur:1,draw(){
+ x.fillStyle='#C9D7E6';x.fillRect(0,0,1080,1920);x.textAlign='center';
+ x.fillStyle='#D9692F';x.font='900 66px M';x.fillText('ҚАЗАҚСТАНДА',540,430);
+ x.fillStyle='#111';x.font='900 118px M';x.fillText('ҚАНША МАЛ',540,560);x.fillText('БОЛҒАН?',540,680);
+ x.fillStyle='#14305E';x.beginPath();x.roundRect(170,725,740,130,30);x.fill();x.fillStyle='#fff';x.font='900 86px M';x.fillText('1900 → 2026',540,821);
+ B.forEach(([n,f,w,c],i)=>{const Y=920+i*140,m=Y+55,e=110+w;x.fillStyle=c;x.beginPath();x.roundRect(110,Y,w,110,12);x.fill();x.fillStyle='#fff';x.textAlign='left';x.font='900 48px M';x.fillText(n,138,Y+72);
+  x.beginPath();x.arc(e,m,66,0,7);x.fill();x.strokeStyle=c;x.lineWidth=7;x.stroke();x.save();x.translate(e,m);x.scale(-1,1);x.drawImage(IMG[f],-49,-49,98,98);x.restore();
+  x.fillStyle='#111';x.font='900 72px M';x.fillText('?',e+88,m+26);});
+ x.textAlign='center';x.fillStyle='#A51D1D';x.font='900 70px M';x.fillText('1933 жылы не болды?',540,1590);
+}});
+</script>
