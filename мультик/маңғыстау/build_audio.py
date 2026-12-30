@@ -12,7 +12,7 @@ for bi,b in enumerate(blocks):
     if bi: t+=0.45
     b0=t
     for k,s in enumerate(b):
-        if k: t+=0.12
+        if k: t+=0.25
         a=load(V+s+'.mp3');w=json.load(open(V+s+'.json'))
         # басы/соңындағы тыныштықты есепке ал
         sc.append({'id':s,'b':bi,'t0':round(t,3),'dur':round(len(a)/R,3),'text':[x[2] for x in txt if x[0]==s][0],'w0':round(w[0]['t'],3) if w else 0,'w1':round(w[-1]['t']+w[-1]['d'],3) if w else len(a)/R})
