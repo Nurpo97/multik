@@ -1,0 +1,246 @@
+<!doctype html><html lang="kk"><meta charset="utf-8"><meta name="viewport" content="width=device-width"><link rel="stylesheet" href="../lib/base.css">
+<style>
+#top{position:absolute;left:0;right:0;top:268px;text-align:center;z-index:6}
+#badge{display:inline-block;background:#F5C542;color:#14110a;font:900 30px/1 M;padding:12px 26px 11px;border-radius:12px;letter-spacing:1px}
+#title{font:900 104px/1.02 M;color:#F5C542;margin-top:22px;letter-spacing:1px;white-space:nowrap}
+#tsub{font:700 40px/1.2 M;color:#fff;margin-top:12px}
+#card{position:absolute;left:70px;right:70px;top:1190px;height:250px;z-index:6}
+.pan{position:absolute;right:0;top:0;bottom:0;background:rgba(12,16,26,.92);border-radius:24px;padding:26px 30px;color:#fff;box-shadow:0 10px 30px rgba(0,0,0,.4)}
+.lab{font:700 23px/1 M;color:#9AA6B8;margin-bottom:8px}
+.val{font:900 44px/1.08 M;margin-bottom:14px}
+.ph{position:absolute;left:0;top:-6px;width:400px;height:262px;background:#fff;padding:10px 10px 30px;border-radius:6px;box-shadow:0 12px 30px rgba(0,0,0,.5)}
+.ph div{width:100%;height:100%;background-size:cover;background-position:center}
+.ph span{position:absolute;left:10px;right:10px;bottom:7px;font:700 13px/1 M;color:#444;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#subs{position:absolute;left:80px;right:80px;top:1470px;z-index:7;text-align:center}
+#subs span.box{display:inline;background:rgba(10,12,18,.9);box-decoration-break:clone;-webkit-box-decoration-break:clone;padding:8px 18px;border-radius:12px;font:900 44px/1.62 M;color:#fff}
+#subs b{color:#F5C542;font-weight:900}
+#credit{position:absolute;left:40px;right:40px;bottom:26px;font:700 15px/1.3 M;color:rgba(255,255,255,.5);text-align:center;z-index:6}
+#quiz{position:absolute;left:0;right:0;top:300px;text-align:center;z-index:6;opacity:0}
+#quiz div{display:inline-block;background:#F5C542;color:#111;font:900 70px/1 M;padding:16px 34px;border-radius:22px;margin:6px}
+#ask{position:absolute;left:0;right:0;top:1180px;text-align:center;font:900 54px/1 M;color:#fff;z-index:6;opacity:0}
+#ask i{display:block;width:0;height:0;margin:22px auto 0;border-left:22px solid transparent;border-right:22px solid transparent;border-top:24px solid #F5C542}
+</style>
+<body><canvas id="c" width="1080" height="1920"></canvas>
+<div id="top"><div id="badge">МАҢҒЫСТАУ ОБЛЫСЫ</div><div id="title"></div><div id="tsub"></div></div>
+<div id="card"></div><div id="subs"></div>
+<div id="quiz"><div>Келесі қай</div><br><div>облыс?</div></div><div id="ask">Пікірге жазыңыз<i></i></div>
+<div id="credit">Спутник: Sentinel-2 cloudless 2016 © EOX (CC BY 4.0) · Рельеф: AWS Terrain Tiles · Шекаралар: © OpenStreetMap, Natural Earth</div>
+<script type="module">
+import {start,prog,ease,lerp,clamp,rnd} from '../lib/mult.js';
+const D='маңғыстау/';
+const [G,TL,CR]=await Promise.all(['geo.json','timeline.json','фото/credits.json'].map(f=>fetch(D+f).then(r=>r.json())));
+const img=s=>new Promise(r=>{const i=new Image();i.onload=()=>r(i);i.onerror=()=>r(null);i.src=D+s;});
+const S6=await new Promise(r=>{const i=new Image();i.onload=()=>r(i);i.src='түркістан/sat6.jpg';});
+const IM=await Promise.all(['sat9.jpg','dem9.png','sat11_a.jpg','sat11_b.jpg','sat11_c.jpg','sat11_d.jpg','sat13_sher.jpg','sat13_boz.jpg','sat13_tor.jpg'].map(img));const [S9,DEM,A11,B11,C11,D11,SH13,BZ13,TR13]=IM;
+
+const c=document.getElementById('c'),x=c.getContext('2d'),$=i=>document.getElementById(i);
+// ---------- проекция ----------
+const WX=l=>(l+180)/360*256,WY=a=>{const r=a*Math.PI/180;return (1-Math.log(Math.tan(r)+1/Math.cos(r))/Math.PI)/2*256;};
+let cam={x:0,y:0,z:5},CX=540,CY=860;
+const P=(lon,lat)=>[(WX(lon)-cam.x)*2**cam.z+CX,(WY(lat)-cam.y)*2**cam.z+CY];
+function fit(l0,a0,l1,a1,box=[70,580,1010,1175]){const w=WX(l1)-WX(l0),h=WY(a0)-WY(a1);const s=Math.min((box[2]-box[0])/w,(box[3]-box[1])/h);
+ return {x:(WX(l0)+WX(l1))/2-((box[0]+box[2])/2-CX)/s,y:(WY(a0)+WY(a1))/2-((box[1]+box[3])/2-CY)/s,z:Math.log2(s)};}
+const at=(lon,lat,z,dy=0)=>({x:WX(lon),y:WY(lat)-dy/2**z,z});
+const path=(rs)=>{const p=new Path2D();for(const r of rs){r.forEach((q,i)=>{const [a,b]=P(q[0],q[1]);i?p.lineTo(a,b):p.moveTo(a,b);});p.closePath();}return p;};
+const lpath=(ls,f=1)=>{const p=new Path2D();for(const l of ls){const n=Math.max(2,Math.ceil(l.length*f));l.slice(0,n).forEach((q,i)=>{const [a,b]=P(q[0],q[1]);i?p.lineTo(a,b):p.moveTo(a,b);});}return p;};
+// ---------- суреттер ----------
+function layer(im,tx,ty,zi,al,res=1){if(!im||al<=0)return;const k=2**cam.z/2**zi/res;const wl=tx*256/2**zi,wt=ty*256/2**zi;
+ const dx=(wl-cam.x)*2**cam.z+CX,dy=(wt-cam.y)*2**cam.z+CY;
+ let sx0=Math.max(0,-dx/k),sy0=Math.max(0,-dy/k),sx1=Math.min(im.width,(1080-dx)/k),sy1=Math.min(im.height,(1920-dy)/k);if(sx1<=sx0||sy1<=sy0)return;
+ x.globalAlpha=al;x.drawImage(im,sx0,sy0,sx1-sx0,sy1-sy0,dx+sx0*k,dy+sy0*k,(sx1-sx0)*k,(sy1-sy0)*k);x.globalAlpha=1;}
+// ---------- уақыт ----------
+const SC=TL.scenes,BL=TL.blocks;
+const sceneAt=t=>{let s=SC[0];for(const q of SC)if(t>=q.t0-0.25)s=q;return s;};
+const blockAt=t=>{let b=0;for(const q of BL)if(t>=q.t0-0.45)b=q.b;return b;};
+const sT=id=>SC.find(s=>s.id===id).t0;
+// ---------- камералар ----------
+const T_B=fit(49.98,41.25,56.74,46.52,[50,600,1030,1170]);
+const KZ=fit(46.5,40.4,87.3,55.5,[30,560,1050,1240]);
+const CAM=[KZ,T_B,T_B,T_B,T_B,T_B,
+ fit(46.5,38.5,60.5,48.5,[40,580,1040,1160]),   // көршілер
+ fit(47.0,40.0,57.0,47.5,[40,580,1040,1160]),   // Каспий
+ T_B,
+ at(51.3,43.7,9.4,40),                          // өзен жоқ / Ақтау
+ at(51.75,43.55,9.9,60),                        // Қарақия
+ at(52.57,44.07,9.6,60),                        // Бесшоқы
+ at(54.14,43.42,12.4,80),                       // Бозжыра
+ at(52.006,44.257,13.2,90),                     // Шерқала
+ at(51.667,44.319,13.0,90),                     // Торыш
+ fit(50.6,43.2,55.6,45.0),                      // мешіттер
+ T_B,                                           // 362 әулие
+ at(51.2,43.65,11.0,60),                        // Ақтау
+ at(51.2,43.62,11.3,60),                        // порт
+ at(52.86,43.34,10.4,60),                       // Жаңаөзен
+ at(50.263,44.508,11.6,60),                     // Форт-Шевченко
+ KZ];
+const camAt=t=>{const b=blockAt(t),B=BL[b],k=ease((t-(B.t0-0.45))/1.1),A=CAM[Math.max(0,b-1)],C=CAM[b];
+ const drift=(t-B.t0)*0.012;let z=lerp(A.z,C.z,k);
+ const dz=Math.abs(A.z-C.z),hop=b>0&&dz>2?Math.sin(Math.PI*k)*0.8:0;
+ return {x:lerp(A.x,C.x,k),y:lerp(A.y,C.y,k),z:z-hop+drift,k};};
+// ---------- көмекші сызу ----------
+const Y='#F5C542';
+function label(s,lon,lat,o={}){const [a,b]=P(lon,lat);x.save();x.globalAlpha=o.a??1;x.font=`900 ${o.f||32}px M`;x.textAlign='center';x.textBaseline='middle';
+ x.lineWidth=7;x.strokeStyle='rgba(0,0,0,.75)';x.lineJoin='round';x.strokeText(s,a+(o.dx||0),b+(o.dy||0));x.fillStyle=o.c||'#fff';x.fillText(s,a+(o.dx||0),b+(o.dy||0));x.restore();}
+function dot(lon,lat,r=10,col='#fff',al=1,pulse=0){const [a,b]=P(lon,lat);x.save();x.globalAlpha=al;
+ if(pulse>0){for(let i=0;i<2;i++){const q=(pulse+i/2)%1;x.strokeStyle=col;x.globalAlpha=al*(1-q);x.lineWidth=4;x.beginPath();x.arc(a,b,r+q*70,0,7);x.stroke();}x.globalAlpha=al;}
+ x.fillStyle=col;x.strokeStyle='#111';x.lineWidth=3;x.beginPath();x.arc(a,b,r,0,7);x.fill();x.stroke();x.restore();}
+function star(cx,cy,r,col){x.beginPath();for(let i=0;i<10;i++){const q=i*Math.PI/5-Math.PI/2,rr=i%2?r*.45:r;x.lineTo(cx+Math.cos(q)*rr,cy+Math.sin(q)*rr);}x.closePath();x.fillStyle=col;x.fill();x.lineWidth=3;x.strokeStyle='#111';x.stroke();}
+function glowStroke(p,col,w,al=1,blur=18){x.save();x.globalAlpha=al;x.strokeStyle=col;x.lineJoin='round';x.shadowColor=col;x.shadowBlur=blur;x.lineWidth=w;x.stroke(p);x.shadowBlur=0;x.lineWidth=w*.45;x.strokeStyle='#fff8';x.stroke(p);x.restore();}
+// көпбұрыш ішіндегі нүктелер (тұрақты)
+function inside(rs,lon,lat){let q=false;for(const r of rs)for(let i=0,j=r.length-1;i<r.length;j=i++){const [xi,yi]=r[i],[xj,yj]=r[j];if((yi>lat)!=(yj>lat)&&lon<(xj-xi)*(lat-yi)/(yj-yi)+xi)q=!q;}return q;}
+function scatter(rs,n,seed){const xs=rs.flat();let l0=1e9,l1=-1e9,a0=1e9,a1=-1e9;for(const [a,b] of xs){l0=Math.min(l0,a);l1=Math.max(l1,a);a0=Math.min(a0,b);a1=Math.max(a1,b);}
+ const o=[];for(let i=0;o.length<n&&i<n*40;i++){const lo=lerp(l0,l1,rnd(seed+i*2.31)),la=lerp(a0,a1,rnd(seed+i*7.77+.5));if(inside(rs,lo,la))o.push([lo,la]);}return o;}
+
+const PEOPLE=scatter(G.T,150,11);
+const SAINTS=scatter(G.T,362,5);
+const DIST=G.dist,DCOL=['#5B8DEF','#E0645C','#4FC3A1','#F2A541','#A77BE0','#6BCB77','#EF7BB0'];
+function card(h){return `<div class="pan" style="left:0">${h}</div>`;}
+const f=(l,v,col='#fff',sz=44)=>`<div class="lab">${l}</div><div class="val" style="color:${col};font-size:${sz}px">${v}</div>`;
+const nf=n=>Math.round(n).toLocaleString('ru-RU').replace(/,/g,' ');
+const row=(...a)=>`<div style="display:flex;gap:50px">${a.map(q=>`<div>${q}</div>`).join('')}</div>`;
+const S={
+ s1:['МАҢҒЫСТАУ','облысы',''],
+ s2:['ОҢТҮСТІК-БАТЫС','еліміздің шеткі өңірі',''],
+ s3:['1973','облыс құрылды',()=>card(`<div style="display:flex;gap:26px;align-items:center"><div style="width:120px;height:140px;border-radius:14px;background:#fff;overflow:hidden;text-align:center;flex:none"><div style="background:#E04848;color:#fff;font:900 22px/36px M">НАУРЫЗ</div><div style="color:#111;font:900 64px/72px M">20</div><div style="color:#555;font:700 20px M">1973</div></div><div>${f('облыс құрылған күн','20 наурыз 1973','#fff',40)}</div></div>`)],
+ s4:['АУМАҒЫ','165 642 км²',t=>card(f('аумағы',nf(165642*ease((t-sT('s4'))/1.6))+' км²',Y,54))],
+ s5:['ХАЛҚЫ','шамамен 808 мың адам',t=>card(row(f('аумағы','165 642 км²',Y,40),f('халқы','≈ '+nf(808*ease((t-sT('s5'))/1.6))+' мың','#8FD3FF',44)))],
+ s6:['5','АУДАН',t=>card(row(f('халқы','≈ 808 мың','#8FD3FF',40),f('аудандар',String(Math.max(1,Math.round(5*clamp((t-sT('s6'))/1.4)))),Y,44)))],
+ s7:['АТЫРАУ','солтүстік көршісі',''],
+ s8:['КӨРШІЛЕРІ','Атырау · Түрікменстан · Өзбекстан',()=>card(`<div style="display:grid;grid-template-columns:1fr 1fr;gap:6px 30px;font:900 34px/1.5 M">
+   <div><span style="color:#4FC3A1">●</span> Атырау</div><div><span style="color:#FF5A5A">●</span> Түрікменстан</div><div><span style="color:#A77BE0">●</span> Өзбекстан</div></div>`)],
+ s9:['КАСПИЙ','облыстың батысы — теңіз',()=>card(f('теңіз','Каспий','#4FB3FF',48))],
+ s10:['«МЫҢ ҚЫСТАУ»','халық түсіндіруі',()=>card(f('атауы','Маңғыстау','#fff',40)+f('халық түсіндіруі','«мың қыстау»',Y,44))],
+ s11:['ӨЗЕН ЖОҚ','тұрақты ағатын өзен жоқ',()=>card(f('тұрақты өзендер','жоқ','#FF7A7A',48))],
+ s12:['ТҰЩЫ СУ','теңіз суынан алынады',()=>card(row(f('тұрақты өзендер','жоқ','#FF7A7A',40),f('Ақтаудың ауыз суы','теңіз суынан','#7CC8FF',38)))],
+ s13:['ҚАРАҚИЯ','−132 м',()=>card(f('ойыс','Қарақия','#fff',40)+f('теңіз деңгейінен','132 м төмен','#7CC8FF',44))],
+ s14:['ЕҢ ТӨМЕН','Қазақстандағы ең төменгі нүкте',()=>card(f('ойыс','Қарақия','#fff',40)+f('рекорд','елдегі ең төменгі нүкте',Y,36))],
+ s15:['БЕСШОҚЫ','556 м',()=>card(row(f('ең төмені','−132 м','#7CC8FF',40),f('ең биігі · Бесшоқы','556 м',Y,44)))],
+ s16:['БОЗЖЫРА','аппақ әктас жарлары',()=>card(f('шатқал','Бозжыра','#fff',44)+f('ерекшелігі','аппақ әктас жарлар','#F2E6C8',34))],
+ s17:['ШЕРҚАЛА','киіз үйге ұқсас тау',()=>card(f('тау','Шерқала','#F2B35A',44)+f('пішіні','алып киіз үй','#fff',36))],
+ s18:['ТОРЫШ','шар тастар алқабы',()=>card(f('алқап','Торыш','#E8A25A',44)+f('ерекшелігі','жүздеген шар тас','#fff',36))],
+ s19:['ЖЕРАСТЫ МЕШІТТЕРІ','Маңғыстаудың ерекшелігі',()=>card(f('киелі орындар','жерасты мешіттері','#fff',38))],
+ s20:['БЕКЕТ АТА','жерасты мешіті',()=>card(f('ең әйгілісі','Бекет ата мешіті',Y,40)+f('орны','Оғыланды','#fff',34))],
+ s21:['362 ӘУЛИЕ','халық аңызы',t=>card(f('халық атауы','«362 әулиенің жері»',Y,38)+f('',String(Math.round(362*clamp((t-sT('s21'))/2.2))),'#fff',40))],
+ s22:['АҚТАУ','облыс орталығы',()=>card(f('облыс орталығы','Ақтау',Y,48))],
+ s23:['ШЕВЧЕНКО','қаланың бұрынғы атауы',()=>card(row(f('қазір','Ақтау',Y,44),f('бұрын','Шевченко','#fff',40)))],
+ s24:['ТЕҢІЗ ПОРТЫ','Каспийдегі ең ірі порт',()=>card(f('Қазақстанның Каспийдегі','ең ірі порты','#7CC8FF',40)+f('','Ақтау теңіз порты','#fff',36))],
+ s25:['МҰНАЙ','басты байлығы',()=>card(f('басты саласы','мұнай мен газ',Y,44))],
+ s26:['ЖАҢАӨЗЕН','мұнайшылар қаласы',()=>card(row(f('қала','Жаңаөзен','#fff',40),f('кен орны','Өзен',Y,40)))],
+ s27:['ФОРТ-ШЕВЧЕНКО','Тарас Шевченко айдауда болған',()=>card(f('украин ақыны','Тарас Шевченко','#fff',38)+f('айдауда болған','7 жыл',Y,44))],
+ s28:['','',''],s29:['','','']
+};
+const TC={s1:Y,s2:'#7EE08A',s5:'#8FD3FF',s7:'#4FC3A1',s8:'#fff',s9:'#4FB3FF',s11:'#FF7A7A',s12:'#7CC8FF',s13:'#7CC8FF',s14:'#7CC8FF',s16:'#F2E6C8',s17:'#F2B35A',s18:'#E8A25A',s19:'#fff',s21:Y,s23:'#fff',s24:'#7CC8FF',s26:'#fff',s27:'#fff'};
+let lastS='',lastCardKey='';
+function ui(t){const s=sceneAt(t),d=S[s.id],k=prog(t,s.t0-0.25,0.35);
+ if(lastS!==s.id){$('title').textContent=d[0];$('tsub').textContent=d[1];$('title').style.color=TC[s.id]||Y;lastS=s.id;}
+ const tw=$('title');tw.style.opacity=k;tw.style.transform=`scale(${lerp(.86,1,k)})`;$('tsub').style.opacity=prog(t,s.t0,0.4);
+ const tl=$('title').textContent.length;tw.style.fontSize=(tl>13?78:tl>10?90:104)+'px';
+ const end=t>sT('s28')-0.6;$('top').style.opacity=end?0:1;
+ // карточка
+ const ch=typeof d[2]==='function'?d[2](t):'';
+ if(ch!==lastCardKey){$('card').innerHTML=ch;lastCardKey=ch;}
+ const cb=blockAt(t),B=BL[cb];const ca=prog(t,B.t0-0.1,0.4);$('card').style.opacity=ca;$('card').style.transform=`translateY(${(1-ca)*40}px)`;
+ const p=$('card').querySelector('.ph');if(p){const pk=prog(t,B.t0+0.1,0.5);p.style.transform=`translateX(${(1-pk)*-60}px) rotate(${lerp(-12,-3,pk)}deg)`;}
+ // субтитр: сөз-сөзімен
+ const ws=s.text.split(' '),sp=s.t0+s.w0,ep=s.t0+s.w1,L=ws.reduce((a,w)=>a+w.length+1,0);let acc=0,cur=-1;
+ const pr=(t-sp)/(ep-sp)*L;ws.forEach((w,i)=>{if(pr>=acc)cur=i;acc+=w.length+1;});
+ const show=t>=s.t0-0.05&&t<s.t0+s.dur+0.1;
+ const key=s.id+':'+cur;if($('subs').dataset.k!==key){$('subs').dataset.k=key;$('subs').innerHTML=show?`<span class="box">${ws.map((w,i)=>i===cur?`<b>${w}</b>`:w).join(' ')}</span>`:'';}
+ $('subs').style.opacity=show?1:0;
+ // соңы
+ const q=prog(t,sT('s28')-0.2,0.6);$('quiz').style.opacity=q;$('quiz').style.transform=`scale(${lerp(.8,1,q)})`;
+ const a=prog(t,sT('s29')-0.1,0.4);$('ask').style.opacity=a;$('ask').querySelector('i').style.transform=`translateY(${Math.sin(t*6)*6}px)`;
+ $('badge').style.opacity=t<sT('s2')-0.3?0:1;}
+// ---------- басты сызу ----------
+const LAST=BL.length-1;
+function oil(lon,lat,k,sc=1){const [a,b]=P(lon,lat);x.save();x.translate(a,b);x.scale(k*sc,k*sc);x.strokeStyle='#111';x.lineWidth=3;x.fillStyle=Y;
+ x.beginPath();x.moveTo(-18,0);x.lineTo(0,-60);x.lineTo(18,0);x.closePath();x.stroke();x.beginPath();x.moveTo(-12,-20);x.lineTo(12,-20);x.moveTo(-6,-40);x.lineTo(6,-40);x.stroke();
+ x.fillStyle='#222';x.beginPath();x.arc(0,-62,7,0,7);x.fill();x.restore();}
+function draw(t){
+ const C=camAt(t);cam=C;const b=blockAt(t),s=sceneAt(t);
+ x.fillStyle='#0b0e15';x.fillRect(0,0,1080,1920);
+ layer(S6,39,19,6,1);layer(S9,326,180,9,clamp((cam.z-5.6)/0.8));
+ const z11=clamp((cam.z-9.8)/0.8);layer(A11,1313,739,11,z11);layer(B11,1329,746,11,z11);layer(C11,1308,739,11,z11);layer(D11,1322,748,11,z11);
+ const z13=clamp((cam.z-11.8)/0.8);layer(SH13,5277,2968,13,z13);layer(BZ13,5324,2994,13,z13);layer(TR13,5269,2966,13,z13);
+ x.fillStyle='rgba(6,9,16,.28)';x.fillRect(0,0,1080,1920);
+ const TP=path(G.T),full=new Path2D();full.rect(0,0,1080,1920);full.addPath(TP);
+ const kzView=b===0||b===LAST;
+ if(kzView){const a=b===0?1-prog(t,BL[1].t0-0.9,0.6):prog(t,BL[LAST].t0-0.2,0.6);
+  x.save();x.globalAlpha=a;const ko=path(G.kz),fk=new Path2D();fk.rect(0,0,1080,1920);fk.addPath(ko);x.fillStyle='rgba(5,7,12,.6)';x.fill(fk,'evenodd');
+  G.obl.forEach((o,i)=>{if(o.r.length===0)return;const p=path(o.r);const isT=o.n==='Маңғыстау';
+   const hl=b===0?prog(t,0.4,0.6):0;x.fillStyle=`hsla(${(i*47)%360},55%,55%,${0.32*(1-0.6*hl)})`;if(isT)x.fillStyle=`rgba(245,197,66,${b===0?0.3+0.35*hl:0.4})`;
+   x.fill(p);x.strokeStyle='rgba(255,255,255,.55)';x.lineWidth=1.6;x.stroke(p);});
+  glowStroke(path(G.T),Y,4,b===0?prog(t,0.4,0.6):1);
+  if(b===LAST){G.obl.forEach((o,i)=>{if(!o.c||o.n.endsWith('қ.')||o.n==='Шымкент'||o.n==='Астана')return;const [a2,b2]=P(o.c[0],o.c[1]);const k=prog(t,BL[LAST].t0+0.3+i*0.06,0.3);if(k<=0)return;
+    x.save();x.translate(a2,b2);x.scale(k,k);const done=['Маңғыстау','Жетісу','Түркістан'].includes(o.n);x.fillStyle=done?'#3BC46B':'#fff';x.beginPath();x.arc(0,0,22,0,7);x.fill();x.lineWidth=3;x.strokeStyle='#111';x.stroke();
+    x.fillStyle=done?'#fff':'#111';x.font='900 28px M';x.textAlign='center';x.textBaseline='middle';x.fillText(done?'✓':'?',0,2);x.restore();});}
+  x.restore();}
+ const focusA=kzView?(b===0?prog(t,BL[1].t0-0.9,0.6):1-prog(t,BL[LAST].t0-0.2,0.6)):1;
+ const closeUp=[12,13,14].includes(b);
+ x.save();x.globalAlpha=focusA*(closeUp?0.3:1);x.fillStyle='rgba(4,6,10,.55)';x.fill(full,'evenodd');
+ const plain=[1,2,3,8].includes(b);let fillA=plain?0.24:0.06;if(b===4||b===16)fillA=0.12;if(b===5||b===10||b===11||closeUp)fillA=0;
+ x.fillStyle=`rgba(245,197,66,${fillA})`;x.fill(TP);x.restore();
+ const B0=BL[b].t0;
+ if(b===1){const [cx,cy]=P(53.3,43.9);const k=prog(t,B0+0.2,0.6);x.save();x.globalAlpha=k;x.translate(cx,cy);x.strokeStyle='#fff';x.lineWidth=4;x.beginPath();x.arc(0,0,90,0,7);x.stroke();
+   x.rotate(lerp(0,Math.PI*1.25,ease(k)));x.fillStyle='#FF5A5A';x.beginPath();x.moveTo(0,-80);x.lineTo(14,0);x.lineTo(-14,0);x.closePath();x.fill();x.fillStyle='#fff';x.beginPath();x.moveTo(0,80);x.lineTo(14,0);x.lineTo(-14,0);x.closePath();x.fill();x.restore();
+   label('ОҢТҮСТІК-БАТЫС',53.3,43.9,{dy:130,f:34,c:'#7EE08A',a:prog(t,B0+1,0.4)});}
+ if(b===3){const [a2,b2]=P(53.3,43.9);for(let i=0;i<3;i++){const q=((t*0.5)+i/3)%1;x.strokeStyle=`rgba(245,197,66,${(1-q)*0.8})`;x.lineWidth=3;x.beginPath();x.arc(a2,b2,40+q*420,0,7);x.stroke();}}
+ if(b===4){const n=Math.floor(PEOPLE.length*clamp((t-B0)/2.2));for(let i=0;i<n;i++){const [a2,b2]=P(...PEOPLE[i]);const k=prog(t,B0+i/PEOPLE.length*2.2,0.25);
+   x.save();x.translate(a2,b2);x.scale(k,k);x.fillStyle='#CFE9FF';x.beginPath();x.arc(0,-11,5.5,0,7);x.fill();x.beginPath();x.moveTo(-7,9);x.quadraticCurveTo(0,-14,7,9);x.fill();x.restore();}}
+ if(b===5){DIST.forEach((d,i)=>{const k=prog(t,B0+0.1+i*0.18,0.35);if(k<=0)return;const p=path(d.r);
+   x.fillStyle=d.city?`rgba(255,255,255,${0.5*k})`:(DCOL[i%7]+Math.round(k*150).toString(16).padStart(2,'0'));x.fill(p);x.strokeStyle=`rgba(255,255,255,${0.8*k})`;x.lineWidth=2;x.stroke(p);});
+  DIST.forEach(d=>{if(d.city)return;label(d.n,d.c[0],d.c[1],{f:28,a:prog(t,B0+1.3,0.5)});});}
+ if(b===6){const t8=sT('s8');
+  [['Атырау','#4FC3A1',B0+0.3],['Түрікменстан','#FF5A5A',t8+0.6],['Өзбекстан','#A77BE0',t8+1.5]].forEach(([n,col,t1])=>{const k=prog(t,t1,0.5);if(k<=0)return;const p=path(G.nb[n]);x.save();x.globalAlpha=k*0.45;x.fillStyle=col;x.fill(p);x.restore();
+   glowStroke(lpath(G.border[n],k),col,6,1,14);});
+  label('АТЫРАУ',51.6,47.3,{f:32,a:prog(t,B0+0.5,0.4)});label('ТҮРІКМЕНСТАН',56.2,39.9,{f:32,a:prog(t,t8+0.8,0.4)});label('ӨЗБЕКСТАН',58.6,43.3,{f:32,a:prog(t,t8+1.7,0.4)});
+  glowStroke(TP,Y,3.5,1,10);}
+ if(b===7){const k=prog(t,B0,0.8);const sp=path(G.sea);x.save();x.globalAlpha=0.55*k;x.fillStyle='#2F8CFF';x.fill(sp);x.restore();
+  glowStroke(lpath(G.coast,k),'#BFE6FF',5,1,14);
+  for(let i=0;i<14;i++){const lo=49.0+rnd(i)*1.2,la=42.2+rnd(i+7)*4.0;const [a2,b2]=P(lo,la);const q=(t*0.6+rnd(i+3))%1;x.save();x.globalAlpha=k*Math.sin(Math.PI*q)*0.9;x.strokeStyle='#fff';x.lineWidth=3;x.beginPath();
+   for(let j=0;j<=20;j++){const u=-30+j*3;x.lineTo(a2+u,b2+Math.sin(u*0.25+t*3)*5);}x.stroke();x.restore();}
+  label('КАСПИЙ ТЕҢІЗІ',49.0,44.6,{f:40,c:'#BFE6FF',a:k});glowStroke(TP,Y,3,0.8,8);}
+ if(b===8){for(let i=0;i<24;i++){const [lo,la]=SAINTS[i*13];const k=prog(t,B0+0.2+i*0.07,0.35);const [a2,b2]=P(lo,la);if(k<=0)continue;
+   x.save();x.translate(a2,b2);x.scale(k,k);x.fillStyle='#F4EBD8';x.strokeStyle='#111';x.lineWidth=2.5;x.beginPath();x.moveTo(-16,8);x.lineTo(-16,-4);x.quadraticCurveTo(0,-22,16,-4);x.lineTo(16,8);x.closePath();x.fill();x.stroke();
+   x.fillStyle='#8A5A2B';x.fillRect(-4,-2,8,10);x.restore();}
+  label('1000',53.3,44.0,{f:80,c:Y,a:prog(t,B0+1.6,0.5)});}
+ if(b===9){const k=prog(t,B0+0.3,0.5);const [a2,b2]=P(52.0,44.1);x.save();x.globalAlpha=k;x.strokeStyle='#3FA9FF';x.lineWidth=10;x.lineCap='round';x.beginPath();
+   for(let j=0;j<=30;j++){const u=j/30;x.lineTo(a2-140+u*280,b2+Math.sin(u*9)*22);}x.stroke();x.strokeStyle='#FF4B4B';x.lineWidth=12;x.beginPath();x.moveTo(a2-90,b2-90);x.lineTo(a2+90,b2+90);x.moveTo(a2+90,b2-90);x.lineTo(a2-90,b2+90);x.stroke();x.restore();
+  const kd=prog(t,sT('s12'),0.5);if(kd>0){const [c2,d2]=P(51.17,43.65);x.save();x.translate(c2,d2-60);x.scale(kd*1.6,kd*1.6);x.fillStyle='#4FB3FF';x.strokeStyle='#0c2a44';x.lineWidth=3;
+   x.beginPath();x.moveTo(0,-26);x.bezierCurveTo(16,-4,18,6,0,18);x.bezierCurveTo(-18,6,-16,-4,0,-26);x.fill();x.stroke();x.restore();dot(51.17,43.65,10,'#fff',kd,t*0.6);label('Ақтау',51.17,43.65,{dy:40,f:34,a:kd});
+   for(let i=0;i<6;i++){const q=((t*0.5)+i/6)%1;const [e2,f2]=P(50.95,43.62);x.fillStyle=`rgba(120,200,255,${(1-q)*kd})`;x.beginPath();x.arc(lerp(e2,c2,q),lerp(f2,d2,q)-Math.sin(Math.PI*q)*40,6,0,7);x.fill();}}}
+ if(b===10||b===11){const k=b===10?prog(t,B0+0.1,0.8):1;layer(DEM,326,180,9,k*0.95,0.5);glowStroke(TP,Y,3,0.8,8);
+  if(b===10){const kp=prog(t,B0+0.5,0.8);const [a2,b2]=P(51.7973,43.5692);x.save();x.globalAlpha=kp;x.fillStyle='#2F5CD0';x.beginPath();x.moveTo(a2,b2+140*kp);x.lineTo(a2-60,b2);x.lineTo(a2+60,b2);x.closePath();x.fill();x.restore();
+   label('−132 м',51.7973,43.5692,{dy:180*kp,f:46,c:'#9FD0FF',a:kp});label('Қарақия ойысы',51.7973,43.5692,{dy:-40,f:32,a:kp});}
+  if(b===11){const kp=prog(t,B0+0.3,0.8);const [a2,b2]=P(52.572,44.072);x.save();x.globalAlpha=kp;x.fillStyle='rgba(180,100,50,.95)';x.beginPath();x.moveTo(a2,b2-150*kp);x.lineTo(a2-70,b2);x.lineTo(a2+70,b2);x.closePath();x.fill();x.restore();
+   label('556 м',52.572,44.072,{dy:-180*kp,f:44,c:Y,a:kp});label('Бесшоқы',52.572,44.072,{dy:36,f:32,a:kp});label('Қарақия −132 м',51.7973,43.5692,{f:26,c:'#9FD0FF',a:kp*0.9});}}
+ if(b===12){const k=prog(t,B0+0.5,0.5);label('Бозжыра',54.1426,43.4173,{dy:-120,f:40,a:k});}
+ if(b===13){const k=prog(t,B0+0.5,0.5);const [a2,b2]=P(52.0068,44.2566);x.save();x.globalAlpha=k;x.strokeStyle=Y;x.lineWidth=4;x.setLineDash([12,10]);x.lineDashOffset=-t*30;x.beginPath();x.ellipse(a2,b2,170,120,0,0,7);x.stroke();x.restore();
+  label('Шерқала',52.0068,44.2566,{dy:-160,f:40,a:k});}
+ if(b===14){const k=prog(t,B0+0.4,0.5);const [a2,b2]=P(51.6666,44.3188);for(let i=0;i<9;i++){const kk=prog(t,B0+0.4+i*0.1,0.3);x.save();x.globalAlpha=kk;x.fillStyle='#C8A27A';x.strokeStyle='#111';x.lineWidth=2.5;x.beginPath();x.arc(a2-140+(i%5)*70+(i>4?35:0),b2+170+(i>4?50:0),18+rnd(i)*10,0,7);x.fill();x.stroke();x.restore();}
+  label('Торыш',51.6666,44.3188,{dy:-80,f:40,a:k});dot(51.6666,44.3188,10,'#E8A25A',k,t*0.5);}
+ if(b===15){const M=[['Шақпақ ата',51.1389,44.4334],['Бекет ата',54.0702,43.5971]];M.forEach(([n,lo,la],i)=>{const isB=i===1;const k=prog(t,B0+0.3+i*0.5,0.5);const hb=isB?prog(t,sT('s20'),0.5):0;
+   const [a2,b2]=P(lo,la);x.save();x.translate(a2,b2);x.scale(k*(1+hb*0.4),k*(1+hb*0.4));x.fillStyle=isB&&hb>0?Y:'#fff';x.strokeStyle='#111';x.lineWidth=3;
+   x.beginPath();x.moveTo(-22,10);x.lineTo(-22,-6);x.quadraticCurveTo(0,-34,22,-6);x.lineTo(22,10);x.closePath();x.fill();x.stroke();x.fillStyle='#111';x.beginPath();x.moveTo(-8,10);x.lineTo(-8,0);x.quadraticCurveTo(0,-10,8,0);x.lineTo(8,10);x.fill();x.restore();
+   label(n,lo,la,{dy:44,f:isB?36:30,a:k,c:isB&&hb>0?Y:'#fff'});});
+  glowStroke(TP,Y,3,0.6,8);}
+ if(b===16){const n=Math.floor(362*clamp((t-B0)/2.2));for(let i=0;i<n;i++){const [a2,b2]=P(...SAINTS[i]);x.fillStyle=`rgba(255,230,150,${0.5+0.5*Math.sin(t*4+i)})`;x.beginPath();x.arc(a2,b2,3.2,0,7);x.fill();}}
+ if(b===17){const [a2,b2]=P(51.17,43.65);const k=prog(t,B0+0.2,0.5);for(let i=0;i<2;i++){const q=((t*0.6)+i/2)%1;x.strokeStyle=`rgba(245,197,66,${(1-q)*k})`;x.lineWidth=3;x.beginPath();x.arc(a2,b2,30+q*90,0,7);x.stroke();}
+  x.save();x.translate(a2,b2);x.scale(k,k);star(0,0,30,Y);x.restore();const ks=prog(t,sT('s23'),0.5);label('Ақтау',51.17,43.65,{dy:-60,f:40,a:k*(1-ks)});label('Шевченко',51.17,43.65,{dy:-60,f:40,a:ks,c:'#fff'});}
+ if(b===18){const [a2,b2]=P(51.2,43.605);const q=clamp((t-B0)/3.5);const sx=lerp(a2-60,a2-420,q),sy=lerp(b2+10,b2+120,q);x.save();x.translate(sx,sy);x.fillStyle='#fff';x.strokeStyle='#111';x.lineWidth=3;
+   x.beginPath();x.moveTo(-50,0);x.lineTo(50,0);x.lineTo(36,22);x.lineTo(-40,22);x.closePath();x.fill();x.stroke();x.fillStyle='#E04848';x.fillRect(-30,-20,20,20);x.fillStyle='#3FA9FF';x.fillRect(-8,-20,20,20);x.fillStyle=Y;x.fillRect(14,-20,20,20);x.restore();
+  dot(51.2,43.605,11,'#7CC8FF',1,t*0.6);label('Ақтау порты',51.2,43.605,{dy:-46,f:36});}
+ if(b===19){const ks=[[52.86,43.34],[52.95,43.30],[52.78,43.42],[53.0,43.40],[52.7,43.28]];ks.forEach((p,i)=>oil(p[0],p[1],prog(t,B0+0.2+i*0.15,0.4),1.2));
+  const kj=prog(t,sT('s26'),0.5);label('Жаңаөзен',52.86,43.34,{dy:50,f:38,a:kj});label('Өзен кен орны',52.86,43.34,{dy:95,f:28,c:Y,a:kj});}
+ if(b===20){const k=prog(t,B0+0.2,0.5);dot(50.263,44.508,12,'#fff',k,t*0.6);label('Форт-Шевченко',50.263,44.508,{dy:-50,f:38,a:k});}
+ if(![0,LAST,6,7,10,11,12,13,14,15].includes(b)){glowStroke(TP,Y,4,focusA,14);}
+ if(closeUp){glowStroke(TP,Y,3,0.5,8);}
+ let g=x.createLinearGradient(0,0,0,640);g.addColorStop(0,'rgba(8,10,16,.97)');g.addColorStop(.55,'rgba(8,10,16,.75)');g.addColorStop(1,'rgba(8,10,16,0)');x.fillStyle=g;x.fillRect(0,0,1080,640);
+ g=x.createLinearGradient(0,1150,0,1920);g.addColorStop(0,'rgba(8,10,16,0)');g.addColorStop(.35,'rgba(8,10,16,.6)');g.addColorStop(1,'rgba(8,10,16,.95)');x.fillStyle=g;x.fillRect(0,1150,1080,770);
+ const tr=BL.map(q=>q.t0-0.45).find(q=>t>q-0.05&&t<q+0.6&&q>0.5);if(tr!==undefined){const k=(t-tr)/0.6;x.save();x.globalAlpha=Math.sin(Math.PI*clamp(k))*0.7;x.strokeStyle='#fff';
+  for(let i=0;i<26;i++){const ang=rnd(i+Math.floor(tr*10))*6.283,r0=200+rnd(i+3)*300,len=200+rnd(i+5)*400;x.lineWidth=1+rnd(i+8)*2.5;x.beginPath();x.moveTo(540+Math.cos(ang)*(r0+k*300),900+Math.sin(ang)*(r0+k*300));x.lineTo(540+Math.cos(ang)*(r0+len+k*500),900+Math.sin(ang)*(r0+len+k*500));x.stroke();}x.restore();}
+ const fo=prog(t,TL.dur-0.7,0.7);if(fo>0){x.fillStyle=`rgba(0,0,0,${fo})`;x.fillRect(0,0,1080,1920);}
+ ui(t);
+}
+start({dur:TL.dur,fps:30,draw});
+</script>
