@@ -1,0 +1,68 @@
+<!doctype html><html lang="kk"><meta charset="utf-8"><meta name="viewport" content="width=device-width"><link rel="stylesheet" href="../lib/base.css">
+<script type="importmap">{"imports":{"three":"../node_modules/three/build/three.module.min.js","three/addons/":"../node_modules/three/examples/jsm/"}}</script>
+<style>#ui{position:absolute;inset:0;z-index:6;color:#fff;font-family:M}#num{position:absolute;left:70px;top:285px;width:132px;height:132px;border-radius:34px;background:#FFC24A;color:#171a33;font:900 84px/132px M;text-align:center;box-shadow:0 10px 34px rgba(0,0,0,.35)}#ttl{position:absolute;left:228px;top:285px;height:132px;display:flex;align-items:center;font:900 62px/1.06 M;text-shadow:0 3px 22px rgba(5,8,30,.75);width:590px}
+#dots{position:absolute;left:70px;top:446px;display:flex;gap:12px}#dots i{width:74px;height:10px;border-radius:5px;background:rgba(255,255,255,.4);overflow:hidden;display:block}#dots b{display:block;height:100%;background:#FFC24A}#line{position:absolute;top:0;bottom:0;width:8px;background:#fff;box-shadow:0 0 40px 10px rgba(255,205,110,.8);z-index:3}
+.lab{position:absolute;top:1370px;font:900 46px/1 M;padding:20px 30px;border-radius:22px;background:rgba(14,18,44,.78);z-index:6}#sb{position:absolute;left:80px;right:80px;top:1475px;text-align:center;font:900 70px/1.14 M;color:#fff;text-shadow:0 4px 26px rgba(4,6,24,.9),0 0 8px rgba(4,6,24,.6);z-index:7}#hook{position:absolute;left:70px;top:300px;width:760px;font:900 82px/1.1 M;text-shadow:0 4px 26px rgba(10,20,60,.75)}#hook b{color:#FFC24A;font-size:70px;white-space:nowrap}#sb span.on{color:#FFC24A}#shade{position:absolute;left:0;right:0;bottom:0;height:640px;background:linear-gradient(transparent,rgba(6,8,26,.62));z-index:2}</style>
+<body><div id="shade"></div><div id="line"></div><div id="ui"><div id="num"></div><div id="ttl"></div><div id="dots"></div><div class="lab" id="l0" style="left:70px">Басы</div><div class="lab" id="l1" style="right:130px">Соңы</div><div id="hook">Қарапайым 3D<br><b>киноға айналады</b></div><div id="sb"></div></div>
+<script type="module">
+import * as THREE from 'three';import {start,prog,lerp,rnd,clamp,ease,W,H} from '../lib/mult.js';
+await document.fonts.load('900 40px M');
+const {world}=await import('./ауыл/world.js'),{truck,mats}=await import('./ауыл/truck.js'),{beam,snow,smoke,post}=await import('./ауыл/fx.js');
+const words=await (await fetch('../дауыс/3d_auyl.json')).json();
+const q=+(new URLSearchParams(location.search).get('q')||1),rw=W*q,rh=H*q;
+const R=new THREE.WebGLRenderer({antialias:false,preserveDrawingBuffer:true});R.setPixelRatio(1);R.setSize(W,H,false);R.shadowMap.enabled=true;R.shadowMap.type=THREE.PCFShadowMap;R.toneMapping=THREE.NoToneMapping;R.outputColorSpace=THREE.LinearSRGBColorSpace;R.autoClear=true;document.body.prepend(R.domElement);
+const S=new THREE.Scene(),C=new THREE.PerspectiveCamera(52,W/H,.15,1100),RC=new THREE.PerspectiveCamera();S.fog=new THREE.FogExp2('#cfd8e6',.004);
+const wd=world(S),tk=truck();S.add(tk.G);
+const hemi=new THREE.HemisphereLight('#fff','#8fa0b8',1),sun=new THREE.DirectionalLight('#fff',2);sun.castShadow=true;sun.shadow.mapSize.set(2048,2048);Object.assign(sun.shadow.camera,{left:-24,right:24,top:24,bottom:-24,near:1,far:120});sun.shadow.bias=-.0005;sun.shadow.normalBias=.04;S.add(hemi,sun,sun.target);
+const spot=new THREE.SpotLight('#ffd89a',0,45,.5,.8,1.3);spot.position.set(0,1.25,-3.4);spot.target.position.set(0,0,-14);tk.G.add(spot,spot.target);
+const yl=new THREE.PointLight('#ff9a3c',0,12,1.6);yl.position.set(0,3.7,1.95);const tl=new THREE.PointLight('#ff2a14',0,7,1.6);tl.position.set(0,.9,4.5);tk.G.add(yl,tl);
+const TN=wd.ru.tN.value,up=beam(.3,1.5,34,'#ffb65a',1.5,TN);up.position.set(0,2.85,1.95);tk.G.add(up);const hl=[-1,1].map(k=>{const b=beam(.17,1.5,11,'#ffd08a',2.4,TN);b.position.set(k*.76,1.24,-3.35);b.rotation.set(-Math.PI/2-.07,0,0);tk.G.add(b);return b;});
+const sn=snow(2600),sm=smoke(wd.smokeSrc);S.add(sn,sm);const P=post(R,rw,rh);
+const refl=new THREE.WebGLRenderTarget(rw/2,rh/2,{type:THREE.HalfFloatType});wd.ru.tR.value=refl.texture;
+// 7 күй
+const day={a:'#8fa9c8',b:'#b4c5d8',c:'#dde4ec',st:0,cl:.5,cc:'#e6ebf1',fog:'#d3dbe6',fd:.0045,hemi:['#eaf2ff','#a5b0c2',1.35],sun:['#fff1dc',2.1],env:.75,mu:['#8e9db5','#eef2f8','#6c7486','#ccd6e2',0]};
+const dusk={a:'#4a4a70',b:'#8a6f88',c:'#d79c78',st:.25,cl:.6,cc:'#6d5a78',fog:'#8d7888',fd:.0055,hemi:['#8c93c4','#4c4a68',.62],sun:['#ffab78',.55],env:.42,mu:['#565a80','#a298ae','#444660','#a98488',.1]};
+const X=[{...day,a:'#7fb2e6',b:'#a9cdf0',c:'#d6e8f8',cl:0,mu:['#6f8bb0','#a9bedb','#6f8bb0','#c2d8ee',0]},day,day,day,dusk,{...dusk,fd:.0085},{a:'#0d1a4a',b:'#3f3a78',c:'#ff8f45',st:1,cl:.5,cc:'#b8604f',fog:'#6a4e62',fd:.0062,hemi:['#5a6cd0','#3a3460',.62],sun:['#ffc0a0',1.5],env:.45,mu:['#222a68','#6a64a8','#1c2150','#b05a50',1.1]}].map(o=>o);
+// environment: күндіз, ымырт
+const pm=new THREE.PMREMGenerator(R);const env=[day,X[6]].map(o=>{const s=new THREE.Scene();setSky(o);s.add(wd.sky.clone());const g=new THREE.Mesh(new THREE.CircleGeometry(500,24).rotateX(-Math.PI/2),new THREE.MeshBasicMaterial({color:o.fog}));g.position.y=-8;s.add(g);const e=pm.fromScene(s,0,1,1000).texture;return e;});
+function setSky(o){const u=wd.su;u.a.value.set(o.a);u.b.value.set(o.b);u.c.value.set(o.c);u.cc.value.set(o.cc);u.st.value=o.st;u.cl.value=o.cl;}
+const SP=5.2,TR0=-14;const T0=[0,8.55,11.75,17.0,20.75,24.45,27.75],DUR=38;
+// камера: [уақыт, бұрыш°, қашықтық, биіктік, қарау y, қарау z]. 0° артында, 180° алдында
+const K=[[0,26,14,4.6,.9,-1],[4.5,-18,12.5,3.4,1.1,.8],[8.3,2,17,8.5,.4,-5],[10.5,26,27,23,-2,-16],[12.4,24,10.6,4.0,1.2,.8],[14.8,19,9,3.1,1.2,1.4],[17,-14,11.4,2.0,.9,1.4],[19.4,-24,11.8,1.35,.8,1.9],[21.3,-20,12.4,2.7,1.5,.6],[24,12,12.6,2.6,1.7,-1],[26.4,24,13,1.9,3.6,0],[28,60,8.8,1.8,2.4,0],[30.2,146,10.8,1.7,2.5,0],[33.4,155,10.8,1.6,2.5,-1.1],[38,166,12.6,2.1,3.3,0]];
+function camAt(t){let i=0;while(i<K.length-2&&t>K[i+1][0])i++;const g=(j,c)=>K[clamp(j,0,K.length-1)][c],a=K[i][0],b=K[i+1][0],u=clamp((t-a)/(b-a)),r=[];for(let c=1;c<6;c++){const d=j=>{const A=clamp(j-1,0,K.length-1),B=clamp(j+1,0,K.length-1);return j<=0||j>=K.length-1?0:(g(B,c)-g(A,c))/(g(B,0)-g(A,0));},h=b-a,u2=u*u,u3=u2*u;r.push((2*u3-3*u2+1)*g(i,c)+(u3-2*u2+u)*h*d(i)+(-2*u3+3*u2)*g(i+1,c)+(u3-u2)*h*d(i+1));}return r;}
+const tv=new THREE.Vector3(),bias=new THREE.Matrix4().set(.5,0,0,.5,0,.5,0,.5,0,0,.5,.5,0,0,0,1);
+let last=-1;
+function setState(n,t){const o=X[n];setSky(o);S.fog.color.set(o.fog);S.fog.density=o.fd;hemi.color.set(o.hemi[0]);hemi.groundColor.set(o.hemi[1]);hemi.intensity=o.hemi[2];sun.color.set(o.sun[0]);sun.intensity=o.sun[1];sun.position.z=sun.target.position.z+(n===6?-26:28);S.environment=env[n>=4?1:0];S.environmentIntensity=o.env;
+ const m=wd.mu;m.sh.value.set(o.mu[0]);m.li.value.set(o.mu[1]);m.rk.value.set(o.mu[2]);m.hz.value.set(o.mu[3]);m.gl.value=o.mu[4];m.fl.value=n<1?1:0;
+ if(n!==last){mats.forEach(f=>f(n));tk.set(n);last=n;}
+ wd.simple.visible=n<1;wd.wires.visible=n>=1;wd.yurts.forEach(y=>y.visible=n>=1);const zc=tk.G.position.z;wd.groups.forEach(g=>g.m.visible=n>=g.min&&Math.abs(g.zc-C.position.z)<300);
+ if(n>=1)wd.grow(n===1?clamp((t-T0[1]+.1)/2.3):1,zc-6);
+ wd.ru.uI.value=n>=3?1:0;wd.ru.uSn.value=n>=2?1:0;spot.intensity=n>=4?90:0;yl.intensity=n>=4?9:0;tl.intensity=n>=4?5:0;up.visible=n>=5;hl.forEach(b=>b.visible=n>=5);sn.visible=n>=5;sm.visible=n>=5;up.u.I.value=n>=6?.62:.42;hl.forEach(b=>b.u.I.value=lerp(.3,0,prog(t,28,2)));sn.u.I.value=n>=6?.75:.95;}
+function render(n,t){setState(n,t);
+ if(n>=3){const v=[...wd.ground,wd.road,sn,...hl,...wd.pools];const vis=v.map(o=>o.visible);v.forEach(o=>o.visible=false);RC.fov=C.fov;RC.aspect=C.aspect;RC.near=C.near;RC.far=C.far;RC.position.set(C.position.x,-C.position.y,C.position.z);RC.up.set(0,-1,0);RC.lookAt(tv.x,-tv.y,tv.z);RC.updateMatrixWorld();RC.projectionMatrix.copy(C.projectionMatrix);RC.projectionMatrixInverse.copy(C.projectionMatrixInverse);wd.ru.uM.value.copy(bias).multiply(RC.projectionMatrix).multiply(RC.matrixWorldInverse);
+  R.setRenderTarget(refl);R.render(S,RC);v.forEach((o,i)=>o.visible=vis[i]);}
+ R.setRenderTarget(P.main);R.render(S,C);}
+const cut=(x,w,f)=>{R.setScissorTest(false);P.main.scissorTest=true;P.main.scissor.set(Math.floor(x*rw),0,Math.ceil(w*rw)+1,rh);f(()=>{R.setScissorTest(true);R.setScissor(Math.round(x*W),0,Math.round(w*W)+1,H);});P.main.scissorTest=false;R.setScissorTest(false);};
+const fin=(n,t,sc)=>{const o={bloom:n>=4?(n===6?.9:.6):0,grade:n===6,seed:Math.round(t*30)%97*13.7,ex:1};if(sc)P.sc=sc;P.run(o);};
+const $=i=>document.getElementById(i),names=['Қарапайым ауыл','Бүкіл ауыл','Шынайы материал','Мұзды жол','Кешкі жарық','Шаңырақтан сәуле','Кино реңі'];for(let i=0;i<6;i++)$('dots').append(Object.assign(document.createElement('i'),{innerHTML:'<b></b>'}));
+// субтитр: сөздер дауыстың өзінен
+const raw='Мынау, кодпен салынған|қарапайым ауыл.|Енді оны алты қадаммен|киноға айналдырамыз.|Бірінші, жолдың|екі жағына|төрт жүзден астам|үй қоямыз.|Екінші, киіз,|ағаш, темір,|бәрі шынайы көрінеді.|Үшінші, жолға|мұз қатады,|көліктің бейнесі|жерге түседі.|Төртінші, кеш батады,|терезелер жанады.|Бесінші, шаңырақтан|аспанға сәуле шығады.|Алтыншы, кино реңі|қосылады.|Ауыл да сол,|көлік те сол.|Ал айырмасы,|міне, осындай!'.split('|');let wi=0;const subs=raw.map(l=>{const w=l.split(' ').map(s=>({s,...words[wi++]}));return {w,a:w[0].t-.05,b:w.at(-1).t+w.at(-1).d+.25};});subs.forEach((s,i)=>{if(subs[i+1])s.b=Math.min(s.b,subs[i+1].a);});
+const WD=.75;
+function draw(t){const z=TR0-SP*t;tk.G.position.set(.0+Math.sin(t*.35)*.18,0,z);tk.G.rotation.y=Math.cos(t*.35)*-.012;tk.body.position.y=Math.sin(t*9)*.008+Math.sin(t*5.3)*.012;tk.body.rotation.z=Math.sin(t*4.1)*.005;tk.body.rotation.x=Math.sin(t*3.3)*.004;tk.wheels.concat(tk.sw).forEach(w=>w.rotation.x=z/.53);
+ const [an,r,h,ly,lz]=camAt(t),a=an*Math.PI/180;C.position.set(Math.sin(a)*r,h,z+Math.cos(a)*r);tv.set(0,ly,z+lz);C.lookAt(tv);C.updateMatrixWorld();C.updateProjectionMatrix();
+ wd.sky.position.set(0,-6,C.position.z);wd.mount.position.z=C.position.z;const sz=Math.round(z/2)*2;sun.position.set(-26,34,sz+22);sun.target.position.set(0,0,sz-6);
+ for(const b of [up,...hl])b.u.t.value=t;sn.u.t.value=t;sn.u.c.value.copy(C.position);sn.u.H.value=rh;sm.u.t.value=t;sm.u.H.value=rh;
+ let n=0;while(n<6&&t>=T0[n+1])n++;let k=n?ease((t-T0[n])/WD):1,x=-1,A=n-1;
+ // соңындағы салыстыру: сол жағы басы, оң жағы соңы
+ let cmp=0;if(t>30.2&&t<33.6){cmp=t<31.1?ease((t-30.2)/.9)*.5:t<32.6?.5+.1*Math.sin((t-31.1)/1.5*Math.PI*2):.5*(1-ease((t-32.6)/1));}
+ if(cmp>0){x=cmp;two(0,6,x,t);}else if(n&&k<1){x=k;two(n,A,x,t);}else{render(n,t);fin(n,t);}
+ if(n===1&&t<T0[1]+.0001)x=-1;
+ $('line').style.display=x>0&&x<1?'block':'none';$('line').style.left=(x*W-4)+'px';$('l0').style.opacity=$('l1').style.opacity=cmp?clamp((cmp-.25)*6):0;
+ const on=n&&!cmp&&t<30.2?1:0,p=n?prog(t,T0[n],.35):0;$('num').style.display=$('ttl').style.display=$('dots').style.display=on?'':'none';$('num').textContent=n;$('ttl').textContent=names[n];$('num').style.transform=`scale(${.6+.4*p+.18*Math.sin(p*Math.PI)})`;$('ttl').style.opacity=p;$('ttl').style.transform=`translateX(${(1-p)*-40}px)`;[...$('dots').children].forEach((e,i)=>e.firstChild.style.width=(i<n-1?100:i===n-1?100*p:0)+'%');
+ $('hook').style.opacity=1-prog(t,5.6,.4);
+ const s=subs.find(s=>t>=s.a&&t<s.b);$('sb').innerHTML=s?s.w.map(w=>`<span class="${t>=w.t-.03?'on':''}">${w.s}</span>`).join(' '):'';}
+// экранды екіге бөлу: сол жақта L күйі, оң жақта Rr күйі
+function two(L,Rr,x,t){P.main.scissorTest=true;P.main.scissor.set(0,0,Math.ceil(x*rw)+24,rh);P.main.viewport.set(0,0,rw,rh);const go=(n,x0,x1)=>{P.main.scissor.set(Math.max(0,Math.floor(x0*rw)-24),0,Math.min(rw,Math.ceil((x1-x0)*rw)+48),rh);render(n,t);R.setScissorTest(true);R.setScissor(Math.round(x0*W),0,Math.round((x1-x0)*W)+1,H);fin(n,t);R.setScissorTest(false);};go(L,0,x);go(Rr,x,1);P.main.scissorTest=false;}
+window.DBG={R,S,C,wd};
+start({dur:DUR,fps:30,draw});
+</script>
