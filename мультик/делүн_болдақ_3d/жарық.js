@@ -2,9 +2,9 @@
 import * as THREE from 'three';
 import {rnd} from '../../lib/mult.js';
 const col=c=>new THREE.Color(c);
-export const FOG='#6b5570';
+export const FOG='#666a80';
 // аспан түстері: өзен де осыны шағылыстырады
-export const sky={uSun:{value:new THREE.Vector3(-.42,.075,-.9).normalize()},uLow:{value:col('#ff9350')},uMid:{value:col('#8f4a74')},uTop:{value:col('#1b2550')},uFog:{value:col(FOG)}};
+export const sky={uSun:{value:new THREE.Vector3(-.42,.075,-.9).normalize()},uLow:{value:col('#ffa95e')},uMid:{value:col('#4f6c94')},uTop:{value:col('#050f3a')},uFog:{value:col(FOG)}};
 export function makeLight(scene){
   scene.fog=new THREE.FogExp2(FOG,.0038);
   const dome=new THREE.Mesh(new THREE.SphereGeometry(900,48,32),new THREE.ShaderMaterial({side:THREE.BackSide,depthWrite:false,uniforms:{...sky,uT:{value:0}},vertexShader:'varying vec3 d;void main(){d=position;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}',
@@ -12,10 +12,10 @@ export function makeLight(scene){
    float h(vec2 p){return fract(sin(dot(p,vec2(127.1,311.7)))*43758.5453);}float n(vec2 p){vec2 i=floor(p),f=fract(p);f=f*f*(3.-2.*f);return mix(mix(h(i),h(i+vec2(1,0)),f.x),mix(h(i+vec2(0,1)),h(i+vec2(1,1)),f.x),f.y);}
    float fb(vec2 p){float s=0.,a=.5;for(int i=0;i<5;i++){s+=a*n(p);p=p*2.03+7.;a*=.5;}return s;}
    void main(){vec3 v=normalize(d);float y=max(v.y,0.),a=max(dot(normalize(vec3(v.x,0.,v.z)),normalize(vec3(uSun.x,0.,uSun.z))),0.);
-   vec3 low=mix(uMid*.75,uLow,pow(a,2.));vec3 c=mix(low,uMid,smoothstep(0.,.24,y));c=mix(c,uTop,smoothstep(.12,.62,y));
+   vec3 low=mix(vec3(.50,.27,.19),uLow,pow(a,2.));vec3 c=mix(low,uMid,smoothstep(.03,.30,y));c=mix(c,uTop,smoothstep(.12,.36,y));
    float g=max(dot(v,uSun),0.);c+=vec3(1.,.55,.22)*(pow(g,26.)*.5+pow(g,420.)*1.2);
    vec2 p=v.xz/(v.y+.16);float q=smoothstep(.5,.78,fb(vec2(p.x*.55+uT*.006,p.y*1.5)));q*=smoothstep(.02,.14,y)*(1.-smoothstep(.5,.85,y));
-   c=mix(c,mix(vec3(.30,.18,.34),vec3(1.,.48,.30),pow(a,1.5)*(1.-smoothstep(.1,.5,y))),q*.75);gl_FragColor=vec4(c,1.);
+   c=mix(c,mix(vec3(.17,.20,.32),vec3(1.,.58,.34),pow(a,1.5)*(1.-smoothstep(.1,.5,y))),q*.75);gl_FragColor=vec4(c,1.);
    #include <tonemapping_fragment>
    #include <colorspace_fragment>
    }`}));scene.add(dome);

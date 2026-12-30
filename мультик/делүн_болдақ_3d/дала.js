@@ -33,9 +33,10 @@ function mountains(){
   [[330,95,'#4a4a70',3,.013],[250,48,'#33344c',9,.02],[180,20,'#2f3140',21,.03]].forEach(([dist,H,col,sd,f])=>{
     const n=220,k=16,g=new THREE.PlaneGeometry(1,1,n,k),P=g.attributes.position;
     for(let j=0,i=0;j<=k;j++)for(let a=0;a<=n;a++,i++){const an=lerp(-2.05,2.05,a/n),v=j/k,r=dist+v*H*1.5,X=Math.sin(an)*r,Z=-Math.cos(an)*r-60;
-      const ridge=1-Math.abs(2*fbm(X*f+sd,Z*f+sd,5)-1);P.setXYZ(i,X,H*(ridge**2.2)*Math.sin(Math.min(1,v*1.35)*Math.PI*.5)*(1.05-.25*v)-4+(fbm(X*.08,Z*.08,3)-.5)*H*.14*v,Z);}
+      const dome=ease(clamp((fbm(X*f*.62+sd,Z*f*.62+sd,2)-.12)/.72));   // жатық, дөңес жоталар (Хэнтэй)
+      P.setXYZ(i,X,H*(.22+.78*dome)*Math.sin(Math.min(1,v*1.35)*Math.PI*.5)*(1.05-.25*v)-4+(fbm(X*.03,Z*.03,2)-.5)*H*.1*v,Z);}
     // жазықтық реті төменнен жоғары: үшбұрыштарды екі жақты саламыз
-    g.computeVertexNormals();G.add(new THREE.Mesh(g,new THREE.MeshStandardMaterial({color:col,roughness:1,flatShading:true,side:THREE.DoubleSide})));});
+    g.computeVertexNormals();G.add(new THREE.Mesh(g,new THREE.MeshStandardMaterial({color:col,roughness:1,side:THREE.DoubleSide})));});
   const far=new THREE.Mesh(new THREE.CircleGeometry(520,64),new THREE.MeshStandardMaterial({color:'#5c5638',roughness:1}));far.rotation.x=-Math.PI/2;far.position.set(0,-3.2,-60);G.add(far);return G;}
 
 function river(sky){

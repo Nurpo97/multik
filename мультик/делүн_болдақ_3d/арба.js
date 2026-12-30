@@ -59,11 +59,11 @@ export function makeArba(scene){
   const cols=['#4b3425','#6d4a30','#2f2723','#8a6a48','#5a3b28','#3a2c25','#77563a','#cbb898'],oxen=[],yokes=[];
   for(let r=0;r<2;r++){for(let i=0;i<4;i++){const o=ox(cols[r*4+i]);scene.add(o);oxen.push([o,7.3+r*3.7+rnd(i+r*7)*.25,(i-1.5)*1.45,rnd(i*3+r)*6.3]);}const y=new THREE.Group();scene.add(y);add(y,cyl(.075,.075,6,8),'#54371f',0,1.62,0,0,0,PI/2);for(let i=0;i<4;i++)for(const s of [-1,1])add(y,cyl(.03,.03,.7,6),'#46301d',(i-1.5)*1.45+s*.3,1.3,0);yokes.push([y,7.85+r*3.7]);}
   // салт аттылар
-  const riders=[[rider('#2f5276','#23405e',{spear:1,h:'#2b2422'}),9.5,-6.6,.4],[rider('#7a2f27','#8d3026',{h:'#8d5a34'}),2.0,6.6,2.2]];riders.forEach(r=>scene.add(r[0]));
+  const riders=[[rider('#2f5276','#23405e',{spear:1,h:'#2b2422'}),8.0,-4.6,.4],[rider('#7a2f27','#8d3026',{h:'#8d5a34'}),-4.2,4.7,2.2]];riders.forEach(r=>{scene.add(r[0]);r[0].traverse(o=>{if(o.isMesh){o.material=o.material.clone();o.material.emissive.copy(o.material.color);o.material.emissiveIntensity=r[1]>0?.38:.16;}});}); // салт аттылар сәл жарық
   // түтін мен шаң: жиегі жұмсақ дақтар
   const cv=document.createElement('canvas');cv.width=cv.height=128;const x=cv.getContext('2d'),gr=x.createRadialGradient(64,64,0,64,64,64);gr.addColorStop(0,'rgba(255,255,255,1)');gr.addColorStop(.4,'rgba(255,255,255,.5)');gr.addColorStop(1,'rgba(255,255,255,0)');x.fillStyle=gr;x.fillRect(0,0,128,128);const soft=new THREE.CanvasTexture(cv);
   const puff=(n,c,op)=>Array.from({length:n},()=>{const m=new THREE.Sprite(new THREE.SpriteMaterial({map:soft,color:c,transparent:true,opacity:op,depthWrite:false}));scene.add(m);return m;});
-  const smoke=puff(34,'#b9a9b4',.2),dust=puff(40,'#a5815f',.1);
+  const smoke=puff(360,'#66676d',.2),dust=puff(40,'#a5815f',.1);
   const put=(o,s,side)=>{const p=pose(s,side);o.position.set(p.x,p.y,p.z);o.rotation.y=p.ry;return p;};
   const S0=3;
   return {cart,at:t=>pose(S0+V*t),update(t){
@@ -72,6 +72,8 @@ export function makeArba(scene){
     oxen.forEach(([o,f,sd,ph])=>{put(o,s+f,sd);o.userData.go(s,ph,t);});yokes.forEach(([y,f])=>{put(y,s+f,0);});
     riders.forEach(([o,f,sd,ph],i)=>{const u=s+f+S(t*.23+i*2)*.5;put(o,u,sd);o.userData.go(u,ph,t);});
     const fl=1+.10*S(t*11.3)+.07*S(t*17.9+1);fire.intensity=26*fl;glowM.emissiveIntensity=1.0*fl;
-    smoke.forEach((m,i)=>{const k=((t*.11+i/34)%1),q=pose(s-k*9*V),r=.7+k*3.6;m.position.set(q.x+S(i*2.1+t*.3)*.5*k-k*2.5,q.y+WR+3.5+k*6.2,q.z);m.scale.setScalar(r);m.material.opacity=.42*(1-k)*Math.min(1,k*9);});
+    // түтін: жіңішке бұйра екі талшық, желмен (WX,WZ) бір жаққа иіледі, ~3,5 м-де сейіледі
+    const WX=.86,WZ=.5;smoke.forEach((m,i)=>{const j=i%2,n=smoke.length,k=(t/5+i/n)%1,b=(t-k*5)*4.2+j*2.6,am=.04+.42*k,cu=am*(S(b)+.45*S(b*2.3+1)),cv=am*(C(b)+.4*S(b*1.7+2)),w=2.3*k**1.6;
+      m.position.set(p.x+w*WX-cu*WZ,p.y+WR+3.35+3.1*k**.85+cv*.45,p.z+w*WZ+cu*WX);m.scale.setScalar(.15+.30*k);m.material.opacity=.34*(1-k)**1.2*Math.min(1,k*14);});
     dust.forEach((m,i)=>{const life=2.6,T=t+rnd(i)*life,k=(T%life)/life,born=t-k*life,sd=(i%2?3.3:-3.3)+(rnd(i+20)-.5)*.6,q=pose(S0+V*born-AX*(i%4<2?1:-1),sd);m.position.set(q.x+(rnd(i+50)-.5)*k,q.y+.12+k*.75,q.z+(rnd(i+60)-.5)*k);m.scale.setScalar(.5+k*2.2);m.material.opacity=.3*(1-k)*Math.min(1,k*8);});
   }};}
