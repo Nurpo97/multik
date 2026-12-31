@@ -39,7 +39,7 @@ const EV=[[1916,1918,'1916: ұлт-азаттық көтерілісі'],[1931,1
 [1944,1946,'1944: шешендер жер аударылды'],[1954,1958,'1954: тың игеру'],[1991,1994,'1991: Тәуелсіздік'],[1994,1999,'1990-жылдар: көп адам көшіп кетті'],[2026,2030,'Ары қарай — болжам']];
 function draw(t){
  const yr=t<T0?Y0:Math.min(Y1,Y0+(t-T0)/PER);
- x.fillStyle='#C9D7E6';x.fillRect(0,0,1080,1920);x.fillStyle='rgba(255,255,255,.18)';x.fillRect(150,1450,780,260);
+ x.fillStyle='#C9D7E6';x.fillRect(0,0,1080,1920);x.fillStyle='rgba(255,255,255,.18)';x.fillRect(150,1450,780,305);
  x.textAlign='center';x.fillStyle='#111';x.font='900 50px M';x.fillText('Қазақстандағы',540,395);x.fillText('ұлттар саны 1900 - 2100',540,455);
  const ev=EV.find(e=>yr>=e[0]&&yr<e[1]);if(ev){x.fillStyle='#E0662E';x.font='900 30px M';x.fillText(ev[2],540,520);}
  const vals=D.map(d=>val(d,yr)),mx=Math.max(...vals),sc=BMAX/mx,step=niceStep(mx);
@@ -54,10 +54,10 @@ function draw(t){
  yurt(905,1430);x.textAlign='center';x.lineJoin='round';
  [['ҚАЗАҚСТАН',1180,'#fff'],['ХАЛҚЫ',1225,'#F0A04B']].forEach(([s,y,c])=>{x.font='900 34px M';x.strokeStyle='#111';x.lineWidth=7;x.strokeText(s,905,y);x.fillStyle=c;x.fillText(s,905,y);});
  x.fillStyle='#111';x.font='900 190px M';x.fillText(String(Math.floor(yr+1e-6)),540,1640);
- const kz=vals[0]/total(yr)*100;x.fillStyle='#14305E';x.font='900 34px M';x.fillText('Қазақтар үлесі: '+kz.toFixed(1).replace('.',',')+'%',540,1695);
+ const kz=vals[0]/total(yr)*100;x.fillStyle='#14305E';x.font='900 34px M';x.fillText('Қазақтар үлесі: '+kz.toFixed(1).replace('.',',')+'%',540,1690);x.fillStyle='#111';x.font='900 32px M';x.fillText('Қазақстан халқы: '+fmt(total(yr))+' адам',540,1735);
  if(yr>2025){x.fillStyle='#E0662E';x.font='900 28px M';x.fillText('БОЛЖАМ',870,1530);}
- x.fillStyle='rgba(30,40,60,.55)';x.font='700 20px M';x.fillText(yr>2025?'Болжам: авторлық есеп':'Дерек: санақтар 1897–2021, 2025 — ресми бағалау',540,1745);
- x.fillText('Ұйғыр мен дүнгеннің мемлекеттік туы жоқ',540,1772);x.textAlign='left';
+ x.fillStyle='rgba(30,40,60,.55)';x.font='700 20px M';x.fillText(yr>2025?'Болжам: авторлық есеп':'Дерек: санақтар 1897–2021, 2025 — ресми бағалау',540,1780);
+ x.fillText('Ұйғыр мен дүнгеннің мемлекеттік туы жоқ',540,1806);x.textAlign='left';
 }
 start({dur:DUR,fps:30,draw});
 </script>
