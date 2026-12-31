@@ -1,7 +1,7 @@
 // ДАЛА: жер бедері, жол, Онон өзені, шөп, ағаш, алыс таулар. Бәрі метрмен, керуен -Z бағытына жүреді.
 import * as THREE from 'three';
 import {rnd,clamp,lerp,ease} from '../../lib/mult.js';
-import {mat,fit,tex} from './материал.js';import {U as TU} from './түн.js';
+import {mat,fit,tex} from './материал.js';import {U as TU} from './түн.js';import {BIG} from './жол.js';
 import {makeSu,WATER} from './су.js';import {makeJaga,bigRocks,boulder,wetMat} from './жаға.js';
 const h2=(i,j)=>rnd(i*1.37+j*57.13);
 export function noise(x,y){const i=Math.floor(x),j=Math.floor(y),u=ease(x-i),v=ease(y-j);return lerp(lerp(h2(i,j),h2(i+1,j),u),lerp(h2(i,j+1),h2(i+1,j+1),u),v);}
@@ -18,6 +18,7 @@ export function height(x,z){
   y+=ease((-x-22)/50)*7*fbm(x*.03+4,z*.03,3);                          // сол жақтағы төбелер
   y+=7.5*Math.exp(-(((x+30)/15)**2+((z+92)/20)**2));                    // Делүн-Болдақ төбесі
   y+=7*foot(x,z);                                                      // тау етегіне жатық көтеріледі
+  {const e=Math.hypot(x-BIG.x,z-BIG.z);if(e<11.5)y=lerp(BIG.y,y,ease((e-5)/6.5));}   // ақ үйдің орны тегіс
   const d=x-riverX(z),r=Math.abs(d);if(d<0&&r<21)y=lerp(y,y*.25-.32,ease((x-pathX(z)-3.4)/4));   // жол мен өзен арасы аласа: арба судан көрінеді
   const E=d<0?17.5:13.2;                    // өзен арнасы: жатық жаға (13,2 м-ден әрі ауылдың жері өзгермейді)
   if(r<E){const q=r+(noise(z*.16+(d<0?50:9),d<0?2.5:7.5)-.5)*2.4*(1-ease((r-9)/3)),T=WATER+(q>RW?.075*(q-RW):-1.5*ease((RW-q)/6.5)-.03*(RW-q));y=lerp(T,y,ease((r-9.4)/(E-9.4)));}
@@ -84,12 +85,14 @@ export const treeAt=i=>{const z=-18-rnd(i+3)*150;return {x:i%2?riverX(z)+16+rnd(
 export const rockAt=i=>{const z=15-rnd(i+40)*130,sd=rnd(i+9)>.4?1:-1;return {x:sd>0?riverX(z)-RW*(.95+rnd(i)*.35):pathX(z)-7-rnd(i)*30,z};};
 export const TREES=64,ROCKS=70;
 function trees(yurts=[]){ // балқарағай
-  const G=new THREE.Group(),tr=mat('bark','#8a6a52'),lf=['#4c6449','#5b6e46','#7d7440'].map(c=>mat('needle',c));
+  const G=new THREE.Group(),tr=mat('bark','#8a6a52'),lf=['#4c6449','#5b6e46','#7d7440'].map(c=>{const m=mat('needle',c).clone(),o=m.onBeforeCompile,k=m.customProgramCacheKey();   // сәуле шыққанда шыршаның шеті алтындайды
+    m.onBeforeCompile=(s,r)=>{o&&o.call(m,s,r);s.uniforms.uBm=TU.uBeam;s.uniforms.uBC={value:new THREE.Vector3(BIG.x,BIG.y+9,BIG.z)};s.vertexShader='varying vec3 vBw,vBn;\n'+s.vertexShader.replace('#include <begin_vertex>','#include <begin_vertex>\nvBw=(modelMatrix*vec4(position,1.)).xyz;vBn=normalize(mat3(modelMatrix)*normal);');
+      s.fragmentShader='uniform float uBm;uniform vec3 uBC;varying vec3 vBw,vBn;\n'+s.fragmentShader.replace('#include <emissivemap_fragment>','#include <emissivemap_fragment>\n{vec3 d=uBC-vBw;float l=length(d),nv=1.-abs(dot(normalize(vBn),normalize(cameraPosition-vBw)));totalEmissiveRadiance+=vec3(1.,.56,.14)*uBm*max(dot(normalize(vBn),d/l),0.)*(.12+1.1*nv*nv)*(.55+.9*diffuseColor.g/.15)*exp(-l/26.)*.55;}');};m.customProgramCacheKey=()=>k+'beam';return m;});
   for(let i=0;i<TREES;i++){const {x,z}=treeAt(i);if(yurts.some(h=>Math.hypot(h.x-x,h.z-z)-2.75*h.s<4))continue;const y=height(x,z),s=.8+rnd(i+7)*.9,T=new THREE.Group();T.position.set(x,y-.1,z);T.scale.setScalar(s);T.rotation.y=i;
     const a=new THREE.Mesh(fit(new THREE.CylinderGeometry(.1,.2,2.2,9),tr),tr);a.position.y=1;T.add(a);
     for(let k=0;k<4;k++){const c=new THREE.Mesh(fit(new THREE.ConeGeometry(1.55-k*.34,1.9,11),lf[i%3]),lf[i%3]);c.position.y=2+k*1.15;c.rotation.y=k;c.castShadow=true;T.add(c);}G.add(T);}
   const rk=wetMat(false),bg=[0,1,2,3].map(v=>boulder(60+v*5,4,.95));
-  for(let i=0;i<ROCKS;i++){const {x,z}=rockAt(i),r=.15+rnd(i+5)**3*.9,m=new THREE.Mesh(bg[i%4],rk);m.position.set(x,Math.min(height(x,z),height(x+r*.6,z),height(x-r*.6,z))+r*.14,z);m.rotation.set(0,i*2,0);m.scale.set(r,r*.72,r);m.castShadow=m.receiveShadow=true;G.add(m);}
+  for(let i=0;i<ROCKS;i++){const {x,z}=rockAt(i);if(Math.hypot(x-BIG.x,z-BIG.z)<11)continue;const r=.15+rnd(i+5)**3*.9,m=new THREE.Mesh(bg[i%4],rk);m.position.set(x,Math.min(height(x,z),height(x+r*.6,z),height(x-r*.6,z))+r*.14,z);m.rotation.set(0,i*2,0);m.scale.set(r,r*.72,r);m.castShadow=m.receiveShadow=true;G.add(m);}
   return G;}
 
 export function makeDala(scene,sky,yurts){const E=ground(),rocks=bigRocks(riverX);scene.add(E,mountains(),trees(yurts));

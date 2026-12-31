@@ -1,6 +1,7 @@
 // СУ: Онон өзенінің беті. Сахна су деңгейіне қарай айналдырылып, жарты өлшемді бейнеге түсіріледі, су оны экран орнымен оқиды.
 // Бәрі тек t-ге тәуелді. Ағын +Z жаққа (таудан бері) жүреді.
 import * as THREE from 'three';
+import {BIG} from './жол.js';
 import {rnd,ease} from '../../lib/mult.js';
 import {U} from './түн.js';
 export const WATER=-1.15,FLOW=.85;                                          // су деңгейі (м), ағын жылдамдығы (м/с)
@@ -18,9 +19,9 @@ export function makeSu(scene,{riverX,height,sky,HAZE,HC,rocks}){
   const RT=new THREE.WebGLRenderTarget(960,540,{type:THREE.HalfFloatType,samples:4}),N=waves(),W=36,nx=48,nz=480;
   const g=new THREE.PlaneGeometry(W,480,nx,nz);g.rotateX(-PI/2);const P=g.attributes.position,dp=new Float32Array(P.count);
   for(let i=0;i<P.count;i++){const z=P.getZ(i)-180,x=P.getX(i)+riverX(z);P.setXYZ(i,x,WATER,z);dp[i]=WATER-height(x,z);}g.setAttribute('dp',new THREE.BufferAttribute(dp,1));g.computeBoundingSphere();
-  const u={uT:{value:0},tR:{value:RT.texture},uW:{value:N},uRes:{value:new THREE.Vector2(1920,1080)},uSun:sky.uSun,uFog:sky.uFog,uHC:U.uHC,uK:U.uK,uN:U.uN,uMoon:U.uMoon};
+  const u={uT:{value:0},tR:{value:RT.texture},uW:{value:N},uRes:{value:new THREE.Vector2(1920,1080)},uSun:sky.uSun,uFog:sky.uFog,uHC:U.uHC,uK:U.uK,uN:U.uN,uMoon:U.uMoon,uGl:U.uGl,uFi:U.uFi,uBm:U.uBeam,uBC:{value:new THREE.Vector3(BIG.x,BIG.y,BIG.z)}};
   const m=new THREE.ShaderMaterial({transparent:true,depthWrite:false,uniforms:u,vertexShader:'attribute float dp;varying vec3 w;varying float vD;void main(){w=(modelMatrix*vec4(position,1.)).xyz;vD=dp;gl_Position=projectionMatrix*viewMatrix*vec4(w,1.);}',
-   fragmentShader:`uniform float uT;uniform sampler2D tR,uW;uniform vec2 uRes;uniform vec3 uSun,uFog,uHC,uK,uMoon;uniform float uN;varying vec3 w;varying float vD;${RX}
+   fragmentShader:`uniform float uT;uniform sampler2D tR,uW;uniform vec2 uRes;uniform vec3 uSun,uFog,uHC,uK,uMoon;uniform float uN,uGl;uniform vec3 uFi[9],uBC;uniform float uBm;varying vec3 w;varying float vD;${RX}
    void main(){float dist=length(w-cameraPosition),dep=max(vD,0.);vec2 q=vec2(w.x-rX(w.z),w.z);
     // үш қабат толқын, бәрі ағынмен бір бағытта жүреді
     vec3 a=texture2D(uW,vec2(q.x,q.y-uT*${FLOW.toFixed(2)})/6.1).xyz*2.-1.,b=texture2D(uW,vec2(q.x*1.02+.13*q.y,q.y-uT*${(FLOW*1.35).toFixed(2)})/2.3+.37).xyz*2.-1.,c=texture2D(uW,vec2(q.x*.8-.1*q.y,q.y-uT*${(FLOW*.8).toFixed(2)})/19.+.61).xyz*2.-1.;
@@ -29,12 +30,20 @@ export function makeSu(scene,{riverX,height,sky,HAZE,HC,rocks}){
     float F=.03+.97*pow(1.-clamp(dot(n,v),0.,1.),2.5)+.26*uN*pow(clamp(dot(n,v),0.,1.),.5);                                  // Fresnel: қиғаш қарағанда айна, тік қарағанда мөлдір
     // бейне: экран координатасы, айналған камера кадрды көлденең аударады
     vec2 uv=vec2(1.-gl_FragCoord.x/uRes.x,gl_FragCoord.y/uRes.y),k=vec2(.020,.050)*(.35+1./(1.+dist*.06)),o=s*k;
+    float hi=smoothstep(6.,24.,cameraPosition.y);vec3 fire=vec3(0.);
     vec3 r=.5*texture2D(tR,clamp(uv+o,.002,.998)).rgb+.5*texture2D(tR,clamp(uv+o*.45+vec2(0.,.004),.002,.998)).rgb;
     // түнде от, терезесіз үйлер мен ай толқында тік созылып жылтырайды
-    if(uN>.01){vec3 g=vec3(0.);for(int i=0;i<6;i++){float f=(float(i)-2.5)/2.5;vec3 e=texture2D(tR,clamp(uv+vec2(o.x*(1.+f)+a.x*.004,o.y*(.6+f)+f*.050*(.35+1./(1.+dist*.05))),.002,.998)).rgb;g+=min(e*smoothstep(.34,.8,max(e.r,e.g)),vec3(1.6))*(1.-.35*abs(f));}r+=g*uN*.30*(.35+1.1*smoothstep(-.15,.55,b.z+.5*a.z));}
-    vec3 h=normalize(v+normalize(uSun));r+=vec3(1.,.52,.22)*pow(max(dot(n,h),0.),420.)*.5*(1.-uN);h=normalize(v+uMoon);{vec3 ns=normalize(vec3(-(s.x+.6*b.x)*.42,1.,-(s.y+.6*b.y)*.42));r+=vec3(.55,.72,1.)*pow(max(dot(ns,h),0.),900.)*.55*uN;}
+    if(uN>.01){vec3 g=vec3(0.);for(int i=0;i<6;i++){float f=(float(i)-2.5)/2.5;vec3 e=texture2D(tR,clamp(uv+vec2(o.x*(1.+f)+a.x*.004,o.y*(.6+f)+f*.050*(.35+1./(1.+dist*.05)+.35*hi)),.002,.998)).rgb;g+=min(e*smoothstep(.34,.8,max(e.r,e.g)),vec3(1.6))*(1.-.35*abs(f));}g*=uN*(.35+1.1*smoothstep(-.15,.55,b.z+.5*a.z));r+=g*.30;fire=g*.42*hi;}   // жоғарыдан: жағадағы оттар мен сәуле тік жолақ болып жылтырайды
+    vec3 h=normalize(v+normalize(uSun));r+=vec3(1.,.52,.22)*pow(max(dot(n,h),0.),420.)*.5*(1.-uN);h=normalize(v+uMoon);{vec3 ns=normalize(vec3(-(s.x+.6*b.x)*.42,1.,-(s.y+.6*b.y)*.42));r+=vec3(.55,.72,1.)*pow(max(dot(ns,h),0.),900.)*.55*uN;
+     // биіктен: ай жарығы толқын қырларына шашырап, өзен бойымен күміс жол салады
+     if(hi>0.){vec3 mv=normalize(mix(uMoon,vec3(-v.x,uMoon.y,-v.z),uGl));mat2 r1=mat2(.80,.60,-.60,.80),r2=mat2(.45,-.89,.89,.45);vec2 q2=vec2(q.x,q.y-uT*.85);vec3 e1=texture2D(uW,r1*q2/5.3).xyz*2.-1.,e2=texture2D(uW,r2*q2/2.17+.3).xyz*2.-1.,e3=texture2D(uW,q2/23.).xyz*2.-1.;vec2 sl=(e1.xy+.8*e2.xy)*.40;float pt=smoothstep(-.35,.55,e3.x+e3.y);
+      vec3 nn=normalize(vec3(-sl.x,1.,-sl.y)),hm=normalize(v+mv);float lobe=pow(max(dot(n,hm),0.),30.);fire+=vec3(.46,.62,.95)*hi*uN*(pow(max(dot(nn,hm),0.),160.)*1.5*mix(.25,1.,pt)*lobe+.10*lobe);
+      // жағадағы оттардың судағы ізі: толқынға шашыраған жылы жолақ
+      for(int i=0;i<9;i++){vec3 d=uFi[i]-w;float D=length(d);if(D>26.)continue;vec3 h=normalize(v+d/D);vec3 nf=normalize(vec3(-sl.x*.42,1.,-sl.y*.42));float k=pow(max(dot(nf,h),0.),130.);fire+=vec3(1.,.42,.07)*k*uN*hi*5./(1.+D*.16);}
+      // алтын сәуленің судағы бейнесі: биік жарық сызыққа қарай шағылған сәуле
+      if(uBm>.001){vec3 nf=normalize(vec3(-sl.x*.13,1.,-sl.y*.13)),R=reflect(-v,nf);vec2 c=uBC.xz-w.xz;float rl=max(length(R.xz),.01),al2=dot(c,R.xz)/rl,dd=(c.x*R.z-c.y*R.x)/rl,yy=al2*R.y/rl,wd=1.1+yy*.085;if(al2>0.)fire+=vec3(1.,.55,.15)*uBm*exp(-dd*dd/(wd*wd))*exp(-yy/26.)*1.0;}}}
     float ab=1.-exp(-dep*.80);vec3 body=mix(vec3(.105,.068,.036),vec3(.040,.040,.034),smoothstep(.2,1.5,dep))*uK;   // түбі қоңырқай, тереңі күңгірт
-    float al=F+(1.-F)*ab;vec3 col=(r*F+body*(1.-F)*ab)/max(al,.001);
+    float al=F+(1.-F)*ab;vec3 col=(r*F+body*(1.-F)*ab)/max(al,.001)+fire;
     // ағын іздері мен жағадағы жіңішке ақ жиек
     float st=smoothstep(.30,.75,texture2D(uW,vec2(q.x*.33,(q.y-uT*${FLOW.toFixed(2)})*.035)).b*2.-1.+.35*a.z)*exp(-dist*.018);col+=vec3(.10,.085,.075)*st*.16*uK;
     float ed=smoothstep(.0,.02,dep)*(1.-smoothstep(.03,.10,dep+.05*b.z+.02*sin(uT*1.1+q.y*.7)))*exp(-dist*.03);col=mix(col,vec3(.36,.31,.28)*uK,ed*.45);al=max(al,ed*.45);

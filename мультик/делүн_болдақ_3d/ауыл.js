@@ -3,7 +3,7 @@
 import * as THREE from 'three';
 import {rnd,clamp,lerp} from '../../lib/mult.js';
 import {height,pathX,riverX,pose,treeAt,rockAt,TREES,ROCKS} from './дала.js';
-import {yurt,horse,V} from './арба.js';
+import {yurt,horse,V} from './арба.js';import {WATER} from './су.js';import {U as NU} from './түн.js';
 import {mat,fit,bake,strands,glowMat} from './материал.js';import {translucent,LIT0,LIT,flick} from './түн.js';import {makeSmoke} from './түтін.js';import {makeFlames,makeSparks,makePools} from './от.js';
 export const COUNT=400,GROW0=0,GROW=3;                      // үйлер басынан бастап 3 секундта шығады: өзен жақтан арбаның артында көрініп тұрады
 const PI=Math.PI,S=Math.sin,C=Math.cos,V3=(...a)=>new THREE.Vector3(...a);
@@ -61,6 +61,8 @@ export function makeAul(scene,lite=scene){
   K.forEach((k,i)=>{let o;if((o=near(k,1.1,i*11+1,2)))hearths.push(o);if(i%3===0&&(o=near(k,2.6,i*11+2,5)))qos_.push({...o,ry:(rnd(i)-.5)*1.2});
     if((o=near(k,3.4,i*11+3,6)))carts.push(o);else if((o=near(k,2.4,i*11+4,7)))carts.push({...o,solo:1});});
   carts.forEach((c,i)=>{if(c.solo)return;for(const sd of i%3?[-1,1]:[1]){const l=3.55,ry=c.ry+sd*PI/2,x=c.x+C(c.ry)*sd*l,z=c.z-S(c.ry)*sd*l;if(Math.abs(x-riverX(z))<13||Math.abs(x-pathX(z))<8||Y.some(y=>Math.hypot(y.x-x,y.z-z)<2.9*y.s+1.1))continue;horses.push({x,z,y:height(x,z),s:1,ry,h:i*2+(sd>0)});}});
+  // су жағасындағы оттар: бейнесі өзенге түседі
+  let nf=0;for(const [z,sd] of [[-27,1],[-41,-1],[-56,1],[-69,-1],[-79,1],[-92,-1],[-104,1],[-121,-1],[-138,1]]){let r=8.5;while(height(riverX(z)+sd*r,z)<WATER+.20)r+=.1;const x=riverX(z)+sd*(r+.45);hearths.push({x,z,y:height(x,z),s:.9,ry:z});NU.uFi.value[nf++].set(x,height(x,z)+.75,z);}
   let fl=0;for(let c=0;c<1500&&fl<16;c++){const x=lerp(-110,100,rnd(c*1.31+70)),z=lerp(0,-190,rnd(c*2.17+31)),r=5.2;if(!free(x,z,r))continue;occ.push({x,z,r});fl++;
     for(let j=0;j<24;j++){const a=j*2.4,q=r*.92*Math.sqrt((j+.5)/24),px=x+C(a)*q*1.1+rnd(c+j*.3)*.5,pz=z+S(a)*q*.85+rnd(c+j*.7)*.5;sheep.push({x:px,z:pz,y:height(px,pz),s:.85+.3*rnd(c+j),ry:c+(rnd(c+j*1.7)-.5)*2.2,j:c+j});}}
   // шығу кезегі: арбаға жақынынан алысқа

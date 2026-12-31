@@ -1,12 +1,17 @@
 // ТҮН: ымырттан түнге ауысудың ортақ сандары, жалын мен киіздің ішкі жарығының шейдерлері. Бәрі тек t-ге тәуелді.
 import * as THREE from 'three';
 import {ease,clamp} from '../../lib/mult.js';
+import {CUT,calm,beam} from './жол.js';
 export const NIGHT0=4,NIGHT=4,LIT0=5.2,LIT=6.2;                              // түн 4-8 секундта түседі; үйлер 5,2-ден бастап бірінен соң бірі жанады
 export const night=t=>ease(clamp((t-NIGHT0)/NIGHT));
 export const flick=(t,p=0)=>1+.09*Math.sin(t*11.3+p)+.06*Math.sin(t*17.9+1+p*2)+.05*Math.sin(t*5.3+p*3);
 const c3=(...a)=>new THREE.Color(...a);
 // uT — түн сахнасының уақыты, uN — 0 ымырт … 1 түн, uHC — алыстағы тұман түсі, uK — өзі жарық шығармайтын көбік, түтіннің жарықтығы
-export const U={uT:{value:-1e3},uN:{value:0},uHC:{value:c3(.215,.205,.255)},uK:{value:c3(1,1,1)},uMoon:{value:new THREE.Vector3(-.735,.196,-.675).normalize()}};
+export const U={uT:{value:-1e3},uN:{value:0},uHC:{value:c3(.215,.205,.255)},uK:{value:c3(1,1,1)},uMoon:{value:new THREE.Vector3(-.735,.196,-.675).normalize()},
+ // uCalm — бәрі тынған сәт, uBeam — алтын сәуленің күші, uWind — желдің күші, uGl — жоғарыдан қарағанда ай жарығының өзенге шашырауы
+ uCalm:{value:0},uBeam:{value:0},uWind:{value:1},uFi:{value:Array.from({length:9},()=>new THREE.Vector3(0,-99,0))},uGl:{value:.85}};
+const M1=U.uMoon.value.clone(),M2=new THREE.Vector3(-.352,.196,-.915).normalize();
+export function moment(t){U.uCalm.value=calm(t);U.uBeam.value=beam(t);U.uWind.value=1-.9*calm(t);U.uGl.value=t<CUT?.72:.12;U.uMoon.value.copy(t<CUT?M1:M2);}   // 27-секундтан кейін түн ортасы: ай өзен үстіне ауысқан
 export const NOISE=`
  float h1(vec2 p){vec3 q=fract(vec3(p.xyx)*.1031);q+=dot(q,q.yzx+33.33);return fract((q.x+q.y)*q.z);}
  float vn(vec2 p){vec2 i=floor(p),f=fract(p);f=f*f*(3.-2.*f);return mix(mix(h1(i),h1(i+vec2(1,0)),f.x),mix(h1(i+vec2(0,1)),h1(i+vec2(1,1)),f.x),f.y);}
@@ -18,23 +23,23 @@ export const FLAME=`
    float n=fb(vec2(p.x*1.9+f*7.3+sd,p.y*2.6-t*(1.9+.5*r)))-.5,x=p.x-(f-2.5)*.21*(1.-.55*y)-n*1.0*y-.10*sin(t*(2.3+r)+f*2.1+p.y*5.)*y;
    float w=(.23+.13*r2)*pow(1.-y,.62)*smoothstep(-.12,.16,p.y),k=1.-smoothstep(.25,1.,abs(x)/max(w,.001));inv*=1.-.62*k;core+=k*(1.-y)*.55;}
   float e=1.-inv;e*=smoothstep(.12,.42,fb(vec2(p.x*3.4+sd,p.y*3.2-t*2.7))+(1.-p.y)*.62-.18);
-  vec3 c=mix(vec3(.95,.085,.008),vec3(2.1,.46,.035),smoothstep(.15,.72,e));c=mix(c,vec3(2.6,1.05,.14),smoothstep(.65,1.4,core)*smoothstep(.5,.95,e));
+  vec3 c=mix(vec3(1.0,.20,.018),vec3(2.15,.80,.095),smoothstep(.15,.72,e));c=mix(c,vec3(2.7,1.55,.34),smoothstep(.65,1.4,core)*smoothstep(.5,.95,e));
   return vec4(c*(1.-.35*p.y),smoothstep(.04,.42,e)*smoothstep(-.02,.05,p.y));}`;
 // киіз арқылы өтетін жарық: aL = (жанатын уақыты, жарықтығы, фазасы, жылылығы); арбадағы үйге тұрақты мән
 const ON=`float onL(vec4 L,float t){float d=t-L.x;return d<0.?0.:smoothstep(0.,.9,d)*(1.+.35*sin(d*21.)*exp(-d*2.6))*(.95+.05*sin(t*6.1+L.z*6.3)+.03*sin(t*13.7+L.z*11.));}\n`;
-export const ATTR=`#ifdef USE_INSTANCING\nattribute vec4 aL;\n#define AL aL\n#else\n#define AL vec4(4.1,.80,.3,.22)\n#endif\n`;
-export function translucent(m,kind){const body={
+export const ATTR=`#ifdef USE_INSTANCING\nattribute vec4 aL;\n#define AL aL\n#else\nuniform vec4 uAL;\n#define AL uAL\n#endif\n`;
+export function translucent(m,kind){const uAL={value:new THREE.Vector4(4.1,.80,.3,.22)};m.al=uAL.value;const body={
   wall:`float a=vU.x*40.,b=vU.y*3.5,w=max(fwidth(a),fwidth(b)),l=min(abs(fract(a+b)-.5),abs(fract(a-b)-.5));
     g=1.-.80*(1.-smoothstep(.04,.13+w,l))*(1.-smoothstep(.25,.8,w));g*=mix(.62,1.12,smoothstep(.02,.55,vU.y))*(1.-.22*smoothstep(.7,1.,vU.y));
     float y=vU.y*1.75,u=vU.x*17.;g*=1.-.55*(1.-smoothstep(.0,.10,y-.12-.62*smoothstep(.45,.62,vn(vec2(u*.55,1.5)))));`,             // төменде сандық пен жүктің көлеңкесі
   roof:`float a=vU.x*76.,w=fwidth(a),l=abs(fract(a)-.5);g=1.-.62*(1.-smoothstep(.07,.24+w,l))*(1.-smoothstep(.35,.9,w));g*=.82+.30*smoothstep(0.,.6,vU.y)-.25*smoothstep(.8,1.,vU.y);`,
   far:`g=.74+.18*smoothstep(.0,.8,vU.y);`}[kind];
-  m.onBeforeCompile=s=>{s.uniforms.uTn=U.uT;s.uniforms.uN=U.uN;s.vertexShader=ATTR+'varying vec4 vL;varying vec2 vU;\n'+s.vertexShader.replace('#include <begin_vertex>','#include <begin_vertex>\nvL=AL;vU=uv;');
+  m.onBeforeCompile=s=>{s.uniforms.uTn=U.uT;s.uniforms.uAL=uAL;s.uniforms.uN=U.uN;s.vertexShader=ATTR+'varying vec4 vL;varying vec2 vU;\n'+s.vertexShader.replace('#include <begin_vertex>','#include <begin_vertex>\nvL=AL;vU=uv;');
    s.fragmentShader='uniform float uTn,uN;varying vec4 vL;varying vec2 vU;\n'+NOISE+ON+s.fragmentShader.replace('#include <emissivemap_fragment>',`#include <emissivemap_fragment>
-    {float g=1.;${body}g*=.42+.72*pow(abs(dot(normalize(vNormal),normalize(vViewPosition))),1.3);totalEmissiveRadiance+=min(vec3(1.05),mix(vec3(1.,.27,.045),vec3(1.,.39,.095),vL.w)*diffuseColor.rgb*onL(vL,uTn)*vL.y*g*uN*1.45);}`);};
+    {float g=1.;${body}g*=.42+.72*pow(abs(dot(normalize(vNormal),normalize(vViewPosition))),1.3);totalEmissiveRadiance+=min(vec3(1.05),mix(vec3(1.,.31,.056),vec3(1.,.45,.13),vL.w)*diffuseColor.rgb*onL(vL,uTn)*vL.y*g*uN*1.45);}`);};
   m.customProgramCacheKey=()=>'kiiz'+kind;return m;}
 // есіктен көрінетін шынайы іш: дөңгелек қабырға, кереге, еден, ортада ошақ пен жалын (көру бұрышына қарай жылжиды)
-export function insideMat(){const m=new THREE.ShaderMaterial({uniforms:{uT:{value:0},uTn:U.uT,uN:U.uN,uHC:U.uHC,uI:{value:1},uYI:{value:new THREE.Matrix4()}},
+export function insideMat(){const m=new THREE.ShaderMaterial({uniforms:{uT:{value:0},uTn:U.uT,uN:U.uN,uHC:U.uHC,uI:{value:1},uAL:{value:new THREE.Vector4(4.1,1,.3,.3)},uYI:{value:new THREE.Matrix4()}},
   vertexShader:ATTR+`uniform mat4 uYI;varying vec3 vP,vC;varying vec4 vL;void main(){vL=AL;vec4 w=vec4(position,1.);
    #ifdef USE_INSTANCING
    vP=position;vC=(inverse(modelMatrix*instanceMatrix)*vec4(cameraPosition,1.)).xyz;w=modelMatrix*instanceMatrix*w;

@@ -1,7 +1,7 @@
 // ЖАРЫҚ: ымырт аспаны, батқан күннің қызғылт жарығы, көк көлеңке, алғашқы жұлдыздар, тұман.
 import * as THREE from 'three';
 import {rnd} from '../../lib/mult.js';
-import {U,night} from './түн.js';
+import {U,night,moment} from './түн.js';
 const col=c=>new THREE.Color(c);
 export const FOG='#666a80';
 // аспан түстері: өзен де осыны шағылыстырады
@@ -40,7 +40,7 @@ export function makeLight(scene,wide=false){
   const fill=new THREE.DirectionalLight('#8b93d6',.75);scene.add(fill,fill.target);                  // камера жақтан салқын жарық
   // ымырт → түн: сол үш жарықтың түсі мен күші ғана ауысады (күн орнына ай), жаңа көз қосылмайды
   const day={h:hemi.color.clone(),g:hemi.groundColor.clone(),s:sun.color.clone(),f:fill.color.clone(),fog:col(FOG),hc:U.uHC.value.clone()},nt={h:col('#5570b4'),g:col('#20243a'),s:col('#8fb0ff'),f:col('#5f78c8'),fog:col('#1d2742'),hc:new THREE.Color(.020,.031,.066)};let own=null;
-  const toNight=t=>{const n=night(t);U.uT.value=t;U.uN.value=n;const L=(o,a,b)=>o.copy(a).lerp(b,n),k=(a,b)=>a+(b-a)*n;L(hemi.color,day.h,nt.h);L(hemi.groundColor,day.g,nt.g);L(sun.color,day.s,nt.s);L(fill.color,day.f,nt.f);hemi.intensity=k(1.25,.90);sun.intensity=k(3.0,.80);fill.intensity=k(.75,.32);
+  const toNight=t=>{const n=night(t);moment(t);U.uT.value=t;U.uN.value=n;const L=(o,a,b)=>o.copy(a).lerp(b,n),k=(a,b)=>a+(b-a)*n;L(hemi.color,day.h,nt.h);L(hemi.groundColor,day.g,nt.g);L(sun.color,day.s,nt.s);L(fill.color,day.f,nt.f);hemi.intensity=k(1.25,.90);sun.intensity=k(3.0,.80);fill.intensity=k(.75,.32);
     L(scene.fog.color,day.fog,nt.fog);L(U.uHC.value,day.hc,nt.hc);sky.uFog.value.copy(scene.fog.color);U.uK.value.setRGB(k(1,.13),k(1,.17),k(1,.27));st2.visible=n>.02;st2.material.opacity=n*n;
     if(!own){own=new Map();scene.traverse(o=>{for(const m of [].concat(o.material||[]))if(m.isMeshStandardMaterial&&!m.userData.fire&&!own.has(m))own.set(m,[m.emissiveIntensity,m.envMapIntensity]);if(o.isSprite)own.set(o.material,o.material.color.clone());});}   // өз түсінен сәл жарық бөлшектер мен темірдің жылтыры түнде басылады
     own.forEach((v,m)=>{if(v.isColor)m.color.copy(v).multiply(U.uK.value);else{m.emissiveIntensity=v[0]*k(1,.10);m.envMapIntensity=v[1]*k(1,.14);}});};
