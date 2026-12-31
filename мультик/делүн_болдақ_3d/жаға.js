@@ -4,7 +4,7 @@ import {mergeGeometries} from 'three/addons/utils/BufferGeometryUtils.js';
 import {rnd,ease,clamp} from '../../lib/mult.js';
 import {mat,strands} from './материал.js';
 import {WATER} from './су.js';
-import {U} from './түн.js';
+import {U,AUTUMN} from './түн.js';
 const uFar={value:78};                                                        // шөп көрінетін қашықтық, камера көтерілгенде біртіндеп азаяды
 const PI=Math.PI,S=Math.sin,C=Math.cos;
 // жартас: көп жазықтықпен кесілген, қырлары мүжілген тас
@@ -20,11 +20,11 @@ export function boulder(sd,det,flat=.72){const g=new THREE.IcosahedronGeometry(1
 export const wetMat=(inst=true)=>{const m=mat('stone','#e2cdab').clone();m.emissive.set('#1c1712');m.onBeforeCompile=h=>{const IM=inst?'instanceMatrix':'mat4(1.)',SC=inst?'length(instanceMatrix[0].xyz)':'length(modelMatrix[0].xyz)';h.vertexShader='varying float vWy;varying vec3 vOp,vOn;\n'+h.vertexShader.replace('#include <begin_vertex>',`#include <begin_vertex>\nvWy=(modelMatrix*${IM}*vec4(position,1.)).y;vOp=position*max(.35,${SC})*1.1;vOn=normal;`);
   h.fragmentShader='varying float vWy;varying vec3 vOp,vOn;\n'+h.fragmentShader.replace('#include <map_fragment>',`vec3 tn=pow(abs(normalize(vOn)),vec3(4.));tn/=tn.x+tn.y+tn.z;vec3 tc=texture2D(map,vOp.yz).rgb*tn.x+texture2D(map,vOp.xz).rgb*tn.y+texture2D(map,vOp.xy).rgb*tn.z;tc=mix(vec3(dot(tc,vec3(.34))),tc,.25);diffuseColor.rgb*=tc;\nfloat wt=1.-smoothstep(.04,.26,vWy-(${WATER.toFixed(2)}));diffuseColor.rgb*=1.-.58*wt;`).replace('#include <roughnessmap_fragment>','#include <roughnessmap_fragment>\nroughnessFactor=mix(roughnessFactor,.45,wt);');};m.customProgramCacheKey=()=>'tas'+inst;return m;};
 // алыста пиксельден жіңішкеріп жыпылықтамасын: лента қашықтыққа қарай сәл жалпаяды; желмен t бойынша тербеледі
-function blades(m,uT,amp,far=0){m.onBeforeCompile=s=>{s.uniforms.uT=uT;s.uniforms.uFar=uFar;s.uniforms.uWind=U.uWind;s.uniforms.uNg=U.uN;s.vertexShader='uniform float uT,uFar,uWind;attribute vec2 off;\n'+s.vertexShader.replace('#include <begin_vertex>',`#include <begin_vertex>
+function blades(m,uT,amp,far=0){m.customProgramCacheKey=()=>'shop'+far;m.onBeforeCompile=s=>{s.uniforms.uT=uT;s.uniforms.uFar=uFar;s.uniforms.uWind=U.uWind;s.uniforms.uNg=U.uN;s.vertexShader='uniform float uT,uFar,uWind;attribute vec2 off;\n'+s.vertexShader.replace('#include <begin_vertex>',`#include <begin_vertex>
    vec3 ip=(modelMatrix*vec4(instanceMatrix[3].xyz,1.)).xyz;float dc=length(ip-cameraPosition);transformed.xz+=off*max(0.,dc*.00030/max(length(off),.0005)-1.)*min(1.,40./max(dc,1.));${far?`transformed*=1.-smoothstep(uFar*.6,uFar,dc);`:''}
    float hh=position.y*position.y;transformed.x+=uWind*hh*${amp.toFixed(3)}*(sin(uT*1.5+ip.x*.35+ip.z*.22)+.45*sin(uT*3.6+ip.x*1.3+position.x*9.));transformed.z+=uWind*hh*${(amp*.35).toFixed(3)}*sin(uT*2.1+ip.z*.9);`);
   // нормалі жоғары қарайды: артқы беті қарайып, ала-құла болмасын
-  s.fragmentShader='uniform float uNg;\n'+s.fragmentShader.replace('#include <lights_fragment_begin>',THREE.ShaderChunk.lights_fragment_begin.replace('getDirectionalLightInfo( directionalLight, directLight );','getDirectionalLightInfo( directionalLight, directLight );directLight.color*=mix(vec3(1.),vec3(.16,.30,.17),uNg);')).replace('#include <normal_fragment_begin>','float faceDirection=1.;vec3 normal=normalize(vNormal);vec3 nonPerturbedNormal=normal;');};return m;}
+  s.fragmentShader='uniform float uNg;\n'+s.fragmentShader.replace('#include <lights_fragment_begin>',THREE.ShaderChunk.lights_fragment_begin.replace('getDirectionalLightInfo( directionalLight, directLight );','getDirectionalLightInfo( directionalLight, directLight );directLight.color*=mix(vec3(1.),vec3(.24,.24,.20),uNg);')).replace('#include <normal_fragment_begin>','float faceDirection=1.;vec3 normal=normalize(vNormal);vec3 nonPerturbedNormal=normal;').replace('#include <opaque_fragment>',AUTUMN(far?'.88':'.45')+'\n#include <opaque_fragment>');};return m;}
 const withOff=(g)=>{const P=g.attributes.position,o=new Float32Array(P.count*2);for(let i=0;i<P.count;i+=2){const x=(P.getX(i+1)-P.getX(i))/2,z=(P.getZ(i+1)-P.getZ(i))/2;o.set([-x,-z,x,z],i*2);}g.setAttribute('off',new THREE.BufferAttribute(o,2));return g;};
 const upN=g=>{const N=g.attributes.normal;for(let i=0;i<N.count;i++){const x=N.getX(i)*.5,z=N.getZ(i)*.5,l=Math.hypot(x,1,z);N.setXYZ(i,x/l,1/l,z/l);}return g;};
 
@@ -55,7 +55,7 @@ export function makeJaga(scene,{riverX,pathX,height,fbm,yurts=[]},rocks){
   // шөп: жіңішке қылтанақтан тұратын шоқтар, 14 м бөліктерге бөлінген (алысы салынбайды)
   const tuft=sd=>upN(withOff(strands(15,(i,a,b,c)=>{const an=i*2.4+sd,r=.085*Math.sqrt(i/15)+.01;return {p:[C(an)*r,-.02,S(an)*r],d:[C(an)*(.12+.34*a),1,S(an)*(.12+.34*a)],l:.55+.45*c,g:.10+.16*b,w:.0042,curl:.10};},'#ffffff',3)));
   const gt=[tuft(0),tuft(5),tuft(11)];for(const g of gt){const P=g.attributes.position,c=g.attributes.color;for(let i=0;i<P.count;i++){const k=.42+.75*clamp(P.getY(i)/.8);c.setXYZ(i,c.getX(i)*k,c.getY(i)*k,c.getZ(i)*k);}}
-  const gm=blades(mat('hair','#fff',{k:2}).clone(),uT,.20,78),CH=new Map(),A=new THREE.Color('#686b3a'),B=new THREE.Color('#a08a50');let n=0;
+  const gm=blades(mat('hair','#fff',{k:2}).clone(),uT,.20,78),CH=new Map(),A=new THREE.Color('#7a6838'),B=new THREE.Color('#a08a50');let n=0;
   for(let i=0;i<150000&&n<52000;i++){const x=-52+rnd(i+.11)*112,z=26-rnd(i+.37)*136,p=Math.abs(x-pathX(z)),r=Math.abs(x-riverX(z));if(p<3.7||r<10.6)continue;
     const cl2=fbm(x*.55,z*.55,2),big=fbm(x*.11,z*.11,2);if(rnd(i+.71)>ease((cl2-.36)/.26)*(.35+1.1*big)*(r<12?.5:1)*(p<4.6?.45:1))continue;if(yurts.some(h=>Math.abs(h.x-x)<3&&Math.abs(h.z-z)<3&&Math.hypot(h.x-x,h.z-z)<2.72*h.s))continue;
     const k=Math.floor(x/14)+','+Math.floor(z/14);if(!CH.has(k))CH.set(k,[[],[],[]]);const mid=x>pathX(z)&&x<riverX(z),s=(.30+.42*rnd(i+.29)**1.6+.22*(cl2-.4))*(mid?.62:1);CH.get(k)[i%3].push({x,z,y:height(x,z)-.02,sx:.8+.5*rnd(i+.21),sy:s,sz:.8+.5*rnd(i+.61),ry:rnd(i+.51)*6.3,rx:(rnd(i+.13)-.5)*.2,c:q.copy(A).lerp(B,clamp(rnd(i+.83)*.6+big*.6)).multiplyScalar(.75+.5*rnd(i+.97)).clone()});n++;}

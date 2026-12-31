@@ -23,6 +23,8 @@ export const U={uT:{value:-1e3},uN:{value:0},uHC:{value:c3(.215,.205,.255)},uK:{
  uL:{value:0}};
 const M1=U.uMoon.value.clone(),M2=new THREE.Vector3(-.352,.196,-.915).normalize();
 export function moment(t){U.uCalm.value=calm(t);U.uBeam.value=beam(t);U.uWind.value=1-.9*calm(t);U.uGl.value=t<CUT?.72:.12;U.uMoon.value.copy(t<CUT?M1:M2);U.uD.value=dawn(t);SL.x=line(t);SL.y=.7+Math.max(0,SL.x)*.38;SL.z=t>=59.5?1:0;}   // 27-секундтан кейін түн ортасы: ай өзен үстіне ауысқан
+// күзгі шөп: түсі жарықтың реңіне қарамай, тәулік бойы бірдей сары-қоңыр (k — қаншалықты)
+export const AUTUMN=k=>`{float gL=dot(outgoingLight,vec3(.30,.56,.14));outgoingLight=mix(outgoingLight,gL*vec3(2.12,1.18,.44),${k});}`;
 export const NOISE=`
  float h1(vec2 p){vec3 q=fract(vec3(p.xyx)*.1031);q+=dot(q,q.yzx+33.33);return fract((q.x+q.y)*q.z);}
  float vn(vec2 p){vec2 i=floor(p),f=fract(p);f=f*f*(3.-2.*f);return mix(mix(h1(i),h1(i+vec2(1,0)),f.x),mix(h1(i+vec2(0,1)),h1(i+vec2(1,1)),f.x),f.y);}
@@ -60,7 +62,7 @@ export function insideMat(){const m=new THREE.ShaderMaterial({uniforms:{uT:{valu
    gl_Position=projectionMatrix*viewMatrix*w;}`,
   fragmentShader:`uniform float uT,uTn,uI,uN;uniform vec3 uHC;varying vec3 vP,vC;varying vec4 vL;`+NOISE+FLAME+ON+`
    void main(){vec3 d=normalize(vP-vC);float a=max(dot(d.xz,d.xz),1e-4),b=dot(vP.xz,d.xz),c=dot(vP.xz,vP.xz)-6.4,t=(-b+sqrt(max(b*b-a*c,0.)))/a;vec3 h=vP+d*t,al;
-    if(h.y<.1&&d.y<-.001){t=(.1-vP.y)/d.y;h=vP+d*t;float r=length(h.xz);al=mix(vec3(.34,.10,.06),vec3(.42,.27,.13),step(.5,fract(r*2.6)))*(r<.62?.35:1.);}
+    if(h.y<.1&&d.y<-.001){t=(.1-vP.y)/d.y;h=vP+d*t;float r=length(h.xz);al=mix(vec3(.088,.044,.032),vec3(.106,.056,.038),smoothstep(.40,.60,abs(fract(r*1.15)-.5)*2.))*(r<.62?.45:1.);}
     else{float u=atan(h.x,-h.z)/6.2832,p=u*40.,q=h.y*2.,l=min(abs(fract(p+q)-.5),abs(fract(p-q)-.5));al=vec3(.78,.62,.43);
      if(h.y<1.72){float s=smoothstep(.05,.13,l);al*=mix(.30,1.,s);if(abs(u)<.075&&h.y>.55&&h.y<1.45){vec2 z=vec2(u/.075,(h.y-1.)/.45);float e=max(abs(z.x),abs(z.y)),m=abs(z.x)+abs(z.y);al=e>.86?vec3(.62,.42,.18):(abs(m-.62)<.09?vec3(.62,.42,.18):vec3(.38,.055,.04));}}
      else al*=.45+.4*smoothstep(.1,.3,abs(fract(u*76.)-.5));}

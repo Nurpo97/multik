@@ -48,8 +48,8 @@ export function makeSu(scene,{riverX,height,sky,HAZE,HC,rocks}){
     float st=smoothstep(.30,.75,texture2D(uW,vec2(q.x*.33,(q.y-uT*${FLOW.toFixed(2)})*.035)).b*2.-1.+.35*a.z)*exp(-dist*.018);col+=vec3(.10,.085,.075)*st*.16*uK;
     float ed=smoothstep(.0,.02,dep)*(1.-smoothstep(.03,.10,dep+.05*b.z+.02*sin(uT*1.1+q.y*.7)))*exp(-dist*.03);col=mix(col,vec3(.36,.31,.28)*uK,ed*.45);al=max(al,ed*.45);
     al*=smoothstep(0.,.03,dep);
-    float fg=1.-exp(-pow(dist*.0038,2.));col=mix(col,uFog,fg);{vec3 vW=w;${HAZE}col=mix(col,${HC},hz*.45);col=mix(col,uFog*1.12,smoothstep(170.,360.,dist));}
-    gl_FragColor=vec4(col,al*(1.-smoothstep(215.,330.,dist)));
+    float fg=1.-exp(-pow(dist*.0038,2.));col=mix(col,uFog,fg);{vec3 vW=w;${HAZE}col=mix(col,${HC},hz*.45);col=mix(col,uFog*1.12,.75*smoothstep(170.,400.,dist));col=mix(uHC*1.05,col,smoothstep(-320.,-215.,w.z));}
+    gl_FragColor=vec4(col,al*smoothstep(-352.,-285.,w.z));
     #include <tonemapping_fragment>
     #include <colorspace_fragment>
    }`});
@@ -63,7 +63,7 @@ export function makeSu(scene,{riverX,height,sky,HAZE,HC,rocks}){
     float ring=exp(-pow(max(d-R*.98,0.)/.17,2.))*(p.y<0.?1.:.75);
     float wk=0.;if(p.y>0.){float e=abs(p.x)-R*.82-.10*p.y;wk=exp(-pow(e/(.09+.05*p.y),2.))*exp(-p.y/(R*2.2+.5))+.5*exp(-pow(p.x/(R*.7),2.))*exp(-p.y/(R*1.6+.3));}
     float k=max(ring*(.55+.6*nn),wk*smoothstep(.42,.72,nn)*1.1),dist=length(w-cameraPosition);
-    gl_FragColor=vec4(vec3(.60,.53,.49)*uK,clamp(k,0.,1.)*.88*(1.-smoothstep(60.,130.,dist)));
+    gl_FragColor=vec4(vec3(.60,.53,.49)*uK,clamp(k,0.,1.)*.88*(1.-smoothstep(60.,130.,dist))*(1.-.65*smoothstep(8.,26.,cameraPosition.y)));
     #include <tonemapping_fragment>
     #include <colorspace_fragment>
    }`}),rocks.length),M=new THREE.Matrix4(),rr=new Float32Array(rocks.length);

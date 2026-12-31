@@ -19,8 +19,8 @@ function yesugei(){const g=new THREE.Group(),b=grp(g),Lf=.16,cl=mat('cloth','#4d
   const arm=[];for(const s of [-1,1]){const a=grp(b,s*.285,1.36,0);a.rotation.z=s*.13;add(a,ball(.108),cl,0,0,0);add(a,cap(.088,.24),cl,s*.02,-.17,0);const f=grp(a,s*.03,-.34,0);f.rotation.x=.22;add(f,cap(.074,.2),cl,0,-.13,0);add(f,cyl(.078,.084,.08,14),tr,0,-.26,0);add(f,ball(.052,10,8),sk,0,-.325,0).scale.set(.85,1.25,1);arm.push(a);}
   // қылыш: қайқы қын
   add(b,ring(.95,.022,8,24,.86),lea,-.36,1.80,.05,0,PI/2,PI*1.36).scale.set(1,1,1.5);
-  furRing(b,.185,1700,.055,'#57473a',0,1.475,0,.05,.13);
-  const h=grp(b,0,1.70,0);add(h,ball(.145,20,16),sk).scale.set(.93,1.06,1);furRing(h,.155,1300,.040,'#57432f',0,.105,0,0,.09);add(h,new THREE.ConeGeometry(.16,.27,24),mat('cloth','#8a3f38',{lift:Lf}),0,.28);add(h,ball(.024,8,6),ir,0,.42);hood(h,'#8a3f38','#57432f',Lf);
+  furRing(b,.190,3000,.017,'#4a3a2d',0,1.468,0,.05,.12);
+  const h=grp(b,0,1.70,0);add(h,ball(.145,20,16),sk).scale.set(.93,1.06,1);furRing(h,.158,2600,.013,'#4a3827',0,.105,0,0,.085);add(h,new THREE.ConeGeometry(.16,.27,24),mat('cloth','#8a3f38',{lift:Lf}),0,.28);add(h,ball(.024,8,6),ir,0,.42);hood(h,'#7a4f30','#4a3827',Lf);
   const legs=[-1,1].map(s=>{const l=grp(g,s*.135,0,0);add(l,cap(.082,.22),lea,0,.22,0);add(l,cap(.062,.16),lea,0,.062,-.07,PI/2).scale.set(1.05,1,.8);return l;});
   // k: 0..1 — бір баяу қадам (оң аяқ, сосын сол аяқ)
   g.userData.pose=(k,t)=>{const D=.78,a=clamp(k/.62),c=clamp((k-.42)/.58),e=x=>x*x*(3-2*x),r=e(a),l=e(c);legs[1].position.z=-D*r;legs[1].position.y=.10*S(PI*a);legs[1].rotation.x=-.25*S(PI*a);legs[0].position.z=-D*l;legs[0].position.y=.08*S(PI*c);legs[0].rotation.x=.35*S(PI*c);
@@ -68,7 +68,7 @@ export function makeBirth(scene,lite){const G=new THREE.Group();scene.add(G);
   const fm=new THREE.ShaderMaterial({transparent:true,depthWrite:false,side:THREE.DoubleSide,uniforms:{uT:uB.uT,uK:U.uBeam,uD:U.uD,uM:{value:0},uC:{value:CROWN}},vertexShader:'attribute vec3 a;varying vec3 w,q;void main(){w=position;q=a;gl_Position=projectionMatrix*viewMatrix*vec4(position,1.);}',
     fragmentShader:`uniform float uT,uK,uM,uD;uniform vec3 uC;varying vec3 w,q;${NOISE}void main(){vec2 p=w.xz*vec2(.085,.040)+vec2(uT*.030+q.z*3.7,uT*.045-q.z*1.9);float n=fb(p+fb(p*1.7+3.)*.9),d=length(w-cameraPosition);
       float o=smoothstep(.34,.72,n)*smoothstep(0.,.75,q.x)*smoothstep(0.,.45,q.y)*(1.-.13*q.z)*uM*smoothstep(3.,14.,d)*(1.-smoothstep(130.,215.,d));float g=uK*exp(-length(w.xz-uC.xz)/38.);
-      gl_FragColor=vec4(mix(vec3(.070,.098,.165),vec3(.36,.345,.36),uD)+vec3(1.,.55,.20)*.30*g,o*mix(.20,.25,uD));${TM}}`});
+      gl_FragColor=vec4(mix(vec3(.070,.098,.165),vec3(.36,.345,.36),uD)+vec3(1.,.55,.20)*.30*g,o*mix(.20,.115,uD)*smoothstep(-214.,-160.,w.z));${TM}}`});
   const fog=new THREE.Mesh(fg,fm);fog.frustumCulled=false;fog.renderOrder=4;lite.add(fog);
 
   const box3=new THREE.Vector3(),DOOR=new THREE.Vector3(...[local(.35,5.35)].map(([x,z])=>[x,BIG.y+1.5,z])[0]),TOP=CROWN.clone().add(new THREE.Vector3(3.5,13,5));
