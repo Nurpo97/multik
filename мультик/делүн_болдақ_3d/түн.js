@@ -1,7 +1,14 @@
 // ТҮН: ымырттан түнге ауысудың ортақ сандары, жалын мен киіздің ішкі жарығының шейдерлері. Бәрі тек t-ге тәуелді.
 import * as THREE from 'three';
 import {ease,clamp} from '../../lib/mult.js';
-import {CUT,calm,beam} from './жол.js';
+import {CUT,calm,beam,dawn,line} from './жол.js';
+// күн жарығының төменгі шегі: барлық қалыпты материалға ортақ (x — биіктік, y — жұмсақтығы, z — қосулы ма)
+export const SL={x:0,y:1,z:0};
+for(const k of ['standard','physical'])THREE.ShaderLib[k].uniforms.uSL={value:SL};
+// шет тегістегенде түс үшбұрыштың сыртына шығып, жалған жарқыл бермесін: түс тек үшбұрыштың ішінен алынады
+for(const k of ['color_pars_vertex','color_pars_fragment'])THREE.ShaderChunk[k]=THREE.ShaderChunk[k].replace(/varying/g,'centroid varying');
+THREE.ShaderChunk.lights_pars_begin='uniform vec3 uSL;\n'+THREE.ShaderChunk.lights_pars_begin;
+THREE.ShaderChunk.lights_fragment_begin=THREE.ShaderChunk.lights_fragment_begin.replace('getDirectionalLightInfo( directionalLight, directLight );','getDirectionalLightInfo( directionalLight, directLight );if(UNROLLED_LOOP_INDEX==0)directLight.color*=mix(1.,smoothstep(uSL.x-uSL.y,uSL.x+uSL.y,cameraPosition.y-dot(vViewPosition,viewMatrix[1].xyz)),uSL.z);');
 export const NIGHT0=4,NIGHT=4,LIT0=5.2,LIT=6.2;                              // түн 4-8 секундта түседі; үйлер 5,2-ден бастап бірінен соң бірі жанады
 export const night=t=>ease(clamp((t-NIGHT0)/NIGHT));
 export const flick=(t,p=0)=>1+.09*Math.sin(t*11.3+p)+.06*Math.sin(t*17.9+1+p*2)+.05*Math.sin(t*5.3+p*3);
@@ -9,9 +16,13 @@ const c3=(...a)=>new THREE.Color(...a);
 // uT — түн сахнасының уақыты, uN — 0 ымырт … 1 түн, uHC — алыстағы тұман түсі, uK — өзі жарық шығармайтын көбік, түтіннің жарықтығы
 export const U={uT:{value:-1e3},uN:{value:0},uHC:{value:c3(.215,.205,.255)},uK:{value:c3(1,1,1)},uMoon:{value:new THREE.Vector3(-.735,.196,-.675).normalize()},
  // uCalm — бәрі тынған сәт, uBeam — алтын сәуленің күші, uWind — желдің күші, uGl — жоғарыдан қарағанда ай жарығының өзенге шашырауы
- uCalm:{value:0},uBeam:{value:0},uWind:{value:1},uFi:{value:Array.from({length:9},()=>new THREE.Vector3(0,-99,0))},uGl:{value:.85}};
+ uCalm:{value:0},uBeam:{value:0},uWind:{value:1},uFi:{value:Array.from({length:9},()=>new THREE.Vector3(0,-99,0))},uGl:{value:.85},
+ // uD — таң (0 түн … 1 таң)
+ uD:{value:0},
+ // uL — үйлер мен оттың түнгі жарығы: таңда аспаннан кешірек, біртіндеп бәсеңдейді
+ uL:{value:0}};
 const M1=U.uMoon.value.clone(),M2=new THREE.Vector3(-.352,.196,-.915).normalize();
-export function moment(t){U.uCalm.value=calm(t);U.uBeam.value=beam(t);U.uWind.value=1-.9*calm(t);U.uGl.value=t<CUT?.72:.12;U.uMoon.value.copy(t<CUT?M1:M2);}   // 27-секундтан кейін түн ортасы: ай өзен үстіне ауысқан
+export function moment(t){U.uCalm.value=calm(t);U.uBeam.value=beam(t);U.uWind.value=1-.9*calm(t);U.uGl.value=t<CUT?.72:.12;U.uMoon.value.copy(t<CUT?M1:M2);U.uD.value=dawn(t);SL.x=line(t);SL.y=.7+Math.max(0,SL.x)*.38;SL.z=t>=59.5?1:0;}   // 27-секундтан кейін түн ортасы: ай өзен үстіне ауысқан
 export const NOISE=`
  float h1(vec2 p){vec3 q=fract(vec3(p.xyx)*.1031);q+=dot(q,q.yzx+33.33);return fract((q.x+q.y)*q.z);}
  float vn(vec2 p){vec2 i=floor(p),f=fract(p);f=f*f*(3.-2.*f);return mix(mix(h1(i),h1(i+vec2(1,0)),f.x),mix(h1(i+vec2(0,1)),h1(i+vec2(1,1)),f.x),f.y);}
@@ -34,7 +45,7 @@ export function translucent(m,kind){const uAL={value:new THREE.Vector4(4.1,.80,.
     float y=vU.y*1.75,u=vU.x*17.;g*=1.-.55*(1.-smoothstep(.0,.10,y-.12-.62*smoothstep(.45,.62,vn(vec2(u*.55,1.5)))));`,             // төменде сандық пен жүктің көлеңкесі
   roof:`float a=vU.x*76.,w=fwidth(a),l=abs(fract(a)-.5);g=1.-.62*(1.-smoothstep(.07,.24+w,l))*(1.-smoothstep(.35,.9,w));g*=.82+.30*smoothstep(0.,.6,vU.y)-.25*smoothstep(.8,1.,vU.y);`,
   far:`g=.74+.18*smoothstep(.0,.8,vU.y);`}[kind];
-  m.onBeforeCompile=s=>{s.uniforms.uTn=U.uT;s.uniforms.uAL=uAL;s.uniforms.uN=U.uN;s.vertexShader=ATTR+'varying vec4 vL;varying vec2 vU;\n'+s.vertexShader.replace('#include <begin_vertex>','#include <begin_vertex>\nvL=AL;vU=uv;');
+  m.onBeforeCompile=s=>{s.uniforms.uTn=U.uT;s.uniforms.uAL=uAL;s.uniforms.uN=U.uL;s.vertexShader=ATTR+'varying vec4 vL;varying vec2 vU;\n'+s.vertexShader.replace('#include <begin_vertex>','#include <begin_vertex>\nvL=AL;vU=uv;');
    s.fragmentShader='uniform float uTn,uN;varying vec4 vL;varying vec2 vU;\n'+NOISE+ON+s.fragmentShader.replace('#include <emissivemap_fragment>',`#include <emissivemap_fragment>
     {float g=1.;${body}g*=.42+.72*pow(abs(dot(normalize(vNormal),normalize(vViewPosition))),1.3);totalEmissiveRadiance+=min(vec3(1.05),mix(vec3(1.,.31,.056),vec3(1.,.45,.13),vL.w)*diffuseColor.rgb*onL(vL,uTn)*vL.y*g*uN*1.45);}`);};
   m.customProgramCacheKey=()=>'kiiz'+kind;return m;}
@@ -64,3 +75,10 @@ export function insideMat(){const m=new THREE.ShaderMaterial({uniforms:{uT:{valu
     #include <tonemapping_fragment>
     #include <colorspace_fragment>
    }`});m.userData={kind:'glow',tu:0,tint:1};return m;}
+
+// жиек жарығы: pos жақтан түскен жарық заттың шетін ғана алтындайды (нағыз жарық көзі қосылмайды)
+export function rimmed(src,{pos,k,col,far=20,amb=.1,gain=1,smooth=false}){const m=src.clone(),o=src.onBeforeCompile,key=src.customProgramCacheKey();m.userData=src.userData;m.onBeforeCompile=(s,r)=>{o.call(m,s,r);Object.assign(s.uniforms,{uRp:{value:pos},uRk:k,uRc:{value:new THREE.Vector3(...col).multiplyScalar(gain)}});
+  s.vertexShader='varying vec3 vRw,vRn;\n'+s.vertexShader.replace('#include <begin_vertex>','#include <begin_vertex>\nvRw=(modelMatrix*vec4(position,1.)).xyz;vRn=mat3(modelMatrix)*normal;');
+  if(smooth)s.fragmentShader=s.fragmentShader.replace('#include <normal_fragment_begin>','#include <normal_fragment_begin>\nnormal=normalize(vNormal);');   // жүн дененің бетімен бірдей көлеңкеленеді
+  s.fragmentShader='uniform vec3 uRp,uRc;uniform float uRk;varying vec3 vRw,vRn;\n'+s.fragmentShader.replace('#include <emissivemap_fragment>',`#include <emissivemap_fragment>\n{vec3 d=uRp-vRw,N=normalize(vRn);float l=length(d),e=1.-abs(dot(N,normalize(cameraPosition-vRw)));totalEmissiveRadiance+=uRc*uRk*(diffuseColor.rgb+.06)*max(dot(N,d/l)+.15,0.)*(${amb.toFixed(2)}+2.2*e*e*e)*exp(-l/${far.toFixed(1)});}`);};
+  m.customProgramCacheKey=()=>key+'rim'+amb+'_'+far+smooth;return m;}

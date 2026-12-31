@@ -16,7 +16,7 @@ function waves(){const N=256,h=new Float32Array(N*N),W=[];for(let i=0;i<46;i++){
 
 const RX='float rX(float z){return 25.+7.*sin(z*.021+.4)+3.*sin(z*.047);}\n';     // дала.js-тегі riverX-пен бірдей
 export function makeSu(scene,{riverX,height,sky,HAZE,HC,rocks}){
-  const RT=new THREE.WebGLRenderTarget(960,540,{type:THREE.HalfFloatType,samples:4}),N=waves(),W=36,nx=48,nz=480;
+  const RT=new THREE.WebGLRenderTarget(960,540,{type:THREE.HalfFloatType,samples:0}),N=waves(),W=36,nx=48,nz=480;
   const g=new THREE.PlaneGeometry(W,480,nx,nz);g.rotateX(-PI/2);const P=g.attributes.position,dp=new Float32Array(P.count);
   for(let i=0;i<P.count;i++){const z=P.getZ(i)-180,x=P.getX(i)+riverX(z);P.setXYZ(i,x,WATER,z);dp[i]=WATER-height(x,z);}g.setAttribute('dp',new THREE.BufferAttribute(dp,1));g.computeBoundingSphere();
   const u={uT:{value:0},tR:{value:RT.texture},uW:{value:N},uRes:{value:new THREE.Vector2(1920,1080)},uSun:sky.uSun,uFog:sky.uFog,uHC:U.uHC,uK:U.uK,uN:U.uN,uMoon:U.uMoon,uGl:U.uGl,uFi:U.uFi,uBm:U.uBeam,uBC:{value:new THREE.Vector3(BIG.x,BIG.y,BIG.z)}};

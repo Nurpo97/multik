@@ -35,7 +35,7 @@ export function yurt(p,{open=true,glow=null,light=false,white=false}={}){ // R=2
     L.push([R*1.076,-.075]);if(C(a)<.9)L.push([R*1.07,-.19],[R*1.056,-.31]);tube(p,L.map(([r,y])=>[S(a)*r,H+y,C(a)*r]),.02,rp,light?16:44,light?5:8);}
   // есік: арт жағында (+Z)
   for(const x of [-.6,.6])add(p,box(.16,1.66,.2),red,x,.82,R+.03);add(p,box(1.36,.16,.2),red,0,1.58,R+.03);add(p,box(1.36,.12,.26),mat('wood',W2),0,.05,R+.05);
-  if(open==='ajar'){add(p,box(1.06,1.42,.1),gm,0,.8,R+.0).userData.glow=1;for(const s of [-1,1])add(p,box(.515,1.42,.06),doorM(),s*(.53-.2575*C(.42)),.8,R+.07+.2575*S(.42),0,s*.42);}
+  if(open==='ajar'){add(p,box(1.06,1.42,.1),gm,0,.8,R+.0).userData.glow=1;for(const s of [-1,1])add(p,box(.515,1.42,.06),doorM(),s*(.53-.2575*C(1.05)),.8,R+.07+.2575*S(1.05),0,s*1.05);}
   else if(open){add(p,box(1.06,1.42,.1),gm,0,.8,R+.0).userData.glow=1;for(const s of [-1,1])add(p,box(.5,1.42,.06),doorM(),s*.84,.8,R+.24,0,s*-.95);}
   else for(const s of [-1,1])add(p,box(.515,1.42,.07),doorM(),s*.262,.8,R+.07);
   const f=grp(p,0,1.70,R+.25);f.rotation.x=-.35;add(f,box(1.4,.5,.05),felt);add(f,box(1.4,.13,.06),mat('band','#e8d8c8',{u:5}),0,-.19,.002);for(const x of [-.55,.55])add(f,ball(.03,8,6),mat('metal','#a8813f'),x,.17,.04);
@@ -84,8 +84,10 @@ export function horse(col,mane,{light=false,lift:Lf=0,tint=false}={}){const g=ne
 // жүн жиек: шеңбер бойымен қысқа талшық
 export const furRing=(p,r,n,l,c,x,y,z,rx=0,th=.05)=>{const o=new THREE.Mesh(strands(n,(i,a,q,v)=>{const w=i/n*PI*2,e=q*PI*2,k=C(e);return {p:[S(w)*(r+k*th*.5),S(e)*th*.5,C(w)*(r+k*th*.5)],d:[S(w)*(.5+k)+(a-.5)*.7,S(e)*.9+(v-.5)*.6,C(w)*(.5+k)+(q-.5)*.7],l:l*(.6+.7*v),g:.25,w:.007};},c,2),mat('hair','#fff'));o.position.set(x,y,z);o.rotation.x=rx;o.castShadow=true;p.add(o);add(p,ring(r,th*.62,8,24),mat('wool',c),x,y,z,PI/2+rx);};
 // құлақшын: бөріктің желке мен құлақ жабуы, төменгі шеті жүн жағаға қосылады; беті ғана (−Z) ашық
-export function hood(h,hat,fur,Lf){const A=1.98;add(h,new THREE.LatheGeometry([[.150,.15],[.170,.08],[.180,.0],[.183,-.08],[.196,-.16],[.225,-.225]].map(a=>new THREE.Vector2(...a)),30,-A,A*2),mat('cloth',hat,{lift:Lf,side:1}));
-  const o=new THREE.Mesh(strands(1100,(i,a,q,v)=>{const w=(a*2-1)*A,y=-.135-.085*q,r=.19+.03*q;return {p:[S(w)*r,y,C(w)*r],d:[S(w)*.9+(v-.5)*.5,-.55,C(w)*.9+(v-.5)*.3],l:.028+.018*v,g:.3,w:.007};},fur,2),mat('hair','#fff'));o.castShadow=true;h.add(o);}
+export function hood(h,hat,fur,Lf){const A=2.02,P=[[.150,.13],[.176,.07],[.196,.0],[.216,-.07],[.248,-.14],[.292,-.205],[.335,-.262]],R=y=>{let i=1;while(i<P.length-1&&P[i][1]>y)i++;const [r0,y0]=P[i-1],[r1,y1]=P[i],k=Math.max(0,Math.min(1,(y0-y)/(y0-y1)));return r0+(r1-r0)*k;};
+  add(h,new THREE.LatheGeometry(P.map(a=>new THREE.Vector2(...a)),34,-A,A*2),mat('wool',fur,{lift:Lf*.6,side:1}));
+  // желкесі бөріктің жиегінен жүн жағаға дейін түгел қалың қысқа жүн: арасында мойын да, жалаң мата да көрінбейді
+  const o=new THREE.Mesh(strands(9000,(i,a,q,v)=>{const w=(a*2-1)*A,y=.09-.35*q,r=R(y);return {p:[S(w)*r,y,C(w)*r],d:[S(w)*.55+(v-.5)*.4,-.95,C(w)*.55+(v-.5)*.3],l:.022+.014*v,g:.2,w:.0065};},'#'+new THREE.Color(fur).multiplyScalar(.42).getHexString(),2),mat('hair','#fff'));o.castShadow=true;h.add(o);}
 function rider(robe,hat,o={}){const Lf=o.lift||.16,g=horse(o.h||'#9a6a48',o.m||'#1c1411',{lift:Lf}),b=g.userData.b,r=grp(b,0,.42,.04),go=g.userData.go,cl=mat('cloth',robe,{lift:Lf}),lea=mat('leather','#80502f',{lift:Lf}),sk=mat('skin','#cf9468',{lift:Lf}),tr=mat('band','#f2e6da',{lift:Lf*.6,u:2}),ir=mat('metal','#b08a4c');
   add(r,new THREE.LatheGeometry([[.0,-.02],[.29,-.02],[.275,.1],[.225,.2],[.235,.32],[.245,.46],[.2,.57],[.09,.63],[0,.63]].map(a=>new THREE.Vector2(...a)),24),clothL(robe,Lf)).scale.set(1.06,1,.82);
   add(r,box(.075,.46,.02),tr,.045,.42,-.193,-.05,0,.42);                                                     // шапанның өңірі

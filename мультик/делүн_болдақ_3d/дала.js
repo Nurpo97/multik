@@ -28,8 +28,12 @@ export function pose(s,side=0){const z=-s,e=.5,dx=(pathX(z-e)-pathX(z+e))/(2*e),
 
 // алыс пен тау етегіне жеңіл тұман: биік жер мен жақын жерге тимейді
 const HAZE=`float hz=smoothstep(105.,330.,length(vW-vec3(0.,0.,-20.)))*(.30+.70*exp(-max(vW.y+1.,0.)*.055));`,HC='uHC';
-const hazy=(m,vs='',fs='',pars='')=>{m.onBeforeCompile=h=>{Object.assign(h.uniforms,m.userData.u||{},{uHC:TU.uHC});h.vertexShader=('varying vec3 vW;\n'+h.vertexShader).replace('#include <begin_vertex>','#include <begin_vertex>\nvW=(modelMatrix*vec4(position,1.)).xyz;'+vs);
-  h.fragmentShader=('varying vec3 vW;uniform vec3 uHC;\n'+pars+h.fragmentShader).replace('#include <opaque_fragment>',HAZE+`outgoingLight=mix(outgoingLight,${HC},hz*.56);\n#include <opaque_fragment>`);if(fs)h.fragmentShader=fs(h.fragmentShader);};return m;};
+const hazy=(m,vs='',fs='',pars='')=>{m.onBeforeCompile=h=>{Object.assign(h.uniforms,m.userData.u||{},{uHC:TU.uHC});h.vertexShader=('centroid varying vec3 vW;\n'+h.vertexShader).replace('#include <begin_vertex>','#include <begin_vertex>\nvW=(modelMatrix*vec4(position,1.)).xyz;'+vs);
+  h.fragmentShader=('centroid varying vec3 vW;uniform vec3 uHC;\n'+pars+h.fragmentShader).replace('#include <opaque_fragment>',HAZE+`{vec3 hC=uHC;float gl=0.;
+#if NUM_DIR_LIGHTS>0
+ gl=uSL.z*smoothstep(uSL.x-uSL.y,uSL.x+uSL.y,vW.y)*max(dot(normal,directionalLights[0].direction)+.12,0.);hC+=directionalLights[0].color*gl*vec3(.30,.27,.26);
+#endif
+outgoingLight=mix(outgoingLight,hC,hz*.56);}\n#include <opaque_fragment>`);if(fs)h.fragmentShader=fs(h.fragmentShader);};return m;};
 // торды ортасында жиі (1 м), шетке қарай сирек қылып, көкжиекке дейін созу
 const axis=(a,b,far,n)=>{const L=[];for(let i=n;i>0;i--)L.push(a-(far)*(i/n)**2.4-i);for(let i=a;i<=b;i++)L.push(i);for(let i=1;i<=n;i++)L.push(b+far*(i/n)**2.4+i);return L;};
 function ground(){
@@ -57,13 +61,13 @@ function ground(){
    // ылғал құм батқан күннен қызармайды: қара қоңыр-сұр
    .replace('#include <opaque_fragment>',`{float sw=vA*mix(.42,.93,1.-smoothstep(.10,.55,wy+(nz-.32)*.35));outgoingLight=mix(outgoingLight,dot(outgoingLight,vec3(.34,.50,.16))*vec3(1.27,.99,.79),sw);}\n#include <opaque_fragment>`),
    // доңғалақ ізі: ескі екі із, оған қоса арба өткен жерде жаңа, терең із
-   `uniform sampler2D uD;uniform float uBack;varying float vA;
+   `uniform sampler2D uD;uniform float uBack;centroid varying float vA;
    float pX(float z){return 5.*sin(z*.022)+2.*sin(z*.051+1.);}
    float ruts(vec3 w,float n){float e=abs(w.x-pX(w.z)),j=(n-.3)*.35,o=1.-smoothstep(.10,.42,abs(e-3.3+.10*sin(w.z*.31))+j);o=max(o*.42,.32*(1.-smoothstep(.06,.30,abs(e-2.35+.28*sin(w.z*.17+1.))+j)));
     float f=(1.-smoothstep(.10,.16,abs(e-3.3)+j*.12))*smoothstep(0.,.35,w.z-uBack)*(.80+.20*sin(w.z*30.));return max(o,f*1.25);}
    float berm(vec3 w){float e=abs(abs(w.x-pX(w.z))-3.3);return smoothstep(.20,.30,e)*(1.-smoothstep(.30,.50,e))*(.35+.65*smoothstep(0.,.35,w.z-uBack));}
   `);
-  const o0=m.onBeforeCompile;m.onBeforeCompile=h=>{o0(h);h.vertexShader='attribute float aw;varying float vA;\n'+h.vertexShader;};
+  const o0=m.onBeforeCompile;m.onBeforeCompile=h=>{o0(h);h.vertexShader='attribute float aw;centroid varying float vA;\n'+h.vertexShader;};
   const o=new THREE.Mesh(g,m);o.renderOrder=1;o.receiveShadow=true;o.userData.u=m.userData.u;return o;}   // ең соңынан салынады: үй жапқан жерді бекер есептемейді
 
 function mountains(){

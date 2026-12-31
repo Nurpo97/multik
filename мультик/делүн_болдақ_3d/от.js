@@ -27,7 +27,7 @@ export function makeSparks(scene,L,PN=16){const N=L.length*PN,A=new Float32Array
 export function makePools(parent,L,height){const S=10,pos=[],uv=[],a=[],ix=[];L.forEach(o=>{const b0=pos.length/3;for(let j=0;j<=S;j++)for(let i=0;i<=S;i++){const u=i/S*2-1,v=j/S*2-1,x=o.x+u*o.r,z=o.z+v*o.r;pos.push(x,height(x,z)+.05,z);uv.push(u,v);a.push(o.b,o.k,o.ph,o.l?1:0);}
     for(let j=0;j<S;j++)for(let i=0;i<S;i++){const p=b0+j*(S+1)+i;ix.push(p,p+S+1,p+1,p+1,p+S+1,p+S+2);}});
   const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.Float32BufferAttribute(pos,3));g.setAttribute('uv',new THREE.Float32BufferAttribute(uv,2));g.setAttribute('a',new THREE.Float32BufferAttribute(a,4));g.setIndex(ix);
-  const m=new THREE.ShaderMaterial({transparent:true,depthWrite:false,blending:THREE.AdditiveBlending,polygonOffset:true,polygonOffsetFactor:-3,polygonOffsetUnits:-6,uniforms:{uT:U.uT,uN:U.uN,uCalm:U.uCalm,uS:{value:tex('soil').map}},
+  const m=new THREE.ShaderMaterial({transparent:true,depthWrite:false,blending:THREE.AdditiveBlending,polygonOffset:true,polygonOffsetFactor:-3,polygonOffsetUnits:-6,uniforms:{uT:U.uT,uN:U.uL,uCalm:U.uCalm,uS:{value:tex('soil').map}},
    vertexShader:'attribute vec4 a;varying vec2 u;varying vec4 q;varying vec3 w;void main(){u=uv;q=a;w=position;gl_Position=projectionMatrix*viewMatrix*vec4(position,1.);}',
    fragmentShader:`uniform float uT,uN,uCalm;uniform sampler2D uS;varying vec2 u;varying vec4 q;varying vec3 w;void main(){float r=length(u),f=pow(max(1.-r,0.),2.)*(.55+.9/(1.+r*r*22.));float fl=1.+.09*sin(uT*11.3+q.z*6.3)+.07*sin(uT*7.7+q.z*17.);
     vec3 s=texture2D(uS,vec2(w.x,-w.z)/4.6).rgb;gl_FragColor=vec4(s*vec3(1.,.53,.17)*2.1,f*q.y*fl*smoothstep(q.x,q.x+.9,uT)*mix(.18,1.,uN)*(1.-.35*uCalm));${TM}}`});

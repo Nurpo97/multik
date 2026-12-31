@@ -4,9 +4,9 @@
 <script type="importmap">{"imports":{"three":"../node_modules/three/build/three.module.min.js","three/addons/":"../node_modules/three/examples/jsm/"}}</script><body><script type="module">
 // Делүн-Болдақ, Онон жағасы, ≈1162 жыл. Бөліктері: дала, арба, камера, жарық. Бәрі тек t-ге тәуелді.
 import * as THREE from 'three';import {start} from '../lib/mult.js';
-import {makeDala} from './делүн_болдақ_3d/дала.js';import {makeArba} from './делүн_болдақ_3d/арба.js';import {makeCamera} from './делүн_болдақ_3d/камера.js';import {makeLight,sky} from './делүн_болдақ_3d/жарық.js';
+import {makeDala} from './делүн_болдақ_3d/дала.js';import {makeArba} from './делүн_болдақ_3d/арба.js';import {makeCamera} from './делүн_болдақ_3d/камера.js';import {makeBloom} from './делүн_болдақ_3d/жарқыл.js';import {makeLight,sky} from './делүн_болдақ_3d/жарық.js';
 const DUR=20,R=new THREE.WebGLRenderer({antialias:true,preserveDrawingBuffer:true});R.setPixelRatio(1);R.setSize(1920,1080,false);R.shadowMap.enabled=true;R.shadowMap.type=THREE.PCFSoftShadowMap;R.toneMapping=THREE.ACESFilmicToneMapping;R.toneMappingExposure=1.15;document.body.append(R.domElement);
-const S=new THREE.Scene(),light=makeLight(S),dala=makeDala(S,sky),arba=makeArba(S),kam=makeCamera(DUR);
-window.SHOTS=[0];
-start({dur:DUR,fps:25,draw(t){dala.update(t);arba.update(t);light.update(t,arba.at(t));kam.update(t);dala.mirror(R,S,kam.cam);R.render(S,kam.cam);}});
+const S=new THREE.Scene(),light=makeLight(S),dala=makeDala(S,sky),arba=makeArba(S),kam=makeCamera(DUR),bloom=makeBloom();
+window.SHOTS=[0];window.R0=R;
+start({dur:DUR,fps:25,draw(t){dala.update(t);arba.update(t);light.update(t,arba.at(t));kam.update(t);dala.mirror(R,S,kam.cam);bloom.render(R,S,kam.cam,1,t);}});
 </script>
