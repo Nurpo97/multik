@@ -9,5 +9,5 @@ export const GRADE=`
   L=dot(c,vec3(.30,.59,.11));vec3 s=c*c*(3.-2.*c);c=mix(c,s,.26*smoothstep(.10,.45,L));         // контраст көлеңкені жұтпайды
   c+=vec3(-.010,.002,.017)*(1.-smoothstep(.02,.42,L));c*=mix(vec3(1.),vec3(1.05,1.005,.925),smoothstep(.30,.90,L));
   vec2 q=(v-.5)*vec2(1.12,1.);c*=1.-.30*smoothstep(.36,.86,length(q));
-  float g=gh(vec3(px,floor(t*25.+.5)))+gh(vec3(px+37.,floor(t*25.+.5)+9.))-1.;c+=g*.020*(1.-.6*smoothstep(.5,1.,L));
+  float g=gh(vec3(px,floor(t*25.+.5)))+gh(vec3(px+37.,floor(t*25.+.5)+9.))-1.;c+=g*.010*(1.-.6*smoothstep(.5,1.,L));
   return clamp(c,0.,1.);}`;

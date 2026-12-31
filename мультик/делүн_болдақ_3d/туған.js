@@ -40,15 +40,15 @@ export function makeBirth(scene,lite){const G=new THREE.Group();scene.add(G);
   const ropes=mat('rope','#a58a62'),tie=add(G,cyl(.012,.012,1,6),ropes),q0=new THREE.Vector3(),q1=new THREE.Vector3(),up=new THREE.Vector3(0,1,0);
 
   // сәуле: көз сәулесі бойымен жинақталған жұмсақ жарық бағаны. Ортасы ашық алтын, шеті еріп кетеді, ішінде тұман жолақтары жоғары жүреді
-  const uB={uT:{value:0},uK:U.uBeam,uH:{value:0}},cones=[(()=>{const h=84,g=new THREE.CylinderGeometry(24,2.2,h,64,24,true);g.translate(0,h/2-.3,0);const m=new THREE.ShaderMaterial({transparent:true,depthWrite:false,blending:THREE.AdditiveBlending,uniforms:{...uB,uC:{value:CROWN}},
+  const uB={uT:{value:0},uK:U.uBeam,uH:{value:0},uL:{value:1}},cones=[(()=>{const h=84,g=new THREE.CylinderGeometry(24,2.2,h,64,24,true);g.translate(0,h/2-.3,0);const m=new THREE.ShaderMaterial({transparent:true,depthWrite:false,blending:THREE.AdditiveBlending,uniforms:{...uB,uC:{value:CROWN}},
     vertexShader:'varying vec3 w;void main(){w=(modelMatrix*vec4(position,1.)).xyz;gl_Position=projectionMatrix*viewMatrix*vec4(w,1.);}',
-    fragmentShader:`uniform float uT,uK,uH;uniform vec3 uC;varying vec3 w;${NOISE}
-     void main(){vec3 d=normalize(w-cameraPosition),o=cameraPosition-uC;float a=max(dot(d.xz,d.xz),1e-4),t0=-dot(o.xz,d.xz)/a;vec3 q=o+d*t0;float sd=(q.x*d.z-q.z*d.x)/sqrt(a),y=q.y,W=.50+.088*max(y,0.),s=sd/W;
+    fragmentShader:`uniform float uT,uK,uH,uL;uniform vec3 uC;varying vec3 w;${NOISE}
+     void main(){vec3 d=normalize(w-cameraPosition),o=cameraPosition-uC;float a=max(dot(d.xz,d.xz),1e-4),t0=-dot(o.xz,d.xz)/a;vec3 q=o+d*t0;float sd=(q.x*d.z-q.z*d.x)/sqrt(a),y=q.y,W=.50+.088*max(y,0.)*mix(1.,.62,step(1.5,uL)),s=sd/W;
       float core=exp(-s*s*2.6),halo=exp(-s*s*.62),edge=exp(-pow(abs(s)*.52,2.)*1.2);
       // үш тереңдіктегі тұман: бәрі баяу жоғары жылжиды, бүйірге сәл бұралады
       float m=0.;for(int i=0;i<3;i++){float f=float(i),k=s*(1.+.16*f)+.35*sin(y*.22-uT*.35+f*2.1);vec2 p=vec2(k*1.15+f*5.3,y*(.34-.05*f)/(1.+.02*max(y,0.))-uT*(.42+.13*f));m+=fb(p+vec2(fb(p*1.6+f)*.9,0.));}
       m/=3.;float mist=smoothstep(.26,.70,m),thin=smoothstep(.38,.62,fb(vec2(s*3.6+2.,y*.16-uT*.30)));
-      float e=exp(-max(y,0.)/23.)*pow(max(1.-y/80.,0.),1.2)*smoothstep(-.35,.5,y)*(1.-smoothstep(uH-15.,uH,y));
+      float e=exp(-max(y,0.)/(23.*uL))*pow(max(1.-y/(80.*uL),0.),1.2)*smoothstep(-.35,.5,y)*(1.-smoothstep(uH-15.,uH,y));
       vec3 c=vec3(1.,.55,.10)*core*(.10+.46*mist+.14*thin)+vec3(1.,.45,.09)*halo*(.03+.30*mist)*smoothstep(-.2,3.,y)+vec3(1.,.40,.09)*edge*.035;
       c+=vec3(1.,.56,.16)*.34*exp(-dot(vec2(sd,y*.8),vec2(sd,y*.8))*2.4);      // шаңырақтың аузындағы жарқыл
       gl_FragColor=vec4(c*e*uK*.74,1.);${TM}}`});
@@ -72,7 +72,7 @@ export function makeBirth(scene,lite){const G=new THREE.Group();scene.add(G);
   const fog=new THREE.Mesh(fg,fm);fog.frustumCulled=false;fog.renderOrder=4;lite.add(fog);
 
   const box3=new THREE.Vector3(),DOOR=new THREE.Vector3(...[local(.35,5.35)].map(([x,z])=>[x,BIG.y+1.5,z])[0]),TOP=CROWN.clone().add(new THREE.Vector3(3.5,13,5));
-  return {G,hs,Y,cones,update(t,arba){G.visible=true;const b=beam(t),h=rise(t),D=dawn(t),g=glow(t)*(1-.75*fade(t)),f=flick(t,4);uB.uT.value=t;uB.uH.value=lerp(4,96,h);RK.value=t<CUT2?(.45+.9*g)*f*(1-.3*calm(t))*(1-.85*D):0;fm.uniforms.uM.value=mist(t);fog.visible=mist(t)>0;cones.forEach(o=>o.visible=b>0);dust.visible=b>0;
+  return {G,hs,Y,cones,ray(L){uB.uL.value=L;if(L>1)uB.uH.value=96*L;cones[0].scale.set(L>1?1.5:1,L>1?4:1,L>1?1.5:1);},update(t,arba){G.visible=true;const b=beam(t),h=rise(t),D=dawn(t),g=glow(t)*(1-.75*fade(t)),f=flick(t,4);uB.uT.value=t;uB.uH.value=lerp(4,96,h);RK.value=t<CUT2?(.45+.9*g)*f*(1-.3*calm(t))*(1-.85*D):0;fm.uniforms.uM.value=mist(t);fog.visible=mist(t)>0;cones.forEach(o=>o.visible=b>0);dust.visible=b>0;
     al.set(3.2,(.33+.62*g)*lerp(1,f,.5),.6,2.0);gm.roof.copy(al);gm.roof.y*=.8;gm.roof.w=2.7;gm.uniforms.uT.value=t;gm.uniforms.uI.value=(.75+2.6*g)*f*(1-.3*calm(t));H.updateMatrixWorld(true);gm.uniforms.uYI.value.copy(H.matrixWorld).invert();
     Y.position.y=height(yx,yz)+.01;Y.userData.pose(step(t),t);const k=look(t);
     hs.forEach((h,i)=>{const kk=clamp(k*1.25-.08*i),e=kk*kk*(3-2*kk);h.o.userData.up=lerp(h.low+.05*S(t*.7+h.ph)*(1-calm(t)),.16,e);h.o.userData.yaw=h.yaw*e;h.o.userData.go(0,h.ph,t,0);});
