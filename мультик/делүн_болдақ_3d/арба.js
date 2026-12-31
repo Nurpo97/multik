@@ -17,7 +17,7 @@ const RED='#93594c',W1='#b0977c',W2='#94806a',W3='#7d6b59';
 const wrap=(r,t,seg,gap=.29)=>{const g=new THREE.TorusGeometry(r,t,6,seg,PI*2-2*gap);g.rotateZ(PI/2+gap);return g;};
 
 export const WR=1.15;                                                   // доңғалақ радиусы
-function wheel(p,x,z){const w=grp(p,x,WR,z),md=mat('mud','#b8a48c');add(w,ring(WR-.09,.09,10,44),md,0,0,0,0,PI/2,0);add(w,cyl(.2,.2,.5,16),mat('pole',W3),0,0,0,0,0,PI/2);for(const s of [-.2,.2])add(w,ring(.2,.018,6,20),mat('metal','#6d675f'),s,0,0,0,PI/2);
+export function wheel(p,x,z){const w=grp(p,x,WR,z),md=mat('mud','#b8a48c');add(w,ring(WR-.09,.09,10,44),md,0,0,0,0,PI/2,0);add(w,cyl(.2,.2,.5,16),mat('pole',W3),0,0,0,0,0,PI/2);for(const s of [-.2,.2])add(w,ring(.2,.018,6,20),mat('metal','#6d675f'),s,0,0,0,PI/2);
   for(let i=0;i<10;i++){const a=i/10*PI*2;add(w,box(.07,WR-.2,.09),i%2?md:mat('pole',W1),0,C(a)*(WR/2),S(a)*(WR/2),a);}return w;}
 // киіз үй: open — есігі ашық, ішінен от жарығы көрінеді; жабық болса, екі жармасы орнында
 export function yurt(p,{open=true,glow=null,light=false,white=false}={}){ // R=2.7 м; light: инстанс үшін жеңілірек
@@ -44,7 +44,7 @@ export function yurt(p,{open=true,glow=null,light=false,white=false}={}){ // R=2
 const wallM=()=>mat('wall','#eee5d0',{tint:1,u:4}),roofM=()=>mat('roof','#ece2cb',{tint:1,side:1,u:4}),bandM=()=>mat('band','#f2e6da',{u:34}),doorM=()=>mat('door','#f0e4d8');
 
 function eye(p,x,y,z,r=.022){add(p,ball(r,8,6),mat('horn','#15100d',{bump:0}),x,y,z);}
-function ox(col,i0){const L0=.20,g=new THREE.Group(),m=mat('hide',col,{lift:L0}),d=mat('hide','#6a5748',{lift:L0}),lt=mat('hide','#b99f80',{lift:L0}),hf=mat('horn','#4a4038',{lift:L0}),b=grp(g,0,1.02,0);
+export function ox(col,i0){const L0=.20,g=new THREE.Group(),m=mat('hide',col,{lift:L0}),d=mat('hide','#6a5748',{lift:L0}),lt=mat('hide','#b99f80',{lift:L0}),hf=mat('horn','#4a4038',{lift:L0}),b=grp(g,0,1.02,0);
   const z3=(z,y,a,c)=>[[0,y,z],a,c];
   add(b,loft([z3(1.0,.12,.05,.08),z3(.93,.10,.22,.24),z3(.72,.06,.38,.38),z3(.35,.0,.44,.43),z3(-.05,-.02,.46,.46),z3(-.35,.05,.42,.49),z3(-.58,.12,.35,.45),z3(-.8,.08,.26,.36),z3(-1.0,.06,.14,.2)],24),m);
   const n=grp(b,0,.12,-.85);add(n,loft([z3(.25,-.02,.26,.36),z3(.0,-.05,.23,.33),z3(-.25,-.05,.185,.25),z3(-.5,-.02,.13,.17)],18),m);const h=grp(n,0,-.02,-.48);
@@ -83,13 +83,13 @@ export function horse(col,mane,{light=false,lift:Lf=0,tint=false}={}){const g=ne
   g.userData={b,h,up:0,yaw:0,go:(s,ph,t,m=1)=>{const w=s*3.9+ph,D=g.userData;[0,PI,PI*1.5,PI*.5].forEach((o,i)=>{L[i][0].rotation.x=S(w+o)*.42*m;L[i][1].rotation.x=-Math.max(0,C(w+o))*.7*m;});b.position.y=1.02+S(w*2)*.022*m;n.rotation.set(S(w*2+.7)*.06*m+D.up,D.yaw*.55,0,'YXZ');h.rotation.set(D.up<0?-D.up*.18:0,D.yaw*.45,0);tail.rotation.z=S(t*2.1+ph)*.2;}};return g;}
 // жүн жиек: шеңбер бойымен қысқа талшық
 export const furRing=(p,r,n,l,c,x,y,z,rx=0,th=.05)=>{const o=new THREE.Mesh(strands(n,(i,a,q,v)=>{const w=i/n*PI*2,e=q*PI*2,k=C(e);return {p:[S(w)*(r+k*th*.5),S(e)*th*.5,C(w)*(r+k*th*.5)],d:[S(w)*(.5+k)+(a-.5)*.7,S(e)*.9+(v-.5)*.6,C(w)*(.5+k)+(q-.5)*.7],l:l*(.6+.7*v),g:.25,w:.007};},c,2),mat('hair','#fff'));o.position.set(x,y,z);o.rotation.x=rx;o.castShadow=true;p.add(o);add(p,ring(r,th*.62,8,24),mat('wool',c),x,y,z,PI/2+rx);};
-// құлақшын: тегіс иленген тері. Желке мен құлақты жауып, жағаға тиеді; шеті анық, қысқа жүнмен жиектелген; беті ғана (−Z) ашық
-export function hood(h,skin,fur,Lf){const A=2.02,P=[[.156,.12],[.171,.06],[.177,-.01],[.183,-.08],[.200,-.145],[.232,-.198],[.258,-.226]],V=P.map(a=>new THREE.Vector2(...a)),m=mat('leather',skin,{lift:Lf*.6,side:1}).clone();m.side=THREE.DoubleSide;
+// құлақшын: тегіс иленген тері, желкесі басқа сай дөңгелек (цилиндр емес), мойында сәл тартылады. Желке мен құлақты жауып, жағаға тиеді; шеті анық, қысқа жүнмен жиектелген; беті ғана (−Z) ашық
+export function hood(h,skin,fur,Lf){const A=2.02,P=[[.152,.13],[.184,.075],[.201,.015],[.201,-.035],[.184,-.09],[.156,-.135],[.146,-.165],[.176,-.198],[.236,-.228]],V=P.map(a=>new THREE.Vector2(...a)),m=mat('leather',skin,{lift:Lf*.6,side:1}).clone();m.side=THREE.DoubleSide;
   add(h,new THREE.LatheGeometry(new THREE.SplineCurve(V).getPoints(24),40,-A,A*2),m);
   const dk=mat('leather','#3a2417',{lift:Lf*.4}),at=(w,r)=>[S(w)*r,C(w)*r];for(const w of [-.95,0,.95])for(let i=1;i<P.length;i++){const [x,z]=at(w,P[i-1][0]+.002),[u,v]=at(w,P[i][0]+.002);rope(h,[x,P[i-1][1],z],[u,P[i][1],v],.0045,dk);}   // тігісі
-  const e=add(h,ring(.258,.017,10,56,A*2),mat('wool',fur),0,-.226,0);e.rotation.set(PI/2,0,PI/2-A);
-  const o=new THREE.Mesh(strands(2400,(i,a,q,v)=>{const w=(a*2-1)*A,f=q*PI*2,k=C(f);return {p:[S(w)*(.258+k*.015),-.226+S(f)*.015,C(w)*(.258+k*.015)],d:[S(w)*k,S(f),C(w)*k],l:.009+.006*v,g:.1,w:.005};},fur,2),mat('hair','#fff'));o.castShadow=true;h.add(o);}
-function rider(robe,hat,o={}){const Lf=o.lift||.16,g=horse(o.h||'#9a6a48',o.m||'#1c1411',{lift:Lf}),b=g.userData.b,r=grp(b,0,.42,.04),go=g.userData.go,cl=mat('cloth',robe,{lift:Lf}),lea=mat('leather','#80502f',{lift:Lf}),sk=mat('skin','#cf9468',{lift:Lf}),tr=mat('band','#f2e6da',{lift:Lf*.6,u:2}),ir=mat('metal','#b08a4c');
+  const e=add(h,ring(.250,.015,10,56,A*2),mat('wool',fur),0,-.228,0);e.rotation.set(PI/2,0,PI/2-A);
+  const o=new THREE.Mesh(strands(2400,(i,a,q,v)=>{const w=(a*2-1)*A,f=q*PI*2,k=C(f);return {p:[S(w)*(.250+k*.013),-.228+S(f)*.013,C(w)*(.250+k*.013)],d:[S(w)*k,S(f),C(w)*k],l:.009+.006*v,g:.1,w:.005};},fur,2),mat('hair','#fff'));o.castShadow=true;h.add(o);}
+export function rider(robe,hat,o={}){const Lf=o.lift||.16,g=horse(o.h||'#9a6a48',o.m||'#1c1411',{lift:Lf}),b=g.userData.b,r=grp(b,0,.42,.04),go=g.userData.go,cl=mat('cloth',robe,{lift:Lf}),lea=mat('leather','#80502f',{lift:Lf}),sk=mat('skin','#cf9468',{lift:Lf}),tr=mat('band','#f2e6da',{lift:Lf*.6,u:2}),ir=mat('metal','#b08a4c');
   add(r,new THREE.LatheGeometry([[.0,-.02],[.29,-.02],[.275,.1],[.225,.2],[.235,.32],[.245,.46],[.2,.57],[.09,.63],[0,.63]].map(a=>new THREE.Vector2(...a)),24),clothL(robe,Lf)).scale.set(1.06,1,.82);
   add(r,box(.075,.46,.02),tr,.045,.42,-.193,-.05,0,.42);                                                     // шапанның өңірі
   add(r,ring(.228,.034,8,28),lea,0,.2,0,PI/2).scale.set(1.06,.85,1.3);add(r,box(.085,.075,.025),ir,0,.2,-.225);for(let i=0;i<8;i++){const a=(i+.5)/8*PI*2;add(r,ball(.016,8,6),ir,S(a)*.275,.2,C(a)*.215);}
@@ -100,7 +100,7 @@ function rider(robe,hat,o={}){const Lf=o.lift||.16,g=horse(o.h||'#9a6a48',o.m||'
     add(r,ball(.1),cl,s*.215,.5,-.0);if(s===o.torch)continue;add(r,cap(.082,.3),cl,s*.26,.36,-.14,.75,0,s*.25);add(r,cap(.066,.22),cl,s*.2,.21,-.33,1.35,0,-s*.35);add(r,cyl(.074,.07,.075,14),tr,s*.158,.225,-.445,1.35,0,-s*.35);add(r,ball(.052,10,8),sk,s*.125,.235,-.52);}
   furRing(r,.125,900,.05,o.f||'#b39a7a',0,.63,-.005,.12,.085);
   const h=grp(r,0,.78,0);add(h,ball(.145,20,16),sk).scale.set(.93,1.06,1);add(h,ball(.024,8,8),sk,0,-.02,-.148).scale.set(.9,1.3,1);for(const s of [-1,1]){eye(h,s*.05,.018,-.129,.0135);add(h,box(.046,.010,.012),mat('hair','#17110e'),s*.05,.05,-.134,0,0,-s*.12);add(h,ball(.03,8,6),sk,s*.134,-.01,.005);}for(const s of [-1,1])add(h,cap(.006,.028),mat('hair','#3a2a20'),s*.02,-.058,-.139,0,0,PI/2+s*.3);add(h,cap(.005,.03),mat('skin','#a8604c'),0,-.078,-.132,0,0,PI/2);
-  furRing(h,.156,1500,.020,o.f2||'#80634a',0,.112,0,0,.082);add(h,new THREE.ConeGeometry(.158,.3,20),mat('cloth',hat,{lift:Lf}),0,.30);add(h,ball(.022,8,6),ir,0,.46);hood(h,'#6b4730','#4a3625',Lf);
+  furRing(h,.156,1500,.020,o.f2||'#80634a',0,.112,0,0,.082);add(h,new THREE.ConeGeometry(.158,.3,20),mat('cloth',hat,{lift:Lf}),0,.30);add(h,ball(.022,8,6),ir,0,.46);hood(h,'#54301f','#4a3625',Lf);
   const br=new THREE.Mesh(strands(46,(i,a,q,v)=>({p:[(a-.5)*.05,-.04,.14],d:[(a-.5)*.03,-1,.12],l:.42+.06*q,g:.02,w:.007,curl:.05}),'#3a2b22',5),mat('hair','#fff'));br.castShadow=true;h.add(br);
   if(o.spear){const p=grp(r,.34,.2,-.3);add(p,cyl(.018,.018,2.9,8),mat('pole',W1),0,.75);add(p,new THREE.ConeGeometry(.045,.26,8),mat('metal','#aeb6bd'),0,2.32).scale.z=.4;const f=grp(p,0,2.0,0),k=new THREE.Mesh(strands(120,(i,a,q,v)=>({p:[S(i)*.03,0,C(i)*.03],d:[S(i)*.35,-.6,C(i)*.35],l:.34+.14*v,g:.35,w:.006}),'#2a1e18'),mat('hair','#fff'));k.castShadow=true;f.add(k);g.userData.f=f;}
   else{add(r,ring(.42,.018,8,24,PI*1.05),mat('pole',W2),-.05,.32,.26,0,PI*.5,-.5);}

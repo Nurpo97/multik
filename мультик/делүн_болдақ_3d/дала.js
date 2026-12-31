@@ -28,8 +28,9 @@ export function pose(s,side=0){const z=-s,e=.5,dx=(pathX(z-e)-pathX(z+e))/(2*e),
 
 // алыс пен тау етегіне жеңіл тұман: биік жер мен жақын жерге тимейді
 const HAZE=`float hz=smoothstep(105.,330.,length(vW-vec3(0.,0.,-20.)))*(.30+.70*exp(-max(vW.y+1.,0.)*.055));`,HC='uHC';
-const hazy=(m,vs='',fs='',pars='')=>{m.onBeforeCompile=h=>{Object.assign(h.uniforms,m.userData.u||{},{uHC:TU.uHC});h.vertexShader=('centroid varying vec3 vW;\n'+h.vertexShader).replace('#include <begin_vertex>','#include <begin_vertex>\nvW=(modelMatrix*vec4(position,1.)).xyz;'+vs);
-  h.fragmentShader=('centroid varying vec3 vW;uniform vec3 uHC;\n'+pars+h.fragmentShader).replace('#include <opaque_fragment>',HAZE+`{vec3 hC=uHC;float gl=0.;
+const hazy=(m,vs='',fs='',pars='')=>{m.onBeforeCompile=h=>{Object.assign(h.uniforms,m.userData.u||{},{uHC:TU.uHC,uSnow:TU.uSnow});h.vertexShader=('centroid varying vec3 vW;\n'+h.vertexShader).replace('#include <begin_vertex>','#include <begin_vertex>\nvW=(modelMatrix*vec4(position,1.)).xyz;'+vs);
+  h.fragmentShader=('centroid varying vec3 vW;uniform vec3 uHC;uniform float uSnow;\n'+pars+h.fragmentShader).replace('#include <color_fragment>',`#include <color_fragment>
+ float sn=0.;if(uSnow>0.){float q0=.5+.25*sin(vW.x*.9+1.7*sin(vW.z*.43))+.25*sin(vW.z*1.3+2.1*sin(vW.x*.37));sn=uSnow*smoothstep(${(WATER+.12).toFixed(2)},${(WATER+.6).toFixed(2)},vW.y)*mix(.80,1.,smoothstep(.15,.5,q0));diffuseColor.rgb=mix(diffuseColor.rgb,vec3(.80,.84,.92),sn);}`).replace('#include <opaque_fragment>',HAZE+`{vec3 hC=uHC;float gl=0.;
 #if NUM_DIR_LIGHTS>0
  gl=uSL.z*smoothstep(uSL.x-uSL.y,uSL.x+uSL.y,vW.y)*max(dot(normal,directionalLights[0].direction)+.12,0.);hC+=directionalLights[0].color*gl*vec3(.30,.27,.26);
 #endif
@@ -60,7 +61,7 @@ function ground(){
    .replace('#include <lights_fragment_begin>',THREE.ShaderChunk.lights_fragment_begin.replace(/getShadow\( directionalShadowMap[^;]*?\) : 1\.0;/,s=>'mix('+s.slice(0,-7)+',1.,smoothstep(-.02,.0,-wy)) : 1.0;'))
    // ылғал құм батқан күннен қызармайды: қара қоңыр-сұр
    .replace('#include <opaque_fragment>',`{float sw=sA*mix(.42,.93,1.-smoothstep(.10,.55,wy+(nz-.32)*.35));outgoingLight=mix(outgoingLight,dot(outgoingLight,vec3(.34,.50,.16))*vec3(1.27,.99,.79),sw);outgoingLight=mix(outgoingLight,uHC*1.05,smoothstep(.02,.30,-wy)*smoothstep(110.,230.,dst));}\n#include <opaque_fragment>`)
-   .replace('float hz=smoothstep(105.',AUTUMN('(1.-sA)*(1.-.55*tr)*.88')+'float hz=smoothstep(105.'),
+   .replace('float hz=smoothstep(105.',AUTUMN('(1.-sA)*(1.-.55*tr)*.88*(1.-sn)')+'float hz=smoothstep(105.'),
    // доңғалақ ізі: ескі екі із, оған қоса арба өткен жерде жаңа, терең із
    `uniform sampler2D uD;uniform float uBack;centroid varying float vA;
    float pX(float z){return 5.*sin(z*.022)+2.*sin(z*.051+1.);}
@@ -91,8 +92,8 @@ export const rockAt=i=>{const z=15-rnd(i+40)*130,sd=rnd(i+9)>.4?1:-1;return {x:s
 export const TREES=64,ROCKS=70;
 function trees(yurts=[]){ // балқарағай
   const G=new THREE.Group(),tr=mat('bark','#8a6a52'),lf=['#4c6449','#5b6e46','#7d7440'].map(c=>{const m=mat('needle',c).clone(),o=m.onBeforeCompile,k=m.customProgramCacheKey();   // сәуле шыққанда шыршаның шеті алтындайды
-    m.onBeforeCompile=(s,r)=>{o&&o.call(m,s,r);s.uniforms.uBm=TU.uBeam;s.uniforms.uBC={value:new THREE.Vector3(BIG.x,BIG.y+9,BIG.z)};s.vertexShader='varying vec3 vBw,vBn;\n'+s.vertexShader.replace('#include <begin_vertex>','#include <begin_vertex>\nvBw=(modelMatrix*vec4(position,1.)).xyz;vBn=normalize(mat3(modelMatrix)*normal);');
-      s.fragmentShader='uniform float uBm;uniform vec3 uBC;varying vec3 vBw,vBn;\n'+s.fragmentShader.replace('#include <emissivemap_fragment>','#include <emissivemap_fragment>\n{vec3 d=uBC-vBw;float l=length(d),nv=1.-abs(dot(normalize(vBn),normalize(cameraPosition-vBw)));totalEmissiveRadiance+=vec3(1.,.56,.14)*uBm*max(dot(normalize(vBn),d/l),0.)*(.12+1.1*nv*nv)*(.55+.9*diffuseColor.g/.15)*exp(-l/26.)*.55;}');};m.customProgramCacheKey=()=>k+'beam';return m;});
+    m.onBeforeCompile=(s,r)=>{o&&o.call(m,s,r);s.uniforms.uBm=TU.uBeam;s.uniforms.uSnow=TU.uSnow;s.uniforms.uBC={value:new THREE.Vector3(BIG.x,BIG.y+9,BIG.z)};s.vertexShader='varying vec3 vBw,vBn;\n'+s.vertexShader.replace('#include <begin_vertex>','#include <begin_vertex>\nvBw=(modelMatrix*vec4(position,1.)).xyz;vBn=normalize(mat3(modelMatrix)*normal);');
+      s.fragmentShader='uniform float uBm,uSnow;uniform vec3 uBC;varying vec3 vBw,vBn;\n'+s.fragmentShader.replace('#include <color_fragment>','#include <color_fragment>\ndiffuseColor.rgb=mix(diffuseColor.rgb,vec3(.78,.83,.92),uSnow*.85*smoothstep(.05,.75,normalize(vBn).y+.22*sin(vBw.x*3.1+2.*sin(vBw.y*2.7))*sin(vBw.z*2.9+1.7*sin(vBw.x*3.7))+.10*sin(vBw.x*17.+vBw.z*13.)));').replace('#include <emissivemap_fragment>','#include <emissivemap_fragment>\n{vec3 d=uBC-vBw;float l=length(d),nv=1.-abs(dot(normalize(vBn),normalize(cameraPosition-vBw)));totalEmissiveRadiance+=vec3(1.,.56,.14)*uBm*max(dot(normalize(vBn),d/l),0.)*(.12+1.1*nv*nv)*(.55+.9*diffuseColor.g/.15)*exp(-l/26.)*.55;}');};m.customProgramCacheKey=()=>k+'beam';return m;});
   for(let i=0;i<TREES;i++){const {x,z}=treeAt(i);if(yurts.some(h=>Math.hypot(h.x-x,h.z-z)-2.75*h.s<4))continue;const y=height(x,z),s=.8+rnd(i+7)*.9,T=new THREE.Group();T.position.set(x,y-.1,z);T.scale.setScalar(s);T.rotation.y=i;
     const a=new THREE.Mesh(fit(new THREE.CylinderGeometry(.1,.2,2.2,9),tr),tr);a.position.y=1;T.add(a);
     for(let k=0;k<4;k++){const c=new THREE.Mesh(fit(new THREE.ConeGeometry(1.55-k*.34,1.9,11),lf[i%3]),lf[i%3]);c.position.y=2+k*1.15;c.rotation.y=k;c.castShadow=true;T.add(c);}G.add(T);}

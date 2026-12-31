@@ -1,0 +1,27 @@
+<!doctype html><html lang="kk"><meta charset="utf-8"><title>Шыңғысхан. 1-бөлім</title><link rel="stylesheet" href="../lib/base.css"><style>
+*{margin:0}html,body{background:#000;overflow:hidden}body{position:relative;width:1920px;height:1080px;transform:none!important}canvas{position:absolute;inset:0;width:1920px;height:1080px}
+#logo{top:40px!important;right:44px!important;width:130px!important;height:130px!important;border-radius:22px!important}
+#s{position:absolute;left:50%;bottom:56px;transform:translateX(-50%);width:max-content;max-width:1360px;text-align:center;font:700 50px/1.24 M,Montserrat,sans-serif;color:#fff;text-shadow:0 2px 5px rgba(0,0,0,.95),0 0 22px rgba(0,0,0,.75);text-wrap:balance;z-index:6}
+#v{position:absolute;left:0;right:0;bottom:0;height:260px;background:linear-gradient(transparent,rgba(4,6,12,.55));z-index:5}
+.lb{position:absolute;transform:translate(-50%,-100%);font:700 40px/1 M,Montserrat,sans-serif;color:#fff;text-shadow:0 2px 5px #000,0 0 14px rgba(0,0,0,.9);white-space:nowrap;z-index:4}
+#end{position:absolute;inset:0;z-index:4;display:none}#end h1{position:absolute;left:110px;top:215px;font:900 96px/1.05 M,Montserrat,sans-serif;color:#fff;text-shadow:0 4px 18px rgba(0,0,0,.7)}
+#btn{position:absolute;left:112px;top:352px;background:#e11d1d;color:#fff;font:800 50px/1 M,Montserrat,sans-serif;padding:28px 48px 30px 40px;border-radius:18px;box-shadow:0 10px 30px rgba(0,0,0,.45);display:flex;gap:22px;align-items:center}#btn i{border:19px solid transparent;border-left:30px solid #fff;border-right:0}
+</style><script type="importmap">{"imports":{"three":"../node_modules/three/build/three.module.min.js","three/addons/":"../node_modules/three/examples/jsm/"}}</script><body><div id="v"></div><div id="s"></div><div id="end"><h1>Жалғасы бар…</h1><div id="btn"><i></i>Тіркелу</div></div><script type="module">
+// 1-серия, 3D нұсқа. ?ауыл — туған түннің дайын ауылы (кіріспе, туған түн, таң), әйтпесе бос даладағы ерте замандар. Бәрі тек t-ге тәуелді.
+import * as THREE from 'three';import {start,ease,clamp,lerp} from '../lib/mult.js';
+import {makeBloom} from './делүн_болдақ_3d/жарқыл.js';
+const TL=await (await fetch('шыңғысхан_1_3d/timeline.json')).json(),$=q=>document.querySelector(q);
+const R=new THREE.WebGLRenderer({antialias:false,preserveDrawingBuffer:true});R.setPixelRatio(1);R.setSize(1920,1080,false);R.shadowMap.enabled=true;R.shadowMap.type=THREE.PCFSoftShadowMap;R.toneMapping=THREE.ACESFilmicToneMapping;R.toneMappingExposure=1.15;document.body.prepend(R.domElement);
+const S=new THREE.Scene(),bloom=makeBloom(),AUL=decodeURI(location.search).includes('ауыл'),cam=new THREE.PerspectiveCamera(40,16/9,.1,1500);
+const sub=T=>{const s=TL.subs.find(s=>T>=s[0]&&T<s[1]);$('#s').textContent=s?s[2]:'';};
+let F;
+if(AUL){const {makeDala}=await import('./делүн_болдақ_3d/дала.js'),{makeArba}=await import('./делүн_болдақ_3d/арба.js'),{makeAul,plan}=await import('./делүн_болдақ_3d/ауыл.js'),{makeCamera}=await import('./делүн_болдақ_3d/камера_ауыл.js'),{makeBirth}=await import('./делүн_болдақ_3d/туған.js'),{makeWolf}=await import('./делүн_болдақ_3d/бөрі.js'),{BIG,ss}=await import('./делүн_болдақ_3d/жол.js'),{makeLight,sky}=await import('./делүн_болдақ_3d/жарық.js');
+ const light=makeLight(S,true),dala=makeDala(S,sky,[...plan().Y,BIG]),arba=makeArba(S,true),aul=makeAul(S,dala.jg.lite),birth=makeBirth(S,dala.jg.lite),wolf=makeWolf(S),kam=makeCamera();
+ const {KA}=await import('./шыңғысхан_1_3d/ауыл_кадр.js');
+ F=(k,t)=>{const A=KA[k],q=A.t(t);light.update(q,arba.at(q));dala.update(q,arba.at(q).z+1.95);arba.update(q);birth.update(q,arba);wolf.update(q,sky.uSun.value,ss(66,74,q));kam.update(q);A.cam&&A.cam(kam.cam,t);aul.update(q,kam.cam);dala.mirror(R,S,kam.cam);bloom.render(R,S,kam.cam,1,q);$('#end').style.display=A.end?'block':'none';if(A.end)$('#btn').style.transform=`scale(${1+.03*Math.sin(t*3)})`;};window.SAHNA={R,S,cam:kam.cam};}
+else{const {makeDala}=await import('./делүн_болдақ_3d/дала.js'),{sky}=await import('./делүн_болдақ_3d/жарық.js'),{makeAua}=await import('./шыңғысхан_1_3d/ауа.js'),{makeScenes,LONE}=await import('./шыңғысхан_1_3d/сахналар.js'),{makeMap}=await import('./шыңғысхан_1_3d/карта.js');
+ const aua=makeAua(S),dala=makeDala(S,sky,LONE),L=makeScenes(S,aua,dala.jg.lite);L.карта=await makeMap(S,TL);
+ F=(k,t)=>{const A=L[k];for(const j in L)L[j].g.visible=j===k;aua.set(A.aua,t,A.at,{R,span:A.span,rain:A.rain||0,over:A.over});A.PL&&A.PL(aua.PL,t);dala.update(t);A.up(t);A.cam(cam,t);window.KOZ&&window.KOZ(cam);aua.follow(cam.position);A.g.position.y<100&&!A.far&&dala.mirror(R,S,cam);R.shadowMap.needsUpdate=true;bloom.render(R,S,cam,1,t);document.querySelectorAll('.lb').forEach(e=>e.style.display=k==='карта'?'block':'none');A.dom&&A.dom(cam,t);};window.SAHNA={R,S,cam,L,dala};}
+window.KADR=(k,t,T)=>{F(k,t);sub(T);};
+const first=AUL?'кіріспе':'дала';await document.fonts.ready;start({dur:TL.dur,fps:25,draw(T){window.KADR(first,1,T);}});
+</script></body></html>

@@ -20,7 +20,7 @@ function yesugei(){const g=new THREE.Group(),b=grp(g),Lf=.16,cl=mat('cloth','#4d
   // қылыш: қайқы қын
   add(b,ring(.95,.022,8,24,.86),lea,-.36,1.80,.05,0,PI/2,PI*1.36).scale.set(1,1,1.5);
   furRing(b,.190,3000,.017,'#4a3a2d',0,1.468,0,.05,.12);
-  const h=grp(b,0,1.70,0);add(h,ball(.145,20,16),sk).scale.set(.93,1.06,1);furRing(h,.158,2600,.013,'#4a3827',0,.105,0,0,.085);add(h,new THREE.ConeGeometry(.16,.27,24),mat('cloth','#8a3f38',{lift:Lf}),0,.28);add(h,ball(.024,8,6),ir,0,.42);hood(h,'#7a4f30','#4a3827',Lf);
+  const h=grp(b,0,1.70,0);add(h,ball(.145,20,16),sk).scale.set(.93,1.06,1);furRing(h,.158,2600,.013,'#4a3827',0,.105,0,0,.085);add(h,new THREE.ConeGeometry(.16,.27,24),mat('cloth','#8a3f38',{lift:Lf}),0,.28);add(h,ball(.024,8,6),ir,0,.42);hood(h,'#3a211b','#4a3827',Lf);
   const legs=[-1,1].map(s=>{const l=grp(g,s*.135,0,0);add(l,cap(.082,.22),lea,0,.22,0);add(l,cap(.062,.16),lea,0,.062,-.07,PI/2).scale.set(1.05,1,.8);return l;});
   // k: 0..1 — бір баяу қадам (оң аяқ, сосын сол аяқ)
   g.userData.pose=(k,t)=>{const D=.78,a=clamp(k/.62),c=clamp((k-.42)/.58),e=x=>x*x*(3-2*x),r=e(a),l=e(c);legs[1].position.z=-D*r;legs[1].position.y=.10*S(PI*a);legs[1].rotation.x=-.25*S(PI*a);legs[0].position.z=-D*l;legs[0].position.y=.08*S(PI*c);legs[0].rotation.x=.35*S(PI*c);

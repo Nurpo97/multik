@@ -20,7 +20,9 @@ export const U={uT:{value:-1e3},uN:{value:0},uHC:{value:c3(.215,.205,.255)},uK:{
  // uD — таң (0 түн … 1 таң)
  uD:{value:0},
  // uL — үйлер мен оттың түнгі жарығы: таңда аспаннан кешірек, біртіндеп бәсеңдейді
- uL:{value:0}};
+ uL:{value:0},
+ // uSnow — жердегі қар (0 жоқ … 1 қалың)
+ uSnow:{value:0}};
 const M1=U.uMoon.value.clone(),M2=new THREE.Vector3(-.352,.196,-.915).normalize();
 export function moment(t){U.uCalm.value=calm(t);U.uBeam.value=beam(t);U.uWind.value=1-.9*calm(t);U.uGl.value=t<CUT?.72:.12;U.uMoon.value.copy(t<CUT?M1:M2);U.uD.value=dawn(t);SL.x=line(t);SL.y=.7+Math.max(0,SL.x)*.38;SL.z=t>=59.5?1:0;}   // 27-секундтан кейін түн ортасы: ай өзен үстіне ауысқан
 // күзгі шөп: түсі жарықтың реңіне қарамай, тәулік бойы бірдей сары-қоңыр (k — қаншалықты)
