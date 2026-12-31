@@ -7,18 +7,18 @@ export async function makeMap(){
  const [m,s,l,w,a,b,v,uv]=await Promise.all([img('map.jpg'),img('shade.jpg'),img('land.png'),img('world.webp'),buf('sa.bin'),buf('sb.bin'),buf('sv.bin'),buf('wuv.bin')]);
  const ut=new THREE.DataTexture(new Float32Array(uv),J.uw,J.uh,THREE.RGFormat,THREE.FloatType);ut.minFilter=ut.magFilter=THREE.LinearFilter;ut.needsUpdate=true;
  const R=new THREE.WebGLRenderer({antialias:false,preserveDrawingBuffer:true});R.setPixelRatio(1);R.setSize(1080,1920,false);R.outputColorSpace=THREE.LinearSRGBColorSpace;
- const U={uM:{value:m},uS:{value:s},uL:{value:l},uW:{value:w},uA:{value:hf(a,J.sw,J.sh)},uB:{value:hf(b,J.sw,J.sh)},uV:{value:hf(v,J.sw,J.sh)},uUV:{value:ut},uC:{value:new THREE.Vector3()},uSz:{value:new THREE.Vector2(J.W,J.H)},uP:{value:0},uOld:{value:0},uF:{value:0},uVas:{value:new THREE.Vector2()},uPan:{value:0},uT:{value:0}};
+ const U={uM:{value:m},uS:{value:s},uL:{value:l},uW:{value:w},uA:{value:hf(a,J.sw,J.sh)},uB:{value:hf(b,J.sw,J.sh)},uV:{value:hf(v,J.sw,J.sh)},uUV:{value:ut},uC:{value:new THREE.Vector3()},uSz:{value:new THREE.Vector2(J.W,J.H)},uP:{value:0},uOld:{value:0},uF:{value:0},uVas:{value:new THREE.Vector2()},uPan:{value:0},uH:{value:0}};
  const mat=new THREE.ShaderMaterial({uniforms:U,depthTest:false,vertexShader:'void main(){gl_Position=vec4(position.xy,0.,1.);}',fragmentShader:`
- precision highp float;uniform sampler2D uM,uS,uL,uW,uA,uB,uV,uUV;uniform vec3 uC;uniform vec2 uSz,uVas;uniform float uP,uOld,uF,uPan,uT;
+ precision highp float;uniform sampler2D uM,uS,uL,uW,uA,uB,uV,uUV;uniform vec3 uC;uniform vec2 uSz,uVas;uniform float uP,uOld,uF,uPan,uH;
  float at(vec4 a,vec4 b,float i){return i<.5?a.x:i<1.5?a.y:i<2.5?a.z:i<3.5?a.w:i<4.5?b.x:i<5.5?b.y:b.z;}
  float lin(vec4 a,vec4 b,float p){float i=floor(p);return mix(at(a,b,i),at(a,b,min(i+1.,6.)),p-i);}
  // o: rgb — жаңа түс. k — экран пикселі / карта пикселі
- vec3 terr(vec3 base,vec2 uv,float sh,float land,float k,vec2 px){vec4 a=texture2D(uA,uv),b=texture2D(uB,uv),v=texture2D(uV,uv);float d=lin(a,b,uP)*k,d0=lin(a,b,uOld)*k;
+ vec3 terr(vec3 base,vec2 uv,float sh,float land,float k,vec2 px){vec4 a=texture2D(uA,uv),b=texture2D(uB,uv),v=texture2D(uV,uv);float d=lin(a,b,uP)*k-uH*900.,d0=lin(a,b,uOld)*k;
   float i=smoothstep(-1.,1.,d)*land,old=smoothstep(-1.,1.,d0);
   float sd=.5+sh*1.15;vec3 red=mix(vec3(.30,.02,.05),vec3(.80,.07,.11),clamp(sd-.1,0.,1.)),org=mix(vec3(.55,.13,.03),vec3(1.,.45,.13),clamp(sd-.1,0.,1.));
   red*=.80+.3*sh;org*=.85+.3*sh;vec3 t=mix(red,org,(1.-old)*uF);
   float vd=max(v.x-(1.-uVas.x)*(uVas.x>0.?160.:9e3),-9e3)*k,vx=max(v.y-(1.-uVas.y)*(uVas.y>0.?160.:9e3),-9e3)*k,vv=max(vd,vx);if(uVas.x+uVas.y>.0){float q=smoothstep(-1.,1.,vv)*land*(1.-i),st=smoothstep(.30,.42,abs(fract((px.x+px.y)/15.)-.5));base=mix(base,mix(base*.86,red,st),q*.9);base=mix(base,vec3(.98,.55,.36),q*(1.-smoothstep(1.,2.6,vv))*.8);}
-  float out1=exp(min(d,0.)/16.)*(1.-i)*step(.01,uP)*land;base*=1.-.55*out1;
+  float out1=exp(min(d,0.)/16.)*(1.-i)*land*(1.-uH);base*=1.-.55*out1;
   vec3 c=mix(base,t,i*.93);float e=(1.-smoothstep(1.2,3.2,abs(d-1.5)));c=mix(c,vec3(1.,.66,.45),e*land*.95);c+=vec3(.5,.16,.08)*i*exp(-max(d,0.)/11.)*.55;return c;}
  void main(){vec2 p=vec2(gl_FragCoord.x,1920.-gl_FragCoord.y);vec3 c;
   // негізгі карта: uC — орта (карта пикселі), масштаб
@@ -34,5 +34,5 @@ export async function makeMap(){
  return {el:R.domElement,X,Y,view,scr:(lo,la)=>[540+(X(lo)-view.x)*view.k,840+290*view.pan+(Y(la)-view.y)*view.k],
   // Робинсон: әлем картасындағы нүкте
   wscr:(lo,la)=>{const RX=[1,.9986,.9954,.99,.9822,.973,.96,.9427,.9216,.8962,.8679,.835,.7986,.7597,.7186,.6732,.6213,.5722,.5322],RY=[0,.062,.124,.186,.248,.31,.372,.434,.4958,.5571,.6176,.6769,.7346,.7903,.8435,.8936,.9394,.9761,1],i=Math.floor(la/5),f=la/5-i,x=lo/180*(RX[i]+(RX[i+1]-RX[i])*f),y=RY[i]+(RY[i+1]-RY[i])*f;return [14+1052*(x+1)/2,340-(1-view.pan)*640+8+534*(1-y)/2];},
-  draw(o){Object.assign(view,{x:X(o.lo),y:Y(o.la),k:o.k,pan:o.pan});U.uC.value.set(view.x,view.y,o.k);U.uPan.value=o.pan;U.uP.value=o.P;U.uOld.value=o.old;U.uF.value=o.fresh;U.uVas.value.set(o.uy,o.xi);R.render(sc,cam);}};
+  draw(o){Object.assign(view,{x:X(o.lo),y:Y(o.la),k:o.k,pan:o.pan});U.uC.value.set(view.x,view.y,o.k);U.uPan.value=o.pan;U.uP.value=o.P;U.uH.value=o.hide||0;U.uOld.value=o.old;U.uF.value=o.fresh;U.uVas.value.set(o.uy,o.xi);R.render(sc,cam);}};
 }

@@ -18,14 +18,17 @@ for i,x in enumerate(T,1):
 for a,b in zip(subs,subs[1:]):
     if b[0]-a[1]<.8:a[1]=b[0]
 dur=round(t,2)
-def at(i,p,o=-.1):
-    for q in W[i-1]:
+# ескі сөйлем нөмірлері: 1, сосын 2.. -> 6..; b — жаңа 4 сөйлем (туғанынан 1206-ға дейін)
+j=lambda i:i if i==1 else i+4
+def at(i,p,o=-.1,b=0):
+    for q in W[(b+1 if b else j(i))-1]:
         if q['w'].lower().startswith(p.lower()):return round(q['t']+o,2)
     raise SystemExit(f'{i} {p}')
-s=lambda i:round(S[i-1]-.2,2)
+s=lambda i:round(S[j(i)-1]-.2,2)
+b=lambda i:round(S[i]-.2,2)
 # [басы, түрі, көрініс]
-shots=[[0,'3d','riders'],[s(2),'map',0],[at(4,'өзен'),'3d','flood'],[s(5),'map',0],[s(6)+.1,'3d','zhongdu'],[s(7),'map',0],[s(9)+.05,'3d','otrar'],[s(10),'map',0],[at(11,'Оның'),'3d','farewell'],[s(12),'map',0]]
-m=dict(s=[s(i) for i in range(1,13)],e=[round(w[-1]['e'],2) for w in W],qur=at(2,'ұлы'),tribes=at(2,'Дала'),uyg=at(3,'ұйғырлар'),dam=at(4,'Бірақ'),caravan=at(8,'моңғол'),khw=at(8,'Хорезммен'),bukh=at(10,'Бұхара'),sam=at(10,'Самарқанды'),fall=at(10,'Көп'),xi=at(11,'Си'),end=at(12,'Тіркелуді'),pac=at(12,'Тынық'),cas=at(12,'Каспий'),jety=at(7,'Жетісуға'),jin=at(5,'Цзинь'))
+shots=[[0,'3d','riders'],[b(1),'map',0],[at(0,'Делүн',b=1),'3d','birth'],[b(2)+.05,'3d','kosh'],[b(3),'3d','escape'],[b(4),'map',0],[at(4,'өзен'),'3d','flood'],[s(5),'map',0],[s(6)+.1,'3d','zhongdu'],[s(7),'map',0],[s(9)+.05,'3d','otrar'],[s(10),'map',0],[at(11,'Оның'),'3d','farewell'],[s(12),'map',0]]
+m=dict(s=[s(i) for i in range(1,13)],b=[b(i) for i in range(1,5)],tat=at(0,'татарларды',b=4),ker=at(0,'керейлер',b=4),nai=at(0,'наймандарды',b=4),run=at(0,'Бірақ',b=3),left=at(0,'Руластары',b=2),qur=at(2,'ұлы'),tribes=at(2,'Дала'),uyg=at(3,'ұйғырлар'),dam=at(4,'Бірақ'),caravan=at(8,'моңғол'),khw=at(8,'Хорезммен'),bukh=at(10,'Бұхара'),sam=at(10,'Самарқанды'),fall=at(10,'Көп'),xi=at(11,'Си'),end=at(12,'Тіркелуді'),pac=at(12,'Тынық'),cas=at(12,'Каспий'),jety=at(7,'Жетісуға'),jin=at(5,'Цзинь'))
 json.dump(dict(dur=dur,subs=subs,shots=shots,m=m),open(O+'timeline.json','w'),ensure_ascii=False)
 N=int(dur*SR);rng=np.random.default_rng(4);voice=np.zeros(N+SR*2);fx=voice.copy();mu=np.zeros((2,N+SR*2))
 def put(b,a,x,g=1):
@@ -46,18 +49,20 @@ def pluck(f,d=1.6):   # домбыра шегі
     return o/np.abs(o).max()*np.exp(-np.arange(n)/SR*1.6)
 def rumble(d,f,q=.5):
     n=int(d*SR);e=np.minimum(1,np.minimum(np.arange(n),np.arange(n)[::-1])/(.35*SR));return band(n,f,q)*e
-seg=lambda k:(shots[k][0],shots[k+1][0] if k+1<len(shots) else dur)
+def seg(n):
+    k=[q[2] for q in shots].index(n);return shots[k][0],shots[k+1][0]
 for q in shots[1:]:put(fx,whoosh(),q[0]-.3,.16)
-for x in(m['tribes'],m['jin'],m['dam'],m['fall'],m['xi'],m['cas']):put(fx,hit(),x,.3)
+for x in(m['tat'],m['ker'],m['nai'],m['run'],m['tribes'],m['jin'],m['dam'],m['fall'],m['xi'],m['cas']):put(fx,hit(),x,.3)
 def hoofs(a,b,r,g):
     for i in range(int((b-a)*r)):
         x=a+(i+.35*rng.random())/r;n=int(.09*SR);u=np.arange(n)/SR;put(fx,band(n,150+130*rng.random(),.6)*np.exp(-u*48),x,g*(.5+.5*rng.random()))
-a,b=seg(0);hoofs(a,b,17,.055);a,b=seg(8);hoofs(a,b,5,.03)
-a,b=seg(2);put(fx,rumble(b-a,900,.9),a,.010);put(fx,rumble(b-m['dam']+.3,420,1.1),m['dam'],.05)
-a,b=seg(4);put(fx,rumble(b-a,300,1.0),a,.025)
+a,b=seg('riders');hoofs(a,b,17,.055);a,b=seg('farewell');hoofs(a,b,5,.03)
+a,b=seg('flood');put(fx,rumble(b-a,900,.9),a,.010);put(fx,rumble(b-m['dam']+.3,420,1.1),m['dam'],.05)
+a,b=seg('zhongdu');put(fx,rumble(b-a,300,1.0),a,.025)
 for i in range(70):put(fx,band(700,2400,.6)*np.exp(-np.arange(700)/90),a+rng.random()*(b-a),.03*rng.random())
 for x in(1.1,2.6):put(fx,hit(38),a+x,.22)
-a,b=seg(6);put(fx,rumble(b-a,110,.7),a,.03);hoofs(a,b,12,.018)
+a,b=seg('otrar');put(fx,rumble(b-a,110,.7),a,.03);hoofs(a,b,12,.018)
+a,b_=seg('escape');hoofs(m['run'],b_,14,.035);put(fx,rumble(b_-a,900,.8),a,.012);a,b_=seg('kosh');put(fx,rumble(b_-a,500,.6),a,.02);a,b_=seg('birth');put(fx,rumble(b_-a,900,.8),a,.012)
 # музыка: ре минор пентатоника, домбыра ырғағы, барабан, созылыңқы төмен дыбыс
 B=60/92;nt=lambda k:146.83*2**(k/12);bars=int(dur/(B*4))+1
 pat=[[0,0,7,0,10,7,5,3],[0,0,7,0,12,10,7,5],[-4,-4,3,-4,8,7,3,0],[-2,-2,5,-2,10,7,5,-2]]
