@@ -65,9 +65,9 @@ export function makeStory(scene,M,TL){const g=M.g,w=(k,q,n=0)=>TL.scenes[k].w.fi
  const HG=grp(g),N=46,H4=herd(HG,[lightRider({robe:'#5a6a3a',hat:'#5f7a3a',h:'#6b4c36',it:'spear'}),lightRider({robe:'#2c6a6b',hat:'#2c9a96',h:'#b08a62',it:'banner'}),lightRider({robe:'#54458a',hat:'#7a5fc0',h:'#5a4636',it:'banner'}),lightRider({robe:'#6b5444',hat:'#a8553a',h:'#8d6248',it:'spear'})],N*4);
  const row=(i,c)=>[(i%c-(c-1)/2)*1.25+.3*(rnd(i+.3)-.5),Math.floor(i/c)*2.7+.8*rnd(i+.7)];
  const on1=(q,s,i,c)=>{const [a,b]=row(i,c),d=s-b*fs.v;if(d<0)return null;const u=q.at(d);return {x:(u.x+C(u.ry)*a*fs.v)/fs.v,y:NY/fs.v,z:(u.z-S(u.ry)*a*fs.v)/fs.v,ry:u.ry,s:d/.15+rnd(i)*3.3};};
- const blk=(q,T,a,b,i,c,z=0,from=0)=>{const f=x=>lerp(from,q.len-z,ease(p(x,a,b))),o=on1(q,f(T),i,c),u=p(T,a,b);if(o)o.stop=u<=0||u>=1;return o;};
+ const blk=(q,T,a,b,i,c,z=0,from=0)=>{const f=x=>lerp(from,q.len-z,ease(p(x,a,b))),o=on1(q,f(T),i,c),dt=rnd(i*3.7+c);if(o)o.stop=T<a+.5*dt||T>b-.6+1.5*dt;return o;};
  // бір саптан екіншісіне секірмей, шауып өтеді
- const mix=(A,B,u,sp)=>{if(!A)return B;if(!B)return A;if(u<=0)return A;if(u>=1)return B;const e=ease(u),dx=B.x-A.x,dz=B.z-A.z,D=Math.hypot(dx,dz),h=Math.atan2(dx,dz),tn=(a,b,k)=>a+Math.atan2(S(b-a),C(b-a))*k,k1=clamp(u/.22),k2=clamp((u-.78)/.22);return {x:A.x+dx*e,y:A.y,z:A.z+dz*e,ry:D<.6?tn(A.ry,B.ry,e):tn(tn(A.ry,h,ease(k1)),B.ry,ease(k2)),s:lerp(A.s,A.s+D,e)};};
+ const mix=(A,B,u,sp)=>{if(!A)return B;if(!B)return A;if(u<=0)return A;if(u>=1)return B;const e=ease(u),dx=B.x-A.x,dz=B.z-A.z,D=Math.hypot(dx,dz),h=Math.atan2(dx,dz),tn=(a,b,k)=>a+Math.atan2(S(b-a),C(b-a))*k,k1=clamp(u/.22),k2=clamp((u-.78)/.22);return {x:A.x+dx*e,y:A.y,z:A.z+dz*e,stop:u<.02&&A.stop||u>.98&&B.stop,ry:D<.6?tn(A.ry,B.ry,e):tn(tn(A.ry,h,ease(k1)),B.ry,ease(k2)),s:lerp(A.s,A.s+D,e)};};
  const bk=W(P2.BK),rgM=(i,T)=>{const a=i/30*2*PI+(T-t.e1)*.62,r=1.62,x=bk[0]+C(a)*r*1.12,z=bk[1]+S(a)*r*.98;return {x:x/fs.v,y:NY/fs.v,z:z/fs.v,ry:Math.atan2(S(a),-C(a))+0,s:(T-t.e1)*.62*r/.15*.8+rnd(i)*3};};
  // шеңбердегі орын: әр салт атты өзіне ең жақын бос орынға барады (бұрышы бойынша реттелген)
  // тау арқылы емес, айналып өтеді
@@ -75,7 +75,7 @@ export function makeStory(scene,M,TL){const g=M.g,w=(k,q,n=0)=>TL.scenes[k].w.fi
  const frr=(i,T)=>{const [x,z]=W(P2.FR),a=i/12*2*PI+.12*S(T*.5+i),r=lerp(1.35,.98,E(T,w('s06','Ақыры'),t.c0));return {x:(x+C(a)*r*1.15)/fs.v,y:NY/fs.v,z:(z+S(a)*r)/fs.v,ry:Math.atan2(-C(a),-S(a)),s:0,stop:1};};
  const back=(i,T)=>{const u=1-ease(p(T,w('s06','Тайчиуттар')-1,t.f0+.5)),q=J.ty.at(clamp(u*J.ty.len+row(i,2)[1]*fs.v,0,J.ty.len)),a=row(i,2)[0];return {x:(q.x+C(q.ry)*a*fs.v)/fs.v,y:NY/fs.v,z:(q.z-S(q.ry)*a*fs.v)/fs.v,ry:q.ry+PI,s:(1-u)*J.ty.len/.15+i,stop:u<=0};};
  // екі жолды жалғап жүру: q1-дің соңынан q2-ге
- const two=(q1,q2,z,T,a,b,i,c,sd)=>{const [x,o]=row(i,c),e=q1.len-z,s=e+ease(p(T,a,b))*(q2.len+z)-o*fs.v;if(s<0)return null;const J2=s>=q1.len,u=J2?q2.at(s-q1.len):q1.at(s),v0=q1.at(q1.len-.001),v1=q2.at(0),f=clamp((s-q1.len+.8)/1.6),tn=Math.atan2(S(v1.ry-v0.ry),C(v1.ry-v0.ry)),ry=J2?u.ry-tn*(1-ease(f))*1:u.ry+tn*ease(f),k=x+sd*2.5*ease(clamp((s-q1.len+.5)/1.8)),un=p(T,a,b);return {x:(u.x+C(ry)*k*fs.v)/fs.v,y:NY/fs.v,z:(u.z-S(ry)*k*fs.v)/fs.v,ry,s:s/.15+rnd(i)*3.3,stop:un<=0||un>=1};};
+ const two=(q1,q2,z,T,a,b,i,c,sd)=>{const [x,o]=row(i,c),e=q1.len-z,s=e+ease(p(T,a,b))*(q2.len+z)-o*fs.v;if(s<0)return null;const J2=s>=q1.len,u=J2?q2.at(s-q1.len):q1.at(s),v0=q1.at(q1.len-.001),v1=q2.at(0),f=clamp((s-q1.len+.8)/1.6),tn=Math.atan2(S(v1.ry-v0.ry),C(v1.ry-v0.ry)),ry=J2?u.ry-tn*(1-ease(f))*1:u.ry+tn*ease(f),k=x+sd*2.5*ease(clamp((s-q1.len+.5)/1.8)),dt=rnd(i*3.7+c);return {x:(u.x+C(ry)*k*fs.v)/fs.v,y:NY/fs.v,z:(u.z-S(ry)*k*fs.v)/fs.v,ry,s:s/.15+rnd(i)*3.3,stop:T<a+.5*dt||T>b-.6+1.5*dt};};
  const mbL=()=>Math.min(9.6*2.7*fs.v,J.mb.len*.55),cpL=()=>7*2.7*fs.v,te=t.e1-.6,army=(k,i,T)=>{
   if(k===0){if(i<30&&T>t.r0&&T<t.z0-.5){const A=blk(J.mr,Math.min(T,te+2.4),t.r0,t.r1,i,3,.25);return T<te?A:offM(mix(A,rgM((i*7)%30,T),p(T,te,te+2.4)));}
    if(i<30&&T>=t.z0-.5&&T<sc('s11')+1)return offM(mix(rgM((i*7)%30,T),blk(J.mb,T,t.z0-.2,t.z1,i,3,0,mbL()),p(T,t.z0-.5,t.z0+1.8)));
@@ -84,7 +84,7 @@ export function makeStory(scene,M,TL){const g=M.g,w=(k,q,n=0)=>TL.scenes[k].w.fi
   if(k===2){if(T>t.j0-.2&&T<t.n0)return blk(J.a2,T,t.j0,t.a1,i,4,.1);if(T>=t.n0&&T<t.q1-3)return two(J.a2,J.nn,.1,T,t.n0,t.n1+.6,i,4,-1);}
   if(k===3&&i<12){const tb=w('s06','Тайчиуттар')-1,ts=t.f0+.1,cc=t.c0-.5;if(T>t.l0&&T<sc('s06')-.2)return blk(J.ty,T,t.l0,t.l1+2.5,i+6,3);
    if(T>tb&&T<cc)return T<ts?back(i,T):mix(back(i,T),frr((i*5)%12,T),p(T,ts,ts+2.3));
-   if(T>=cc&&T<t.c1+1.2)return mix(frr((i*5)%12,T),blk(J.cp,T,t.c0+.3,t.c1,i<4?i:i+4,2,0,cpL()),p(T,cc,cc+1.7));}
+   if(T>=cc&&T<t.c1+5.2){const A=mix(frr((i*5)%12,T),blk(J.cp,T,t.c0+.3,t.c1,i<4?i:i+4,2,0,cpL()),p(T,cc,cc+1.7));if(T<t.c1+.4)return A;return A&&mix(A,{x:A.x-5.2/fs.v,y:A.y,z:A.z+.9/fs.v,ry:-PI*.45,s:A.s},p(T,t.c1+.4+.5*rnd(i),t.c1+4.6+.5*rnd(i)));}}
   return null;};
  // ---- арбалар, жылқы, мал ----
  const cart=()=>{const c=oelunCart();g.add(c);c.visible=false;return c;},cA=[cart(),cart(),cart()],wool=grp(cA[0]);for(let i=0;i<46;i++)add(wool,ball(.34+.14*rnd(i),8,6),mat('wool','#efe6d6'),(rnd(i+.2)-.5)*1.5,1.55+1.25*rnd(i+.5)*(1-Math.abs(rnd(i+.2)-.5)),(rnd(i+.8)-.5)*2.3);
