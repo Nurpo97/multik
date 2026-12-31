@@ -2,7 +2,8 @@
 <body><canvas id="c" width="1080" height="1920"></canvas>
 <script type="module">
 import {start,prog,ease,lerp,clamp} from '../lib/mult.js';
-import {flagCircle as fc} from '../lib/flags.js';
+import {flagCircle as fc,loadFlags} from '../lib/flags.js';
+await loadFlags(['KZ','RU','UA','DE','UZ','BY','KR','AZ','TR','PL','TJ','KG','CE']);
 await Promise.all(['900 40px M','700 40px M'].map(f=>document.fonts.load(f)));
 const x=document.getElementById('c').getContext('2d');
 // Қазақстандағы ұлттар саны. Санақтар: 1897 (қазіргі шекарада), 1926, 1939, 1959, 1970, 1979, 1989, 1999, 2009, 2021; 2025 — ресми бағалау.
@@ -13,7 +14,9 @@ const TOT={"1897": 4148000, "1926": 6025000, "1933": 5100000, "1939": 6082000, "
 D.forEach(d=>{d.ks=Object.keys(d[2]).map(Number).sort((p,q)=>p-q);});
 function seg(a,b,u){if(a>0&&b>0)return a*Math.pow(b/a,u);return a+(b-a)*u;}
 function hist(P,ks,yr){if(yr<=ks[0])return P[ks[0]];for(let j=1;j<ks.length;j++)if(yr<=ks[j])return seg(P[ks[j-1]],P[ks[j]],(yr-ks[j-1])/(ks[j]-ks[j-1]));return P[ks[ks.length-1]];}
-function val(d,yr){if(yr<=2025)return hist(d[2],d.ks,yr);const a=yr-2025,[r0,ri]=d[3];return d[2]['2025']*Math.exp(ri*a+(r0-ri)*40*(1-Math.exp(-a/40)));}
+function val(d,yr){if(yr<=2025)return hist(d[2],d.ks,yr);const a=yr-2025,[r0,ri]=d[3];return d[2]['2025']*Math.exp(ri*a+(r0-ri)*40*(1-Math.exp(-a/40))+XG*a);}
+// Барлық ұлтқа ортақ қосымша өсім: 2100 жылы Қазақстан халқы ≈ 46 млн болатындай (бұрынғы болжамға сәйкес)
+const XG=Math.log(46/29.371)/75;
 const TK=Object.keys(TOT).map(Number).sort((p,q)=>p-q);
 function total(yr){if(yr<=2025)return hist(TOT,TK,yr);const s=D.reduce((t,d)=>t+val(d,yr),0),s25=D.reduce((t,d)=>t+val(d,2025),0);return s*TOT['2025']/s25;}
 const N=15,Y0=1900,Y1=2100,T0=1.5,PER=0.6,T1=T0+(Y1-Y0)*PER,DUR=T1+4;
