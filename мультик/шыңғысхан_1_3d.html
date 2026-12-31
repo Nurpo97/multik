@@ -4,24 +4,31 @@
 #s{position:absolute;left:50%;bottom:56px;transform:translateX(-50%);width:max-content;max-width:1360px;text-align:center;font:700 50px/1.24 M,Montserrat,sans-serif;color:#fff;text-shadow:0 2px 5px rgba(0,0,0,.95),0 0 22px rgba(0,0,0,.75);text-wrap:balance;z-index:6}
 #v{position:absolute;left:0;right:0;bottom:0;height:260px;background:linear-gradient(transparent,rgba(4,6,12,.55));z-index:5}
 .lb{position:absolute;transform:translate(-50%,-100%);font:700 40px/1 M,Montserrat,sans-serif;color:#fff;text-shadow:0 2px 5px #000,0 0 14px rgba(0,0,0,.9);white-space:nowrap;z-index:4}
+#ttl{position:absolute;left:0;right:0;top:120px;text-align:center;font:900 150px/1 M,Montserrat,sans-serif;letter-spacing:.06em;color:#fff;text-shadow:0 6px 26px rgba(0,0,0,.8);z-index:4;opacity:0}
 #end{position:absolute;inset:0;z-index:4;display:none}#end h1{position:absolute;left:110px;top:215px;font:900 96px/1.05 M,Montserrat,sans-serif;color:#fff;text-shadow:0 4px 18px rgba(0,0,0,.7)}
 #btn{position:absolute;left:112px;top:352px;background:#e11d1d;color:#fff;font:800 50px/1 M,Montserrat,sans-serif;padding:28px 48px 30px 40px;border-radius:18px;box-shadow:0 10px 30px rgba(0,0,0,.45);display:flex;gap:22px;align-items:center}#btn i{border:19px solid transparent;border-left:30px solid #fff;border-right:0}
-</style><script type="importmap">{"imports":{"three":"../node_modules/three/build/three.module.min.js","three/addons/":"../node_modules/three/examples/jsm/"}}</script><body><div id="v"></div><div id="s"></div><div id="end"><h1>Жалғасы бар…</h1><div id="btn"><i></i>Тіркелу</div></div><script type="module">
-// 1-серия, 3D нұсқа. ?ауыл — туған түннің дайын ауылы (кіріспе, туған түн, таң), әйтпесе бос даладағы ерте замандар. Бәрі тек t-ге тәуелді.
+</style><script type="importmap">{"imports":{"three":"../node_modules/three/build/three.module.min.js","three/addons/":"../node_modules/three/examples/jsm/"}}</script><body><div id="v"></div><div id="s"></div><div id="ttl">ШЫҢҒЫСХАН</div><div id="end"><h1>Жалғасы бар…</h1><div id="btn"><i></i>Тіркелу</div></div><script type="module">
+// 1-серия, 3D нұсқа. ?ауыл — туған түннің дайын ауылы, әйтпесе бос даладағы ерте замандар. Кестедегі 53 кадр; бәрі тек t-ге тәуелді.
 import * as THREE from 'three';import {start,ease,clamp,lerp} from '../lib/mult.js';
 import {makeBloom} from './делүн_болдақ_3d/жарқыл.js';
-const TL=await (await fetch('шыңғысхан_1_3d/timeline.json')).json(),$=q=>document.querySelector(q);
-const R=new THREE.WebGLRenderer({antialias:false,preserveDrawingBuffer:true});R.setPixelRatio(1);R.setSize(1920,1080,false);R.shadowMap.enabled=true;R.shadowMap.type=THREE.PCFSoftShadowMap;R.toneMapping=THREE.ACESFilmicToneMapping;R.toneMappingExposure=1.15;document.body.prepend(R.domElement);
-const S=new THREE.Scene(),bloom=makeBloom(),AUL=decodeURI(location.search).includes('ауыл'),cam=new THREE.PerspectiveCamera(40,16/9,.1,1500);
+const js=async f=>await (await fetch('шыңғысхан_1_3d/'+f)).json(),TL=await js('timeline.json'),KS=await js('кесте.json'),$=q=>document.querySelector(q);
+const Q=new URLSearchParams(location.search),W=+(Q.get('w')||1920),HH=W*9/16;
+const R=new THREE.WebGLRenderer({antialias:false,preserveDrawingBuffer:true});R.setPixelRatio(1);R.setSize(W,HH,false);R.shadowMap.enabled=true;R.shadowMap.type=THREE.PCFSoftShadowMap;R.toneMapping=THREE.ACESFilmicToneMapping;R.toneMappingExposure=1.15;document.body.prepend(R.domElement);
+const S=new THREE.Scene(),bloom=makeBloom(W,HH),AUL=Q.has('ауыл'),cam=new THREE.PerspectiveCamera(40,16/9,.1,1500);
 const sub=T=>{const s=TL.subs.find(s=>T>=s[0]&&T<s[1]);$('#s').textContent=s?s[2]:'';};
-let F;
+const tT=TL.scenes.s01.w.find(w=>w[2].startsWith('Шыңғысхан'))[0],tB=TL.scenes.s14.w.find(w=>w[2].startsWith('Тіркелуді'))[0];
+let F,MINE;
 if(AUL){const {makeDala}=await import('./делүн_болдақ_3d/дала.js'),{makeArba}=await import('./делүн_болдақ_3d/арба.js'),{makeAul,plan}=await import('./делүн_болдақ_3d/ауыл.js'),{makeCamera}=await import('./делүн_болдақ_3d/камера_ауыл.js'),{makeBirth}=await import('./делүн_болдақ_3d/туған.js'),{makeWolf}=await import('./делүн_болдақ_3d/бөрі.js'),{BIG,ss}=await import('./делүн_болдақ_3d/жол.js'),{makeLight,sky}=await import('./делүн_болдақ_3d/жарық.js');
  const light=makeLight(S,true),dala=makeDala(S,sky,[...plan().Y,BIG]),arba=makeArba(S,true),aul=makeAul(S,dala.jg.lite),birth=makeBirth(S,dala.jg.lite),wolf=makeWolf(S),kam=makeCamera();
- const {KA}=await import('./шыңғысхан_1_3d/ауыл_кадр.js');
- F=(k,t)=>{const A=KA[k],q=A.t(t);light.update(q,arba.at(q));dala.update(q,arba.at(q).z+1.95);arba.update(q);birth.update(q,arba);wolf.update(q,sky.uSun.value,ss(66,74,q));kam.update(q);A.cam&&A.cam(kam.cam,t);aul.update(q,kam.cam);dala.mirror(R,S,kam.cam);bloom.render(R,S,kam.cam,1,q);$('#end').style.display=A.end?'block':'none';if(A.end)$('#btn').style.transform=`scale(${1+.03*Math.sin(t*3)})`;};window.SAHNA={R,S,cam:kam.cam};}
-else{const {makeDala}=await import('./делүн_болдақ_3d/дала.js'),{sky}=await import('./делүн_болдақ_3d/жарық.js'),{makeAua}=await import('./шыңғысхан_1_3d/ауа.js'),{makeScenes,LONE}=await import('./шыңғысхан_1_3d/сахналар.js'),{makeMap}=await import('./шыңғысхан_1_3d/карта.js');
- const aua=makeAua(S),dala=makeDala(S,sky,LONE),L=makeScenes(S,aua,dala.jg.lite);L.карта=await makeMap(S,TL);
- F=(k,t)=>{const A=L[k];for(const j in L)L[j].g.visible=j===k;aua.set(A.aua,t,A.at,{R,span:A.span,rain:A.rain||0,over:A.over});A.PL&&A.PL(aua.PL,t);dala.update(t);A.up(t);A.cam(cam,t);window.KOZ&&window.KOZ(cam);aua.follow(cam.position);A.g.position.y<100&&!A.far&&dala.mirror(R,S,cam);R.shadowMap.needsUpdate=true;bloom.render(R,S,cam,1,t);document.querySelectorAll('.lb').forEach(e=>e.style.display=k==='карта'?'block':'none');A.dom&&A.dom(cam,t);};window.SAHNA={R,S,cam,L,dala};}
-window.KADR=(k,t,T)=>{F(k,t);sub(T);};
-const first=AUL?'кіріспе':'дала';await document.fonts.ready;start({dur:TL.dur,fps:25,draw(T){window.KADR(first,1,T);}});
+ const {KA}=await import('./шыңғысхан_1_3d/ауыл_кадр.js');MINE=n=>!!KA[n];
+ F=(n,t,u,T)=>{const A=KA[n],q=A.q(t);light.update(q,arba.at(q));dala.update(q,arba.at(q).z+1.95);arba.update(q);birth.update(q,arba);wolf.update(A.w?A.w(t):q,sky.uSun.value,ss(66,74,q));kam.update(q);A.cam(kam.cam,t,u);window.KOZ&&window.KOZ(kam.cam);aul.update(q,kam.cam);dala.mirror(R,S,kam.cam);bloom.render(R,S,kam.cam,1,T);
+  const b=(A.end||A.btn)?ease((T-tB+.1)/.45):0;$('#end').style.display=b>0?'block':'none';$('#btn').style.transform=`scale(${b*(1+.03*Math.sin((T-tB)*3))})`;$('#end h1').style.opacity=A.end?ease((t-.3)/.7):0;$('#ttl').style.opacity=A.ttl?ease((T-tT)/.5):0;};window.SAHNA={R,S,cam:kam.cam,arba,birth,wolf};}
+else{const {makeDala,height,riverX}=await import('./делүн_болдақ_3d/дала.js'),{sky}=await import('./делүн_болдақ_3d/жарық.js'),{makeAua}=await import('./шыңғысхан_1_3d/ауа.js'),{makeShots,LONE}=await import('./шыңғысхан_1_3d/кадрлар.js'),{makeMap}=await import('./шыңғысхан_1_3d/карта.js');
+ const aua=makeAua(S),n0=S.children.length,dala=makeDala(S,sky,LONE),far=S.children[n0+1],K=makeShots(S,TL,dala),M=await makeMap(S,TL),V=a=>new THREE.Vector3(...a);MINE=n=>n===7||n===8||!!K.D[n];
+ F=(n,t,u,T)=>{const map=n===7||n===8,D=map?M:K.D[n],A=map?M:K.get(n);M.g.visible=map;if(map)K.hide();else K.show(n);far.visible=!D.hideM;
+  const o=typeof D.over==='function'?D.over(t):D.over;if(A.fresh){aua.set(D.aua,t,V(D.at),{R});aua.adopt(A.g);for(const k of D.sets||[])aua.adopt(K.SETS[k].g);A.fresh=0;}
+  aua.set(D.aua,t,map?D.at:V(D.at),{R,span:D.span,rain:D.rain||0,over:o});dala.update(t);A.up(t,T,u);A.PL&&A.PL(aua.PL,t);A.cam(cam,t,u,n);window.KOZ&&window.KOZ(cam);aua.follow(cam.position);if(!D.in&&!map&&!D.noMir)dala.mirror(R,S,cam);R.shadowMap.needsUpdate=true;bloom.render(R,S,cam,1,T);
+  document.querySelectorAll('.lb').forEach(e=>e.style.display=map?'block':'none');map&&M.dom(cam,t,T);};window.SAHNA={R,S,cam,K,M,dala,height,riverX};}
+await document.fonts.ready;window.SHOTS=KS.map(k=>({n:k.n,t:k.t,e:k.e,mine:MINE(k.n)}));
+start({dur:TL.dur,fps:25,draw(T){const k=KS.find(k=>T>=k.t&&T<k.e)||KS[KS.length-1];window.NOW=k.n;sub(T);if(MINE(k.n))F(k.n,T-k.t,clamp((T-k.t)/(k.e-k.t)),T);}});
 </script></body></html>

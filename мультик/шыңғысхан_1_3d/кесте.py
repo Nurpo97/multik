@@ -56,7 +56,32 @@ S=[
 (11,293.1,'Жол бойындағы бала ізі мен жерде қалған кішкентай садақ','Із бойымен жүреді'),
 (11,298.1,'Жартастағы көк бөрі, артында таңғы ауыл. «Тіркелу» батырмасы шығады','Бүйірден баяу жақындайды'),
 (11,302.4,'Көк бөрі мен шығып келе жатқан күн, «Жалғасы бар…» жазуы мен батырма','Артқа баяу алыстайды')]
-W=[w for s in TL['scenes'].values() for w in s['w']];out=[]
+W=[w for s in TL['scenes'].values() for w in s['w']]
+# кесу нүктесі әрқашан сөз басында (мүмкін болса, субтитр басында); субтитр келесі кадрға өтпейді
+MV={6:'өзендері',8:'руларында',46:'Делүн-Болдақ',48:'оқиғаны',49:'Көк'};S=[list(x) for x in S]
+for i in range(1,len(S)):
+    c=S[i][1];n=[j for j,w in enumerate(W) if (w[0]+w[1])/2>=c]
+    if not n:continue
+    j=n[0]
+    if i+1 in MV:j=min((k for k,w in enumerate(W) if w[2].strip('«').startswith(MV[i+1])),key=lambda k:abs(W[k][0]-c))
+    S[i][1]=round(max(W[j][0]-.05,W[j-1][1]),3)
+tok=lambda t:[x for x in t.replace('\xa0—',' —').split(' ')]
+for _,c,*_x in S[1:]:
+    for q,(a,b,t) in enumerate(TL['subs']):
+        if a<c-1e-6 and b>c+1e-6:
+            ws=[w for w in W if a-.2<=w[0] and w[1]<=b+.2 and w[2].replace('\xa0',' ').split(' ')[0].strip('—') in t];k=sum(1 for w in ws if (w[0]+w[1])/2<c)
+            if k==len(ws):TL['subs'][q][1]=c
+            elif k==0:TL['subs'][q][0]=c
+            else:
+                T_=t.split(' ');o=0;m=0
+                for z,x in enumerate(T_):
+                    if x.replace('\xa0—','').strip()!='—':o+=1
+                    if o==k:m=z+1
+                    if o>k:break
+                TL['subs'][q:q+1]=[[a,c,' '.join(T_[:m])],[c,b,' '.join(T_[m:])]];print('бөлінді:',TL['subs'][q:q+2])
+            break
+json.dump(TL,open(D+'timeline.json','w'),ensure_ascii=False)
+out=[]
 for i,(b,t,k,c) in enumerate(S):
     e=S[i+1][1] if i+1<len(S) else TL['dur'];ws=[w[2] for w in W if t<=(w[0]+w[1])/2<e];out.append(dict(n=i+1,b=b,t=t,e=e,soz=' '.join(ws).replace('\xa0',' '),kadr=k,kam=c))
 assert sum(len(o['soz'].split())-o['soz'].split().count('—') for o in out)==sum(1 for w in W if 1),'сөз жоғалды'
