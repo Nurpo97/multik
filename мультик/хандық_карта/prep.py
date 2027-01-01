@@ -27,7 +27,7 @@ if __name__=='__main__':
     kishi=Polygon([(30,30),(30,70),(61.2,70),(61.2,47.5),(62.4,46.2),(63.4,44.8),(64.5,43.4),(64.5,30)])
     k=lambda y:row('Kazakh Khanate',y)
     k99=k(1597);late=unary_union([k(1690),k99.intersection(uly)]);late=late.union(late.buffer(1.3).buffer(-1.3).intersection(box(73,45.6,86,48.8)))
-    K=[(1470,k(1470)),(1481,k(1480)),(1508,k(1505)),(1519,k(1540)),(1534,k(1500)),(1560,k(1540)),(1580,k(1580)),(1600,k99),(1625,k(1625)),(1650,late)]
+    K=[(1470,k(1470)),(1481,k(1480)),(1496,k(1480).union(k(1505)).buffer(.6).buffer(-.6)),(1508,k(1505)),(1519,k(1540)),(1534,k(1500)),(1560,k(1540)),(1580,k(1580)),(1600,k99),(1625,k(1625)),(1650,late)]
     Dz=[(1625,row('Oirat Confederation',1625)),(1640,row('Dzungar Khanate',1640)),(1690,row('Dzungar Khanate',1690))]
     Ru=[(1550,row('Tsardom of Russia',1553)),(1570,row('Tsardom of Russia',1570)),(1600,row('Tsardom of Russia',1600)),(1640,row('Tsardom of Russia',1642)),(1722,row('Russian Empire',1722)),(1760,row('Russian Empire',1756)),(1775,row('Russian Empire',1775)),(1849,row('Russian Empire',1849))]
     ken=LS([(62.5,50.0),(65,49.2),(67,48.6),(69.5,46.8),(72.5,45.0),(75,43.8)]).buffer(1.9).intersection(KZ)
