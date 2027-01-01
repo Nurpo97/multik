@@ -10,7 +10,7 @@
 import {start} from '../lib/mult.js';
 const g=document.getElementById('c').getContext('2d'),img=async u=>{const i=new Image();i.src=u;await i.decode();return i;};
 const m=await(await fetch('брендтер/map.json')).json();for(const t of m.tiles.lo)t.i=await img('брендтер/'+t.f);const fl=await img('../lib/kz.svg');
-const G=document.getElementById('g');for(const n of ['e_0','p_Q25501424','e_25','p_Q1045777','e_27','p_Q45396b']){const d=document.createElement('div'),i=await img('тұлғалар/p/'+n+'.jpg');d.append(i);G.append(d);}
+const G=document.getElementById('g');for(const n of ['e_0','o1_bauyrzhan_1','e_25','p_Q1045777','e_27','p_Q4465112']){const d=document.createElement('div'),i=await img('тұлғалар/p/'+n+'.jpg');d.append(i);G.append(d);}
 const P=Object.values(m.reg).flat(),xs=P.flat().map(p=>p[0]),ys=P.flat().map(p=>p[1]),x0=Math.min(...xs),x1=Math.max(...xs),y0=Math.min(...ys),y1=Math.max(...ys),z=1010/(x1-x0),X=540-(x0+x1)/2*z,Y=935-(y0+y1)/2*z;
 await document.fonts.load('900 60px M');
 start({dur:1,draw(){g.setTransform(1,0,0,1,0,0);for(const q of m.tiles.lo)g.drawImage(q.i,q.x*z+X,q.y*z+Y,q.s*z+1,q.s*z+1);g.fillStyle='rgba(5,14,24,.5)';g.fillRect(0,0,1080,1920);

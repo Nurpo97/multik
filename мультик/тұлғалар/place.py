@@ -6,14 +6,16 @@ os.chdir(os.path.dirname(os.path.abspath(__file__)))
 R=json.load(open('../брендтер/map.json'))['reg'];ic=json.load(open('people.json'));out={};RA=.79
 def xy(lon,lat):
     n=65536;return (lon+180)/360*n,(1-math.asinh(math.tan(math.radians(lat)))/math.pi)/2*n
-CARD={'KZ-71':(72.15,52.25,4.2,3),'KZ-75':(77.3,40.55,4.9,3),'KZ-79':(69.5,40.55,4.2,3)}
+CARD={'KZ-71':(72.15,52.25,4.2,3),'KZ-75':(77.3,40.55,4.9,3),'KZ-79':(70.3,40.7,5.0,4),'KZ-61':(64.3,40.5,5.6,4)}
 for reg,v in ic.items():
     n=len(v['b']);pts=[p for r in R[reg] for p in r];x0=min(p[0] for p in pts);x1=max(p[0] for p in pts);y0=min(p[1] for p in pts);y1=max(p[1] for p in pts)
     e=out[reg]={'bb':[x0,y0,x1,y1],'c':[]}
     if reg in CARD:
         lo,la,W,c=CARD[reg];cx,cy=xy(lo,la);W*=182;rows=math.ceil(n/c);cw=W/c;ch=cw/RA;H=ch*rows
         for i in range(n): e['c'].append([cx-W/2+cw*(i%c+.5),cy-H/2+ch*(i//c+.5),cw*.92])
-        e['card']=[cx-W/2-cw*.05,cy-H/2-cw*.05,W+cw*.1,H+cw*.1];continue
+        e['card']=[cx-W/2-cw*.05,cy-H/2-cw*.05,W+cw*.1,H+cw*.1]
+        if reg=='KZ-61': a=e['card'];e['cam']=[a[0],a[1]-a[3]*.22,a[0]+a[2],a[1]+a[3]]
+        continue
     S=300/max(x1-x0,y1-y0);im=Image.new('L',(int((x1-x0)*S)+3,int((y1-y0)*S)+3));d=ImageDraw.Draw(im)
     for r in sorted(R[reg],key=lambda r:-(max(p[0] for p in r)-min(p[0] for p in r))):
         q=[((p[0]-x0)*S+1,(p[1]-y0)*S+1) for p in r];cx=sum(p[0] for p in q)/len(q);cy=sum(p[1] for p in q)/len(q)

@@ -28,7 +28,7 @@ const lines=Object.values(map.reg).flat().map(r=>{const p=new Path2D();r.forEach
 const S=tl.s,R=S.filter(s=>s.k[0]=='K'),END=S.at(-1),city={'KZ-71':1,'KZ-75':1,'KZ-79':1};
 const ctr=b=>[(b[0]+b[2])/2,(b[1]+b[3])/2];
 // камера: [x,y,масштаб], экран ортасы (540,895)
-const cam=s=>{const p=pl[s.k];let b=[...p.bb];if(p.card){const c=p.card;b=[Math.min(b[0],c[0]),Math.min(b[1],c[1]),Math.max(b[2],c[0]+c[2]),Math.max(b[3],c[1]+c[3])];}
+const cam=s=>{const p=pl[s.k];let b=[...p.bb];if(p.card){const c=p.card;b=p.cam?[...p.cam]:[Math.min(b[0],c[0]),Math.min(b[1],c[1]),Math.max(b[2],c[0]+c[2]),Math.max(b[3],c[1]+c[3])];}
  return[...ctr(b),Math.min(1.7,960/(b[2]-b[0]),850/(b[3]-b[1]))];};
 const A=Object.values(pl).map(p=>p.bb),KZ=[Math.min(...A.map(b=>b[0])),Math.min(...A.map(b=>b[1])),Math.max(...A.map(b=>b[2])),Math.max(...A.map(b=>b[3]))],kc=ctr(KZ),ks=1010/(KZ[2]-KZ[0]);
 const keys=[[0,1.9,[kc[0],kc[1]+900,ks*.55],[kc[0],kc[1],ks]]];
