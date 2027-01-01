@@ -6,7 +6,7 @@
 #word{left:0;right:0;top:1360px;text-align:center;font:900 66px/1.1 M;color:#fff;text-shadow:0 5px 0 rgba(0,0,0,.6),0 0 24px rgba(0,0,0,.9);white-space:normal;padding:0 90px}
 #word span{display:inline-block;background:rgba(8,20,32,.86);padding:12px 32px 18px;border-radius:22px}
 #t1,#t2{left:64px;font:900 80px/1 M;text-shadow:0 6px 0 rgba(0,0,0,.55),0 0 30px rgba(0,0,0,.7)}
-#t1{top:340px;color:#FFC21A}#t2{top:432px;color:#fff}
+#t1{top:330px;font-size:66px;color:#fff}#t2{top:406px;font-size:76px;line-height:1.08;white-space:pre;color:#FFC21A}
 #sub{left:50%;top:1484px;background:#F0202E;color:#fff;font:900 58px/1 M;padding:34px 62px;border-radius:26px;box-shadow:0 12px 34px rgba(0,0,0,.5)}
 #cr{left:64px;bottom:150px;font:italic 400 22px sans-serif;color:rgba(255,255,255,.55)}
 </style>
@@ -40,7 +40,7 @@ const back=x=>{x=clamp(x);const c=1.9;return 1+(c+1)*(x-1)**3+c*(x-1)**2;};
 const rrect=(x,y,w,h,r)=>{g.beginPath();g.roundRect(x,y,w,h,r);};
 const SUBS=[];for(const s of R)s.b.forEach((b,i)=>SUBS.push([b-.05,s.b[i+1]?s.b[i+1]-.05:s.t1+.25,br[s.k][i].n]));
 for(const s of R)SUBS.push([s.t0,s.b[0]-.05,N[s.k].replace('<br>',' ')]);
-const w0=S[0].w,we=END.w;SUBS.push([w0[0][1],w0[2][1]-.05,'Қазақстаннан шыққан'],[w0[2][1]-.05,w0[3][1]-.05,'тұлғалар!'],[w0[3][1],w0[5][1]-.03,'Әр өңірдің'],[w0[5][1]-.03,S[0].t1+.1,'өз мақтанышы бар']);
+const w0=S[0].w,we=END.w;SUBS.push([w0[0][1],w0[3][1]-.05,'Әр өңірден шыққан'],[w0[3][1]-.05,w0[6][1]-.05,'қазақтың атақты тұлғалары'],[w0[6][1]-.05,w0[8][1]-.03,'Сіздің өңіріңізден'],[w0[8][1]-.03,S[0].t1+.1,'кім шықты екен?']);
 const fi=we.findIndex(w=>/Пікірге/i.test(w[0])),ti=we.findIndex(w=>/Тіркелуді/i.test(w[0])),tT=we[ti][1];
 SUBS.push([we[0][1],we[2][1],'Сіздің өңіріңізден'],[we[2][1],we[fi][1]-.05,'тағы кім шықты?'],[we[fi][1],tT-.05,'Пікірге жазыңыз!'],[tT,tl.dur,'Тіркелуді ұмытпаңыз!']);
 function draw(t){
@@ -72,7 +72,7 @@ function draw(t){
  g.setTransform(1,0,0,1,0,0);let q=g.createLinearGradient(0,0,0,520);q.addColorStop(0,'rgba(5,12,20,.62)');q.addColorStop(1,'rgba(5,12,20,0)');g.fillStyle=q;g.fillRect(0,0,1080,520);q=g.createLinearGradient(0,1240,0,1920);q.addColorStop(0,'rgba(5,12,20,0)');q.addColorStop(.35,'rgba(5,12,20,.5)');q.addColorStop(1,'rgba(5,12,20,.7)');g.fillStyle=q;g.fillRect(0,1240,1080,680);
  // жазулар
  const io=1-prog(t,R[0].t0-.8,.3),ty=(s,a,d)=>s.slice(0,Math.ceil(s.length*clamp((t-a)/d)));
- const fin=prog(t,END.t0+3.9,.5);$('t1').textContent=fin>0?'ҚАЗАҚСТАН':ty('ҚАЗАҚСТАННАН',.5,.7);$('t2').textContent=fin>0?'ТҰЛҒАЛАРЫ':ty('ШЫҚҚАН ТҰЛҒАЛАР',1.2,.55);$('t1').style.opacity=$('t2').style.opacity=fin>0?fin:io;
+ const fin=prog(t,END.t0+3.9,.5);$('t1').textContent=fin>0?'ӘР ӨҢІРДЕН ШЫҚҚАН':ty('ӘР ӨҢІРДЕН ШЫҚҚАН',.4,.7);$('t2').textContent=fin>0?'ҚАЗАҚТЫҢ АТАҚТЫ\nТҰЛҒАЛАРЫ':ty('ҚАЗАҚТЫҢ АТАҚТЫ\nТҰЛҒАЛАРЫ',1.2,.9);$('t1').style.opacity=$('t2').style.opacity=fin>0?fin:io;
  const s=cur,r=$('reg');if(s){const k=back((t-s.t0+.15)/.35);if(r.dataset.k!=s.k){r.innerHTML=N[s.k];r.dataset.k=s.k;}r.style.opacity=Math.min(clamp((t-s.t0+.15)/.15),1-prog(t,s.t1+.05,.25));r.style.transform=`scale(${.8+.2*k})`;}else r.style.opacity=0;
  const u=SUBS.find(s=>t>=s[0]&&t<s[1]),w=$('word');if(w.dataset.k!=(u?u[2]:'')){w.dataset.k=u?u[2]:'';w.innerHTML=u?'<span>'+u[2]+'</span>':'';}if(u)w.style.transform=`scale(${.72+.28*back((t-u[0])/.25)})`;
  const b=$('sub'),bk=back((t-tT)/.4);b.style.opacity=t>tT?1:0;b.style.transform=`translateX(-50%) scale(${(t>tT?bk:0)*(1+.035*Math.sin((t-tT)*7))})`;
