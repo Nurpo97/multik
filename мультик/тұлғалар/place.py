@@ -6,7 +6,7 @@ os.chdir(os.path.dirname(os.path.abspath(__file__)))
 R=json.load(open('../брендтер/map.json'))['reg'];ic=json.load(open('people.json'));out={};RA=.79
 def xy(lon,lat):
     n=65536;return (lon+180)/360*n,(1-math.asinh(math.tan(math.radians(lat)))/math.pi)/2*n
-CARD={'KZ-71':(72.15,52.25,4.2,3),'KZ-75':(77.3,40.55,4.9,3),'KZ-79':(69.5,40.2,3.3,2)}
+CARD={'KZ-71':(72.15,52.25,4.2,3),'KZ-75':(77.3,40.55,4.9,3),'KZ-79':(69.5,40.55,4.2,3)}
 for reg,v in ic.items():
     n=len(v['b']);pts=[p for r in R[reg] for p in r];x0=min(p[0] for p in pts);x1=max(p[0] for p in pts);y0=min(p[1] for p in pts);y1=max(p[1] for p in pts)
     e=out[reg]={'bb':[x0,y0,x1,y1],'c':[]}

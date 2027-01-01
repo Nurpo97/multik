@@ -11,7 +11,7 @@
 #cr{left:64px;bottom:150px;font:italic 400 22px sans-serif;color:rgba(255,255,255,.55)}
 </style>
 <body><canvas id="c" width="1080" height="1920"></canvas>
-<div class="o" id="t1"></div><div class="o" id="t2"></div><div class="o" id="reg"></div><div class="o" id="word"></div><div class="o" id="sub">Тіркелу</div><div class="o" id="cr">© Esri · Фото: Wikimedia Commons</div>
+<div class="o" id="t1"></div><div class="o" id="t2"></div><div class="o" id="reg"></div><div class="o" id="word"></div><div class="o" id="sub">Тіркелу</div><div class="o" id="cr">© Esri · Фото: e-history.kz, qazaqculture.com, zakon.kz</div>
 <script type="module">
 import {start,prog,lerp,clamp} from '../lib/mult.js';
 const $=i=>document.getElementById(i),g=$('c').getContext('2d'),D='брендтер/',J=f=>fetch(f).then(r=>r.json());
@@ -59,7 +59,7 @@ function draw(t){
  // логотиптер
  for(const s of R){const p=pl[s.k],B=br[s.k];
   if(p.card){const k=prog(t,s.b[0]-.3,.3);if(k>0){const[x,y,w,h]=p.card,c=ctr(p.bb);g.globalAlpha=k;g.strokeStyle='#fff';g.lineWidth=7;g.beginPath();g.moveTo(...c);g.lineTo(x+w/2,Math.abs(y-c[1])<Math.abs(y+h-c[1])?y+6:y+h-6);g.stroke();g.fillStyle='rgba(250,251,247,.96)';rrect(x,y,w,h,26);g.fill();g.globalAlpha=1;}}
-  B.forEach((b,i)=>{const e=t-s.b[i]+.08;if(e<=0)return;const k=back(e/.38),[x,y,w]=p.c[i],d=w*.9,r=d/2,act=t<(s.b[i+1]??s.t1)-.05;g.save();g.translate(x,y);g.scale(k,k);g.globalAlpha=clamp(e/.12);
+  B.forEach((b,i)=>{const e=t-s.b[i]+.08;if(e<=0)return;const k=back(e/.38),[x,y,w]=p.c[i],d=w*.9,r=d/2,act=t<(s.b[i+1]??s.t1)-.05;const fo=cur?(cur===s?1:lerp(1,.32,prog(t,cur.t0-.15,.4))):1,al=clamp(e/.12)*(cur&&cur!==s?Math.min(fo,1):1);g.save();g.translate(x,y);g.scale(k,k);g.globalAlpha=al;
    const cyy=-w*.64+r+w*.02;g.save();g.shadowColor='rgba(0,0,0,.45)';g.shadowBlur=w*z*.08;g.shadowOffsetY=w*z*.03;g.fillStyle=act?'#FFC21A':'#fff';g.beginPath();g.arc(0,cyy,r,0,7);g.fill();g.restore();
    g.save();g.beginPath();g.arc(0,cyy,r*.93,0,7);g.clip();g.drawImage(LG[b.f],-r*.94,cyy-r*.94,r*1.88,r*1.88);g.restore();
    const q=b.n.split(' '),L=q.length>2?[q[0]+(q.length>2?' '+q[1]:''),q.slice(2).join(' ')]:q;g.textAlign='center';g.textBaseline='middle';const fs=w*.135;g.font='900 '+fs+'px M';const mw=Math.max(...L.map(o=>g.measureText(o).width)),m=Math.min(1,w*.94/mw),H=(L.length*fs*1.06+fs*.45)*m,top=cyy+r*.86;
