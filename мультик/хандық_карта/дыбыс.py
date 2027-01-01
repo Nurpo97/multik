@@ -1,7 +1,7 @@
 # Музыка мен эффект (өз туындымыз, кодпен): домбыра қағысы, дабыл, бас. python3 дыбыс.py <шығу.wav> <соңғы дауыс.wav 44100 mono>
 import json,sys,os,numpy as np,wave
 from scipy.signal import lfilter,butter
-D=os.path.dirname(os.path.abspath(__file__));E=json.load(open(D+'/оқиға.json'));SR=44100
+D=os.path.dirname(os.path.abspath(__file__));E=json.load(open(sys.argv[3] if len(sys.argv)>3 else D+'/оқиға.json'));SR=44100
 T=[];t=E['hook']
 for e in E['ev']:T.append((t,e['m']));t+=e['d']
 DUR=t+E['end'];N=int(DUR*SR)+SR;L=np.zeros(N);Rr=np.zeros(N);rng=np.random.default_rng(7)
