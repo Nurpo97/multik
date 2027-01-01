@@ -42,7 +42,7 @@ const SUBS=[];for(const s of R)s.b.forEach((b,i)=>SUBS.push([b-.05,s.b[i+1]?s.b[
 for(const s of R)SUBS.push([s.t0,s.b[0]-.05,N[s.k].replace('<br>',' ')]);
 const w0=S[0].w,we=END.w;SUBS.push([w0[0][1],w0[2][1]-.1,'Қазақстанда жасалған!'],[w0[2][1],w0[4][1]-.03,'Әр облыстың'],[w0[4][1]-.03,S[0].t1+.1,'өз бренді бар']);
 const fi=we.findIndex(w=>/Пікірге/i.test(w[0])),ti=we.findIndex(w=>/Тіркелуді/i.test(w[0])),tT=we[ti][1];
-SUBS.push([we[0][1],we[2][1],'Сіздің облысыңыздан'],[we[2][1],we[fi][1]-.05,'тағы қандай бренд шықты?'],[we[fi][1],tT-.05,'Пікірге жазыңыз!'],[tT,tl.dur,'Тіркелуді ұмытпаңыз!']);
+SUBS.push([we[0][1],we[2][1],'Сіздің облысыңызда'],[we[2][1],we[fi][1]-.05,'тағы қандай бренд бар?'],[we[fi][1],tT-.05,'Пікірге жазыңыз!'],[tT,tl.dur,'Тіркелуді ұмытпаңыз!']);
 function draw(t){
  const [cx,cy,z]=camAt(t),X=540-cx*z,Y=895-cy*z;
  g.setTransform(1,0,0,1,0,0);g.fillStyle='#0d2433';g.fillRect(0,0,1080,1920);
