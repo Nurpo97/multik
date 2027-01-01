@@ -1,0 +1,146 @@
+<!doctype html><html lang="kk"><meta charset="utf-8"><meta name="viewport" content="width=device-width"><link rel="stylesheet" href="../lib/base.css">
+<script type="importmap">{"imports":{"three":"../node_modules/three/build/three.module.min.js"}}</script>
+<style>
+.x{position:absolute;z-index:6;color:#fff}
+#title{left:70px;top:170px;font:900 66px/1.05 M;letter-spacing:1px}
+#title small{display:block;font:700 34px/1.2 M;color:#F2D9A0;margin-top:8px}
+#pan{left:70px;top:322px;background:rgba(20,15,9,.78);border-left:8px solid #25D0DE;border-radius:6px 16px 16px 6px;padding:16px 26px 16px 22px;min-width:330px}
+#pan .k{font:700 26px/1.2 M;color:#F2D9A0}#pan .v{font:900 42px/1.15 M}
+#pan .r{display:flex;align-items:center;gap:12px;font:700 29px/1.42 M;white-space:nowrap}#pan .r b{width:20px;height:20px;border-radius:5px}#pan .r i{font-style:normal;font-weight:900}
+#yr{left:0;right:0;top:1240px;text-align:center;font:900 140px/1 M;color:#FFD34D;font-variant-numeric:tabular-nums}
+#yr small{font:700 50px/1 M;color:#F2D9A0;margin-left:8px}
+#ev{left:60px;right:60px;top:1396px;text-align:center}#et{font:900 58px/1.1 M;white-space:nowrap}#es{font:700 37px/1.3 M;color:#E9DEC8;margin-top:12px}
+#hook{left:60px;right:60px;top:1280px;text-align:center;font:900 72px/1.15 M}#hook b{color:#FFD34D}
+#sub1{left:50%;top:1540px;transform-origin:50% 50%;font:900 46px/1 M;background:#E3232C;border-radius:20px;padding:26px 54px 24px;white-space:nowrap}
+#ov{z-index:5}
+</style><body>
+<canvas id="gl" width="1080" height="1920"></canvas><canvas id="ov" width="1080" height="1920"></canvas>
+<div class="x" id="title">ҚАЗАҚ ХАНДЫҒЫ<small>1465 – 1847</small></div><div class="x" id="pan"></div>
+<div class="x" id="yr"></div><div class="x" id="ev"><div id="et"></div><div id="es"></div></div>
+<div class="x" id="hook">Қазақ хандығы <b>қалай</b><br>құрылып, <b>қалай</b> жойылды?</div><div class="x" id="sub1">ТІРКЕЛУ</div>
+<script type="module">
+import * as THREE from 'three';import {start,prog,lerp,clamp,ease} from '../lib/mult.js';
+const $=i=>document.getElementById(i),P='хандық_карта/',J=f=>fetch(P+f).then(r=>r.json());
+const [M,D,E,bin]=await Promise.all([J('map.json'),J('data.json'),J('оқиға.json'),fetch(P+'data.bin').then(r=>r.arrayBuffer())]);
+const tex=await new THREE.TextureLoader().loadAsync(P+'map.jpg');tex.generateMipmaps=true;tex.minFilter=THREE.LinearMipmapLinearFilter;tex.anisotropy=4;tex.colorSpace=THREE.NoColorSpace;
+await Promise.all(['700 30px M','900 30px M'].map(f=>document.fonts.load(f,'Қәғ')));
+// Уақыт: оқиғада баяу, арасында жылдам, ешқашан тоқтамайды
+const EV=E.ev,T=[[0,1455],[E.hook,1465]];let tt=E.hook;
+EV.forEach((e,i)=>{e.T=tt;if(i<EV.length-1){T.push([tt+e.d*.8,e.y+e.dy]);tt+=e.d;T.push([tt,EV[i+1].y]);}});
+const DUR=tt+E.end;T.push([DUR,1992]);
+const yearAt=t=>{for(let i=1;i<T.length;i++)if(t<=T[i][0]){const[a,b]=T[i-1],[c,d]=T[i];return lerp(b,d,(t-a)/(c-a));}return 1992;};
+const yp=(Y,a,b)=>ease((Y-a)/(b-a));
+// Проекция (Меркатор)
+const mx=l=>((l+180)/360*M.S-M.X0),my=a=>((1-Math.log(Math.tan(a*Math.PI/180)+1/Math.cos(a*Math.PI/180))/Math.PI)/2*M.S-M.Y0);
+const CAM=[[0,68,47,.56],[E.hook-.4,68,47,.5],[E.hook+.9,74,45,1.0],[EV[1].T+.4,70.5,45,.9],[EV[2].T,68.5,47.2,.56],[EV[4].T,69,45.6,.62],[EV[5].T+.5,72,46,.66],[EV[6].T+.6,68.4,46.6,.56],[EV[7].T,67.3,47.3,.5],
+ [EV[8].T+.5,71,46,.62],[EV[10].T+.6,71.5,45.8,.64],[EV[11].T+.5,61,48,.62],[EV[12].T+.5,69,49,.6],[EV[13].T+.5,74,47.5,.52],[EV[14].T+.4,67.3,47.3,.51],[EV[16].T,67,47.5,.5],[EV[17].T+.5,68.5,47.2,.62],[EV[18].T+.5,70,46.5,.64],[EV[19].T+.2,67.3,47.6,.5],[DUR,67.3,47.6,.485]];
+const camAt=t=>{let i=1;while(i<CAM.length-1&&t>CAM[i][0])i++;const a=CAM[i-1],b=CAM[i],k=ease((t-a[0])/(b[0]-a[0]));return{x:lerp(mx(a[1]),mx(b[1]),k),y:lerp(my(a[2]),my(b[2]),k),s:Math.exp(lerp(Math.log(a[3]),Math.log(b[3]),k))};};
+const CY=850;let cam;const pr=(lo,la)=>[540+(mx(lo)-cam.x)*cam.s,CY+(my(la)-cam.y)*cam.s];
+// Қабаттар
+const LY={};D.layers.forEach((l,i)=>(LY[l[0]]??=[]).push([l[1],i]));
+const sdf=new THREE.DataArrayTexture(new Uint16Array(bin),D.W,D.H,D.layers.length);Object.assign(sdf,{format:THREE.RedFormat,type:THREE.HalfFloatType,minFilter:THREE.LinearFilter,magFilter:THREE.LinearFilter,needsUpdate:true});
+const pair=(k,Y)=>{const a=LY[k];if(Y<=a[0][0])return[a[0][1],a[0][1],0];for(let i=1;i<a.length;i++)if(Y<=a[i][0])return[a[i-1][1],a[i][1],ease((Y-a[i-1][0])/(a[i][0]-a[i-1][0]))];const z=a.at(-1)[1];return[z,z,0];};
+const col=h=>{const n=parseInt(h.slice(1),16);return new THREE.Vector3((n>>16)/255,(n>>8&255)/255,(n&255)/255);};
+const C={one:'#12BFD0',kishi:'#F29A1F',orta:'#12BFD0',uly:'#6CC24A',ru:'#B5332B',dz:'#8B4BB8'};
+const u={map:{value:tex},sd:{value:sdf},cam:{value:new THREE.Vector3()},MS:{value:new THREE.Vector4(M.X0,M.Y0,M.S,0)},MD:{value:new THREE.Vector2(M.W,M.H)},G:{value:new THREE.Vector4(D.L0,D.L1,D.A0,D.A1)},
+ K:{value:new THREE.Vector3()},Dz:{value:new THREE.Vector3()},Ru:{value:new THREE.Vector3()},Z:{value:new THREE.Vector4(LY.uly[0][1],LY.kishi[0][1],LY.ken[0][1],LY.kz[0][1])},
+ kOff:{value:0},kA:{value:1},dA:{value:0},rA:{value:0},split:{value:0},hat:{value:new THREE.Vector2()},fall:{value:new THREE.Vector3()},ken:{value:0},kenM:{value:D.kenMax},kz:{value:0},red:{value:0},time:{value:0},
+ cO:{value:col(C.one)},cK:{value:col(C.kishi)},cU:{value:col(C.uly)},cR:{value:col(C.ru)},cD:{value:col(C.dz)}};
+const mat=new THREE.ShaderMaterial({glslVersion:THREE.GLSL3,uniforms:u,vertexShader:'void main(){gl_Position=vec4(position.xy,0.,1.);}',fragmentShader:`precision highp float;precision highp sampler2DArray;out vec4 o;
+uniform sampler2D map;uniform sampler2DArray sd;uniform vec3 cam,K,Dz,Ru,fall,cO,cK,cU,cR,cD;uniform vec4 MS,G,Z;uniform vec2 MD,hat;uniform float kOff,kA,dA,rA,split,ken,kenM,kz,red,time;
+float S(vec2 g,float l){return texture(sd,vec3(g,l)).r;}
+float P(vec2 g,vec3 k){return mix(S(g,k.x),S(g,k.y),k.z);}
+void main(){vec2 f=vec2(gl_FragCoord.x,1920.-gl_FragCoord.y),p=(f-vec2(540.,${CY}.))/cam.z+cam.xy;
+ vec2 uv=p/MD;vec3 c=texture(map,vec2(uv.x,1.-uv.y)).rgb;c=mix(vec3(dot(c,vec3(.3,.6,.1))),c,.82)*1.02;
+ float lon=(p.x+MS.x)/MS.z*360.-180.,lat=degrees(atan(sinh(3.14159265*(1.-2.*(p.y+MS.y)/MS.z))));
+ vec2 g=vec2((lon-G.x)/(G.y-G.x),(G.w-lat)/(G.w-G.z));float px=.022/cam.z;float lum=dot(c,vec3(.3,.6,.1));
+ #define FILL(C,a) c=mix(c,(C)*(.45+lum*1.15),a)
+ #define AA(s) smoothstep(-px,px,s)
+ #define EDGE(s,w) (1.-smoothstep(w-.6,w+.6,abs(s)/px))
+ float far=smoothstep(63.,57.,lat)*step(0.,g.x)*step(g.x,1.);
+ float r=P(g,Ru),d=P(g,Dz),k=P(g,K)-kOff;float mk=AA(k)*kA;
+ float mr=AA(r)*rA*far*(1.-mk);FILL(cR,mr*.5);c=mix(c,cR*1.5,EDGE(r,1.3)*rA*far*(1.-mk)*.8);
+ float md=AA(d)*dA*(1.-mk);FILL(cD,md*.55);c=mix(c,cD*1.5,EDGE(d,1.3)*dA*(1.-mk)*.8);
+ float su=S(g,Z.x),sk=S(g,Z.y),U=AA(su),Q=AA(sk)*(1.-U),O=(1.-U)*(1.-Q);
+ vec3 kc=mix(cO,cO*O+cK*Q+cU*U,split);
+ float n=.5*sin(lon*.9+lat*.4)+.35*sin(lon*2.3-lat);          // солтүстіктен оңтүстікке жылжитын шек
+ vec3 w=smoothstep(vec3(-.5),vec3(.5),vec3(lat)+n-mix(vec3(58.,58.,49.),vec3(38.,41.,37.),fall));
+ float fl=w.x*Q+w.y*O+w.z*U;
+ float ln=smoothstep(.0,.25,abs(fract((f.x+f.y+time*14.)/34.)-.5)-.25);
+ kc=mix(kc,cR*1.15,ln*(hat.x*Q+hat.y*O)*(1.-fl)*.75);
+ kc=mix(kc,cR*1.05,fl);
+ FILL(kc,mk*mix(.72,.56,fl));
+ c+=kc*exp(-max(k,0.)*3.2)*mk*.28*(1.-fl);
+ float zb=max(EDGE(su,1.5),EDGE(sk,1.5)*(1.-U))*split*mk*(1.-fl);c=mix(c,vec3(1.,.97,.88),zb*.85);
+ c=mix(c,mix(vec3(1.),cR*1.5,fl*.9),EDGE(k,2.2)*kA*.95);
+ float q=S(g,Z.z)-mix(kenM,0.,ken);float mq=AA(q)*step(.001,ken);FILL(cO*1.1,mq*.85);c=mix(c,vec3(1.),EDGE(q,2.)*step(.001,ken));
+ float z=S(g,Z.w)-mix(6.5,0.,kz);float mz=AA(z)*step(.001,kz);FILL(cO*1.12,mz*.85);c=mix(c,vec3(1.,.83,.3),EDGE(z,3.)*step(.001,kz));
+ c=mix(c,c*vec3(1.1,.45,.4),red*.5);
+ float top=1.-smoothstep(120.,520.,f.y),bot=smoothstep(1060.,1330.,f.y);vec3 dk=vec3(.075,.055,.035);
+ c=mix(c,dk,top*.86);c=mix(c,dk,max(bot*.95,smoothstep(1300.,1420.,f.y)));
+ o=vec4(c,1.);}`});
+const R=new THREE.WebGLRenderer({canvas:$('gl'),antialias:false,preserveDrawingBuffer:true});R.setPixelRatio(1);R.setSize(1080,1920,false);R.outputColorSpace=THREE.LinearSRGBColorSpace;
+const SC=new THREE.Scene();const quad=new THREE.Mesh(new THREE.PlaneGeometry(2,2),mat);quad.frustumCulled=false;SC.add(quad);const CM=new THREE.Camera();
+const c=$('ov').getContext('2d');
+const fmt=v=>Math.round(v/1).toString().replace(/\B(?=(\d{3})+$)/g,' ');
+function txt(s,x,y,size,o={}){if((o.a??1)<=.01)return;c.save();c.globalAlpha=o.a??1;c.translate(x,y);c.rotate(o.r||0);c.font=`${o.w||900} ${size}px M`;c.textAlign=o.al||'center';c.textBaseline='middle';c.shadowColor='rgba(15,10,4,.85)';c.shadowBlur=size*.28;c.shadowOffsetY=2;c.fillStyle=o.c||'#fff';c.fillText(s,0,0);c.fillText(s,0,0);c.restore();}
+// Аумақ кестесі (мың км²) -> [бәрі, Кіші, Орта, Ұлы]
+const KY=LY.K.map(x=>x[0]);
+const areaAt=Y=>{let i=0,f=0;if(Y>=KY.at(-1)){i=KY.length-2;f=1;}else if(Y>KY[0]){while(Y>KY[i+1])i++;f=ease((Y-KY[i])/(KY[i+1]-KY[i]));}const q=Math.min((i+f)*20,D.area.length-1),a=Math.floor(q),b=Math.min(a+1,D.area.length-1);return D.area[a].map((v,j)=>lerp(v,D.area[b][j],q-a));};
+const KH=[[1465,1474,'Керей мен Жәнібек'],[1474,1511,'Бұрындық хан'],[1511,1521,'Қасым хан'],[1521,1533,'Тахир хан'],[1533,1538,'Бұйдаш хан'],[1538,1580,'Хақназар хан'],[1580,1582,'Шығай хан'],[1582,1598.9,'Тәуекел хан'],[1598.9,1628,'Есім хан'],[1628,1652,'Жәңгір хан'],[1652,1680,'Батыр хан'],[1680,1715,'Тәуке хан'],[1715,1718,'Қайып хан'],[1771,1781,'Абылай хан'],[1841,1847.6,'Кенесары хан']];
+const ZK={kishi:[[1718,1748,'Әбілқайыр хан'],[1748,1786,'Нұралы хан'],[1797,1805,'Айшуақ хан'],[1812,1824,'Шерғазы хан']],orta:[[1719,1734,'Сәмеке хан'],[1734,1771,'Әбілмәмбет хан'],[1781,1819,'Уәли хан']],uly:[[1720,1740,'Жолбарыс хан']]};
+const ZN={kishi:'Кіші жүз',orta:'Орта жүз',uly:'Ұлы жүз'},ZE={kishi:1824.6,orta:1822.9,uly:1846.6};
+const at=(a,Y)=>a.find(x=>Y>=x[0]&&Y<x[1])?.[2];
+let ph='';
+function panel(Y,fin){let h='';const k=at(KH,Y);
+ if(fin)h='<div class="k">Аумағы</div><div class="v">2 724 900 км²</div>';
+ else if(k)h=`<div class="k">Билеуші</div><div class="v">${k}</div>`;
+ else if(Y>=1718&&Y<1846.6)h=['kishi','orta','uly'].map(z=>{const r=Y>=ZE[z],n=at(ZK[z],Y);return`<div class="r" style="opacity:${r?.6:1}"><b style="background:${r?C.ru:C[z]}"></b><i>${ZN[z]}</i>${r?'Ресей құрамында':n||''}</div>`;}).join('');
+ if(h!==ph){$('pan').innerHTML=ph=h;}$('pan').style.opacity=h&&Y>=1465?1:0;}
+function draw(t){const Y=yearAt(t);cam=camAt(t);
+ const sh=prog(t,EV[8].T,.15)*(1-prog(t,EV[8].T+.25,.7));cam.x+=Math.sin(t*61)*9*sh/cam.s;cam.y+=Math.cos(t*53)*7*sh/cam.s;
+ u.cam.value.set(cam.x,cam.y,cam.s);u.time.value=t;
+ const born=yp(Y,1464.9,1468.5);u.K.value.set(...pair('K',Y));u.kOff.value=D.seedMax*(1-born);
+ const e18=prog(t,EV[19].T-.6,1.4);u.kA.value=born>0?1:0;
+ u.Dz.value.set(...pair('D',Y));const dA=yp(Y,1612,1630)*(1-yp(Y,1757.6,1759));u.dA.value=dA;
+ u.Ru.value.set(...pair('R',Y));const rA=yp(Y,1545,1556);u.rA.value=rA*(1-e18*.35);
+ const sp=yp(Y,1718,1719.2)*(1-yp(Y,1771,1772.6))+yp(Y,1781,1782.2);u.split.value=sp;
+ u.hat.value.set(yp(Y,1731,1732)*sp,yp(Y,1740,1741)*sp);
+ const fa=[yp(Y,1823.9,1825.3),yp(Y,1822,1823.5),yp(Y,1844.5,1847.2)];u.fall.value.set(...fa);
+ const ken=yp(Y,1835,1843)*(1-yp(Y,1847.1,1848.1));u.ken.value=ken;u.kz.value=prog(t,EV[19].T-.15,1.7);
+ u.red.value=prog(t,EV[8].T,.12)*(1-prog(t,EV[8].T+.2,1.3))+.6*prog(t,EV[18].T,.2)*(1-prog(t,EV[18].T+.3,1.6));
+ R.render(SC,CM);
+ // Жазулар
+ c.clearRect(0,0,1080,1920);const A=areaAt(Y),z=cam.s/.5,hk=prog(t,E.hook-.35,.35);
+ const inMap=(x,y)=>x>90&&x<990&&y>470&&y<1190;
+ // көршілер
+ {const [x,y]=pr(85.6,44.6);{const X=Math.min(x,945),dA=u.dA.value*clamp((1010-x)/60);txt('Жоңғар',X,y-16,32,{a:dA*.95,c:'#F0DCFF'});txt('хандығы',X,y+18,32,{a:dA*.95,c:'#F0DCFF'});}}
+ {const [x,y]=pr(76,57);const a=rA*(1-e18)*yp(Y,1590,1605);if(a>0)txt(Y<1721?'Мәскеу патшалығы':'Ресей империясы',clamp(x,835,850),Math.max(y,395),32,{a:a*.95,c:'#FFD9D2'});}
+ // қазақ жері
+ const one=clamp(1-2.2*sp)*born*(1-Math.max(...fa));const wide=yp(Y,1484,1506);
+ if(one>.01&&Y<1800){const q=pr(lerp(71,67.5,wide),lerp(47.6,48.6,wide)),v=(Y<1470?D.seed[Math.round(born*20)]:A[0])*1000,g=lerp(.6,1,wide);
+  txt(Y<1484?'Қазақ хандығы':'ҚАЗАҚ ХАНДЫҒЫ',q[0],q[1]-46*g*z,44*g*z,{a:one,r:-.03});txt(fmt(Math.round(v/1000)*1000)+' км²',q[0],q[1]+14*g*z,66*g*z,{a:one,r:-.03});}
+ const L={kishi:[56.2,48.9,1],orta:[71.3,49.7,2],uly:[71.6,43.6,3]};
+ ['kishi','orta','uly'].forEach((k,i)=>{const a=clamp(2.2*sp-1.2)*clamp(1-fa[i]*2);if(a<.01)return;const q=pr(L[k][0],L[k][1]-(k==='uly'?1.1*ken:0));q[0]=Math.max(q[0],185);const s=k==='uly'?.82:1;
+  const pin=EV.find(e=>e.p&&t>=e.T-.3&&t<e.T+e.d)&&k==='uly';const dx=k==='uly'?0:0;
+  txt(ZN[k],q[0]+dx,q[1]-20*z*s,40*z*s,{a});if(!pin&&!(k==='uly'&&ken>.05))txt(fmt(Math.round(A[L[k][2]])*1000)+' км²',q[0]+dx,q[1]+20*z*s,34*z*s,{a});});
+ if(ken>.05){const q=pr(68.3,47.9);txt('Кенесары хандығы',q[0],q[1],36*z*.8,{a:clamp(ken*2.5-1.5),r:.33});}
+ {const k=prog(t,EV[19].T+.9,.7);if(k>0){const q=pr(67.3,48.3);txt('ҚАЗАҚСТАН',q[0],q[1],lerp(60,96,k)*z,{a:k});}}
+ // оқиға орны
+ EV.forEach(e=>{if(!e.p)return;const a=prog(t,e.T,.3)*(1-prog(t,e.T+e.d-.3,.3));if(a<=.01)return;const q=pr(e.p[0],e.p[1]),f=((t-e.T)%1.2)/1.2;
+  c.save();c.globalAlpha=a;c.strokeStyle='#FFD34D';c.lineWidth=5*(1-f)+1;c.beginPath();c.arc(q[0],q[1],12+f*58,0,7);c.stroke();c.fillStyle='#FFD34D';c.strokeStyle='#2a1a08';c.lineWidth=4;c.beginPath();c.arc(q[0],q[1],12,0,7);c.fill();c.stroke();c.restore();
+  txt(e.p[2],q[0],q[1]+40,34,{a,c:'#FFE79A'});});
+ // Мәтін блогы
+ $('hook').style.opacity=prog(t,-.3,.3)*(1-hk);$('hook').style.transform=`scale(${1+.03*clamp(t/3)})`;
+ panel(Y,t>EV[19].T+.4);
+ $('yr').style.opacity=hk;const yi=Math.floor(Y),md=Math.floor((Y-yi)*360);$('yr').textContent=yi;
+ const mo=['қаңтар','ақпан','наурыз','сәуір','мамыр','маусым','шілде','тамыз','қыркүйек','қазан','қараша','желтоқсан'];
+ const i=EV.findLastIndex(e=>t>=e.T-.05),e=EV[i];let o=0;
+ if(e){const end=i===EV.length-1?DUR+9:e.T+e.d*.9;const a=prog(t,e.T-.05,.28);o=a*(1-prog(t,end-.28,.24));$('et').textContent=e.t;$('es').textContent=e.s;$('et').style.fontSize=Math.min(58,58*26/e.t.length)+'px';$('ev').style.transform=`translateY(${(1-a)*26}px)`;
+  const p=1+.1*prog(t,e.T-.05,.12)*(1-prog(t,e.T+.1,.4));$('yr').style.transform=`scale(${p})`;}
+ $('ev').style.opacity=o;
+ const b=prog(t,DUR-4.3,.4);$('sub1').style.opacity=b;const pu=1+.05*Math.max(0,Math.sin((t-DUR+4.3)*5));$('sub1').style.transform=`translateX(-50%) scale(${(.6+.4*b)*pu})`;
+}
+window.TL={ev:EV.map(e=>[e.T,e.m,e.y]),dur:DUR};
+start({dur:DUR,draw});
+</script>
