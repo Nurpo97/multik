@@ -11,13 +11,14 @@
 <script type="module">
 import {start,prog,lerp,clamp,ease,rnd} from '../lib/mult.js';
 const $=i=>document.getElementById(i),J=f=>fetch(f).then(r=>r.json()),[G,E]=await Promise.all([J('жоңғар_соғысы/geo.json'),J('кенесары_майдан/оқиға.json')]);
-const im=new Image();im.src='жоңғар_соғысы/map.jpg';await im.decode();await Promise.all(['700 30px M','900 30px M'].map(f=>document.fonts.load(f,'Қәғ')));
+const im=new Image();im.src='жоңғар_соғысы/map.jpg';const wi=new Image();wi.src='кенесары_майдан/кең.jpg';await Promise.all([im.decode(),wi.decode()]);const WX=39*512,WY=15*512,WW=10*512,WH=15*512; // кең карта: тұтас Қазақстан
+await Promise.all(['700 30px M','900 30px M'].map(f=>document.fonts.load(f,'Қәғ')));
 const c=$('c').getContext('2d'),V=E.ev;let tt=E.hook;V.forEach(e=>{e.T=tt;tt+=e.d;});const DUR=tt+E.end,END=tt,TP=Math.PI*2;
 const mx=l=>(l+180)/360*G.S-G.X0,my=a=>(1-Math.log(Math.tan(a*Math.PI/180)+1/Math.cos(a*Math.PI/180))/Math.PI)/2*G.S-G.Y0,pj=R=>R.map(r=>r.map(p=>[mx(p[0]),my(p[1])]));
-const RU=pj(E.ru),QO=pj(E.qo),UL=pj(E.uly),C=[mx(E.C[0]),my(E.C[1])];
-const S0={R:E.R0,th:V[0].th,k:1000,e:55,n:'ru',j:0,a:-.9,c:[69,48.3,28]};let un=V[0].th;V.forEach((e,i)=>{e.P=i?V[i-1]:S0;let d=(e.th-un)%TP;if(d>Math.PI)d-=TP;if(d<-Math.PI)d+=TP;un+=d;e.th=un;});
+const RU=pj(E.ru),QO=pj(E.qo),UL=pj(E.uly),KZ=pj(E.kzb),ix=k=>V.findIndex(e=>e.id===k),Q1=ix('q1'),Q2=ix('q2'),KH=ix('khan'),BK=ix('bek'),C=[mx(E.C[0]),my(E.C[1])];
+const S0={R:E.R0,th:V[0].th,k:1000,e:55,kv:0,ev:0,n:'ru',j:0,a:-.9,c:[67,48.3,44]};let un=V[0].th;V.forEach((e,i)=>{e.P=i?V[i-1]:S0;let d=(e.th-un)%TP;if(d>Math.PI)d-=TP;if(d<-Math.PI)d+=TP;un+=d;e.th=un;});
 const at=t=>{const i=V.findLastIndex(e=>t>=e.T);if(i<0)return[S0,S0,0,-1];const e=V[i];return[e.P,e,ease((t-e.T)/(e.d*.72)),i];};
-let cam;const camAt=t=>{const[a,b,k]=at(t),e=prog(t,END,2),q=clamp(k*1.15);let w=lerp(Math.exp(lerp(Math.log(a.c[2]),Math.log(b.c[2]),q)),28,e),x=lerp(lerp(mx(a.c[0]),mx(b.c[0]),q),mx(68.3),e),y=lerp(my(a.c[1]),my(b.c[1]),q);const s=1080/(w/360*G.S);x=clamp(x,540/s+4,G.W-540/s-4);y=clamp(y,1010/s+4,G.H-910/s-4);return{x,y,s};};
+let cam;const camAt=t=>{const[a,b,k]=at(t),e=prog(t,END,2),q=clamp(k*1.15);let w=lerp(Math.exp(lerp(Math.log(a.c[2]),Math.log(b.c[2]),q)),44,e),x=lerp(lerp(mx(a.c[0]),mx(b.c[0]),q),mx(67),e),y=lerp(my(a.c[1]),my(b.c[1]),q);const s=1080/(w/360*G.S);const z=clamp((w-25)/10),B=(a,b)=>lerp(a,b,z);x=clamp(x,B(0,WX-G.X0)+540/s+4,B(G.W,WX-G.X0+WW)-540/s-4);y=clamp(y,B(0,WY-G.Y0)+1010/s+4,B(G.H,WY-G.Y0+WH)-910/s-4);return{x,y,s,w};};
 const sx=p=>[540+(p[0]-cam.x)*cam.s,1010+(p[1]-cam.y)*cam.s];
 // Көтеріліс аймағы: орталықтан бұрыш бойынша қашықтық; шептің шеті сәл толқып тұрады
 const rad=(t,th)=>{const[a,b,k]=at(t),N=a.R.length,u=((th/TP%1)+1)%1*N,i=Math.floor(u),f=u-i,g=R=>lerp(R[i%N],R[(i+1)%N],f);return lerp(g(a.R),g(b.R),k)+Math.sin(th*9+t*.9)*2.6+Math.sin(th*23+1)*3.2+Math.sin(th*41)*2;};
@@ -47,32 +48,36 @@ function swords(x,y,a,t){if(a<.02)return;c.save();c.globalAlpha=a;c.translate(x,
 const FT=[[68.47,44.13,'Созақ',.2,1],[67.25,43.9,'Жаңақорған',.34,0],[66.4,44.25,'Жөлек',.48,-1],[65.5,44.85,'Ақмешіт',.62,-1]];
 const CT=[[69.15,54.87,'Петропавл',1],[73.37,54.98,'Омбы',1],[55.1,51.77,'Орынбор',1],[58.57,51.2,'Орск',1],[61.57,54.08,'Троицк',1],[75.5,49.41,'Қарқаралы',1],[69.4,53.28,'Көкшетау',1],[71.45,51.17,'Ақмола',1],[80.2,50.4,'Семей',1]],CQ=[[68.25,43.3,'Түркістан',1],[69.28,41.3,'Ташкент',1],[71.37,42.9,'Әулиеата',1],[70.95,40.53,'Қоқан',1]];
 const MO=['ҚАҢТАР','АҚПАН','НАУРЫЗ','СӘУІР','МАМЫР','МАУСЫМ','ШІЛДЕ','ТАМЫЗ','ҚЫРКҮЙЕК','ҚАЗАН','ҚАРАША','ЖЕЛТОҚСАН'];
-const moAt=(t,i)=>{if(i<0)return 10+clamp(t/9)*.3;const e=V[i],tail=j=>{const y=V[j].m,n=V[j+1]?.m??y+1;return y+Math.min(3.9,(n-y)*.45);},y0=i?tail(i-1):10.3,f=(t-e.T)/e.d;return f<.28?lerp(y0,e.m+.02,ease(f/.28)):lerp(e.m+.02,Math.max(e.m+.5,tail(i)),(f-.28)/.72);};
+const moAt=(t,i)=>{if(i<0)return 11+clamp(t/9)*.3;const e=V[i],tail=j=>{const y=V[j].m,n=V[j+1]?.m??y+.1;return Math.max(y+Math.min(3.9,(n-y)*.45),V[j].dd||V[j].hm?y+.85:0);},y0=i?tail(i-1):11.3,f=(t-e.T)/e.d,mid=e.dd||e.hm?e.m+.8:e.m+.3*(tail(i)-e.m),z=e.dd||e.hm?.86:.5;return f<.28?lerp(y0,e.m+.02,ease(f/.28)):f<z?lerp(e.m+.02,Math.max(e.m+.03,mid),(f-.28)/(z-.28)):lerp(Math.max(e.m+.03,mid),tail(i),(f-z)/(1-z));};
 function draw(t){cam=camAt(t);const[a,b,k,i]=at(t),e=V[i],fin=prog(t,END,.7),hk=prog(t,E.hook-.35,.35),js=lerp(a.j,b.j,k),al=1-fin,dead=i===V.length-1?prog(t,e.T,.8):0;
- const w=1080/cam.s,h=1920/cam.s;c.globalAlpha=1;c.imageSmoothingQuality='high';c.drawImage(im,cam.x-w/2,cam.y-1010/cam.s,w,h,0,0,1080,1920);
+ const w=1080/cam.s,h=1920/cam.s;c.globalAlpha=1;c.imageSmoothingQuality='high';const q0=sx([WX-G.X0,WY-G.Y0]),q1=sx([0,0]),near=clamp((25-cam.w)/2);if(near<1)c.drawImage(wi,q0[0],q0[1],WW*cam.s,WH*cam.s);if(near>0){c.globalAlpha=near;c.drawImage(im,cam.x-w/2,cam.y-1010/cam.s,w,h,0,0,1080,1920);c.globalAlpha=1;}
  const F=front(t,thAt(t));
- const fill=(R,col)=>{poly(R);c.fillStyle=col;c.fill('evenodd');c.strokeStyle='rgba(255,255,255,.7)';c.lineWidth=2.5;c.lineJoin='round';c.stroke();};
+ const fill=(R,col)=>{poly(R);c.fillStyle=col;c.fill('evenodd');c.strokeStyle='rgba(0,0,0,.28)';c.lineWidth=2;c.lineJoin='round';c.stroke();};
  const reg=()=>{c.beginPath();F.forEach((p,n)=>n?c.lineTo(...p):c.moveTo(...p));c.closePath();};
  c.save();c.beginPath();c.rect(0,0,1080,1920);F.forEach((p,n)=>n?c.lineTo(...p):c.moveTo(...p));c.closePath();c.clip('evenodd');fill(RU,'rgba(205,16,52,.56)');fill(QO,'rgba(140,84,20,.6)');fill(UL,'rgba(60,180,60,.5)');c.restore();
- c.save();reg();c.fillStyle='rgba(8,140,162,.66)';c.fill();c.strokeStyle='rgba(255,255,255,.22)';c.lineWidth=16;c.lineJoin='round';c.stroke();c.strokeStyle='#fff';c.lineWidth=4;c.stroke();
+ c.save();reg();c.fillStyle='rgba(8,140,162,.66)';c.fill();c.strokeStyle='rgba(6,60,75,.45)';c.lineWidth=12;c.lineJoin='round';c.stroke();c.strokeStyle='#7FE9F5';c.lineWidth=3.5;c.stroke();
  // жүз шекаралары
  reg();c.clip();c.globalAlpha=js*.75;c.strokeStyle='#fff';c.lineWidth=2.5;c.setLineDash([12,9]);for(const L of[[[61.2,62],[61.2,47.5],[62.4,46.2],[63.4,44.8],[64.5,43.4]],[[65.6,42.4],[67.3,43.6],[69.6,44.4],[72,45.1],[74.5,46.3],[78,46.7]]]){c.beginPath();L.forEach((p,n)=>{const q=sx([mx(p[0]),my(p[1])]);n?c.lineTo(...q):c.moveTo(...q);});c.stroke();}c.restore();
+ // Қазіргі Қазақстан шекарасы: жіңішке ақ сызық
+ c.save();poly(KZ);c.lineJoin='round';c.strokeStyle='rgba(0,0,0,.4)';c.lineWidth=8;c.stroke();c.strokeStyle='#fff';c.lineWidth=4;c.stroke();c.restore();
  const lb=(s,lo,la,z,o,col='#fff')=>{const q=sx([mx(lo),my(la)]);c.font=`700 ${z}px M`;const m=c.measureText(s).width/2+14;txt(s,q[0],q[1],z,o*clamp((q[1]-440)/40)*clamp((q[0]-m)/30)*clamp((1080-m-q[0])/30),col,700);};
- const city=(lo,la,n,d,kd)=>{const q=sx([mx(lo),my(la)]);if(q[1]<450||q[0]<30||q[0]>1050||q[1]>1900||(e&&e.p&&e.p[2]===n&&t<e.T+e.d-.1))return;if(kd)flag(q[0],q[1]-2,kd,.95*al,.8,t);d?0:q[1]+=27;txt(n,q[0]+d*22,q[1],25,.95*al,'#fff',700,d>0?'left':d?'right':'center');};
+ const city=(lo,la,n,d,kd)=>{const al=(1-fin)*clamp((34-cam.w)/6);if(al<.02)return;const q=sx([mx(lo),my(la)]);if(q[1]<450||q[0]<30||q[0]>1050||q[1]>1900||(e&&e.p&&e.p[2]===n&&t<e.T+e.d-.1))return;if(kd)flag(q[0],q[1]-2,kd,.95*al,.8,t);d?0:q[1]+=27;txt(n,q[0]+d*22,q[1],25,.95*al,'#fff',700,d>0?'left':d?'right':'center');};
  CT.forEach(x=>city(...x,x[2]==='Ақмола'&&i>2?'':'ru'));CQ.forEach(x=>city(...x,'qo'));
- {const g=V[5];FT.forEach(([lo,la,n,f,d])=>{const tk=g.T+f*g.d,won=prog(t,tk,.25),q=sx([mx(lo),my(la)]);city(lo,la,n,d,won>.5?'kz':'qo');if(i===5)swords(q[0],q[1]-48,prog(t,tk-.3,.2)*(1-prog(t,tk+.45,.25)),t);});}
- if(i>=12)for(const[lo,la,n]of[[61.27,48.62,'Ырғыз бекінісі'],[63.6,49.63,'Торғай бекінісі']]){const g=prog(t,V[12].T+.8,.4);if(g>.5)city(lo,la,n,1,'ru');}
+ {const g=V[Q1];FT.forEach(([lo,la,n,f,d])=>{const tk=g.T+f*g.d,won=prog(t,tk,.25),q=sx([mx(lo),my(la)]);city(lo,la,n,d,won>.5?'kz':'qo');for(const[w,o]of[[Q1,f],[Q2,(f-.1)*1.1]])if(i===w&&!(w===Q2&&n==='Ақмешіт')){const z=V[w].T+o*V[w].d;swords(q[0],q[1]-48,prog(t,z-.3,.2)*(1-prog(t,z+.5,.25)),t);}});}
+ if(i>=BK)for(const[lo,la,n]of[[61.27,48.62,'Ырғыз бекінісі'],[63.6,49.63,'Торғай бекінісі']]){const g=prog(t,V[BK].T+.8,.4);if(g>.5)city(lo,la,n,1,'ru');}
  lb('Балқаш',75.2,46.15,23,.85,'#CFE4FF');lb('Арал',60,45.1,25,.9,'#CFE4FF');lb('РЕСЕЙ ИМПЕРИЯСЫ',66,56.6,34,.9*al,'#FFE1E4');lb('ҚОҚАН ХАНДЫҒЫ',67.6,42.1,28,.95*al,'#FFE7A8');lb('ҰЛЫ ЖҮЗ',78.3,45.2,28,.9*al);lb('ҚЫРҒЫЗДАР',76.2,41.4,28,.95*al,'#F0E0FF');lb('ЦИН ИМПЕРИЯСЫ',85.5,45,30,.8*al);
- const kl=(i>=6||fin)?'КЕНЕСАРЫ ХАН':'КЕНЕСАРЫ СҰЛТАН';{const th=thAt(t)+Math.PI,R=rad(t,th)*.4,z=i<3?25:34,q=sx([C[0]+Math.cos(th)*R,C[1]+Math.sin(th)*R]);c.font=`700 ${z}px M`;const m=c.measureText(kl).width/2+20;txt(kl,clamp(q[0],m,1080-m),q[1],z,.97*hk*clamp((q[1]-440)/40),'#E9FBFF',700);}
+ const kl=(i>=KH||fin)?'КЕНЕСАРЫ ХАН':'КЕНЕСАРЫ СҰЛТАН';{const th=thAt(t)+Math.PI,R=rad(t,th)*.4,z=i<3?25:34,q=sx([C[0]+Math.cos(th)*R,C[1]+Math.sin(th)*R]);c.font=`700 ${z}px M`;const m=c.measureText(kl).width/2+20;txt(kl,clamp(q[0],m,1080-m),q[1],z,.97*hk*clamp((q[1]-440)/40),'#E9FBFF',700);}
  // әскер
  const kn=i<0?0:ease((t-e.T)/(e.d*.45)),nk=lerp(a.k,b.k,kn),jz=n=>js>.5?['kz','ki','ul'][n%3]:'kz',same=a.n===b.n,ne=same?lerp(a.e,b.e,kn):b.e,ae=al*(1-dead)*(same?1:prog(t,e.T+.45,.4));
  const TE=troops(t,1,ne,()=>b.n,ae),TO=!same?troops(t,1,a.e,()=>a.n,al*(1-prog(t,e.T,.4))):null,TK=troops(t,-1,nk,jz,al*(1-dead));
- if(e&&e.p&&!dead){const o=prog(t,e.T+.25,.3)*(1-prog(t,e.T+e.d-.35,.3)),q=sx([mx(e.p[0]),my(e.p[1])]);swords(q[0],q[1],o,t);txt(e.p[2],q[0],q[1]+52,34,o,'#FFE79A',900);}
+ if(e&&e.p&&!dead){const o=prog(t,e.T+.25,.3)*(1-prog(t,e.T+e.d-.35,.3)),q=sx([mx(e.p[0]),my(e.p[1])]);swords(q[0],q[1],o,t);txt(e.p[2],q[0],q[1]+(e.up?-54:52),34,o,'#FFE79A',900);}
  const an=lerp(a.a,b.a,clamp(k*1.3)),num=(T,n,dir,edge,o)=>{if(!T||o<.02||n<20)return;const z=clamp(64+n/1000*1.9,64,106),s=fmt(n>1000?Math.round(n/10)*10:n),wd=s.length*z*.31,co=Math.abs(Math.cos(an)*T.v[0]+Math.sin(an)*T.v[1]),ds=36+T.rows*27+z*.55+co*wd;const hx=wd*Math.cos(an)+30;bent(s,clamp(T.p[0]+T.v[0]*ds*dir,hx,1080-hx),clamp(T.p[1]+T.v[1]*ds*dir,540,1640),z,an,o,edge);};
- num(TK,nk,-1,'#0B5A68',al*hk*(1-dead));num(TE,ne,1,EDG[b.n],ae*hk);if(TO)num(TO,a.e,1,EDG[a.n],al*(1-prog(t,e.T,.35)));
+ // сан тек дереккөзде болса ғана жазылады
+ const vis=(u,v)=>u&&v?1:v?prog(t,e.T+.15,.35):u?1-prog(t,e.T,.3):0,val=(u,v,p,q)=>u&&v?lerp(p,q,kn):v?q:p;
+ num(TK,val(a.kv,b.kv,a.k,b.k),-1,'#0B5A68',al*hk*(1-dead)*vis(a.kv,b.kv));if(same)num(TE,val(a.ev,b.ev,a.e,b.e),1,EDG[b.n],ae*hk*vis(a.ev,b.ev));else{if(b.ev)num(TE,b.e,1,EDG[b.n],ae*hk);if(a.ev)num(TO,a.e,1,EDG[a.n],al*(1-prog(t,e.T,.35)));}
  const g=c.createLinearGradient(0,0,0,470);g.addColorStop(0,'rgba(0,0,0,.72)');g.addColorStop(.65,'rgba(0,0,0,.45)');g.addColorStop(1,'rgba(0,0,0,0)');c.fillStyle=g;c.fillRect(0,0,1080,470);
  const dn=Math.max(1-hk,fin);if(dn>0){const q=c.createLinearGradient(0,1050,0,1920);q.addColorStop(0,'rgba(0,0,0,0)');q.addColorStop(.35,`rgba(0,0,0,${.62*dn})`);q.addColorStop(1,`rgba(0,0,0,${.75*dn})`);c.fillStyle=q;c.fillRect(0,1050,1080,870);}
- const m=Math.floor(moAt(t,i)+1e-4);$('yr').textContent=1837+Math.floor(m/12);$('mo').textContent=MO[m%12];$('mo').style.left=64+$('yr').offsetWidth+22+'px';$('yr').style.opacity=$('mo').style.opacity=1-fin;$('hook').style.opacity=1-hk;$('fin').style.opacity=prog(t,END+.3,.5);
+ const m=Math.floor(moAt(t,i)+1e-4);$('yr').textContent=1837+Math.floor(m/12);$('mo').textContent=(e?.dd&&m===Math.floor(e.m)&&t>e.T+e.d*.24?e.dd+' ':'')+MO[m%12];$('mo').style.left=64+$('yr').offsetWidth+22+'px';$('yr').style.opacity=$('mo').style.opacity=1-fin;$('hook').style.opacity=1-hk;$('fin').style.opacity=prog(t,END+.3,.5);
  let o=0;if(e){o=prog(t,e.T,.25)*(1-prog(t,(i===V.length-1?END:e.T+e.d)-.2,.2));$('et').textContent=e.t;$('es').textContent=e.s;c.font='900 50px M';$('et').style.fontSize=50*Math.min(1,900/c.measureText(e.t).width)+'px';$('ev').style.transform=`translateX(${(1-prog(t,e.T,.3))*-24}px)`;}$('ev').style.opacity=o*(1-fin);
  const bb=prog(t,DUR-4,.4);$('sub1').style.opacity=bb;$('sub1').style.transform=`translateX(-50%) scale(${(.6+.4*bb)*(1+.05*Math.max(0,Math.sin((t-DUR+4)*5)))})`;
 }
