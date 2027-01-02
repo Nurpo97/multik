@@ -1,0 +1,31 @@
+<!doctype html><html lang="kk"><meta charset="utf-8"><link rel="stylesheet" href="../lib/base.css">
+<style>.x{position:absolute;color:#fff;text-align:center;left:0;right:0;z-index:5}
+#lg{position:absolute;right:60px;top:268px;width:150px;border-radius:30px;z-index:6;box-shadow:0 6px 24px rgba(0,0,0,.6)}
+#y{position:absolute;left:60px;top:300px;z-index:6;font:900 62px/1 M;background:#FFD34D;color:#17130a;border-radius:20px;padding:21px 32px 19px}
+#h{top:452px;font:900 160px/1 M;letter-spacing:-4px;text-shadow:0 8px 30px rgba(0,0,0,.9)}#k{top:630px;font:900 76px/1 M;color:#FFD34D;text-shadow:0 5px 20px rgba(0,0,0,.95)}
+#q{top:1418px;font:900 74px/1.12 M;text-shadow:0 5px 20px rgba(0,0,0,.95)}#q b{color:#FFD34D;font-weight:900}</style><body>
+<canvas id="c" width="1080" height="1920"></canvas><img id="lg" src="../lib/logo.png"><div id="y">1837 – 1847</div>
+<div class="x" id="h">КЕНЕСАРЫ</div><div class="x" id="k">10 ЖЫЛ КҮРЕС</div><div class="x" id="q">Бір хан –<br><b>үш қарсылас</b></div>
+<script type="module">
+import {start} from '../lib/mult.js';
+const J=f=>fetch(f).then(r=>r.json()),[G,E]=await Promise.all([J('жоңғар_соғысы/geo.json'),J('кенесары_майдан/оқиға.json')]);
+const im=new Image();im.src='кенесары_майдан/кең.jpg';await im.decode();await document.fonts.load('900 30px M','Қ');
+const c=document.getElementById('c').getContext('2d'),S=1000/(41/360*G.S),CX=(67+180)/360*G.S-G.X0,my=a=>(1-Math.log(Math.tan(a*Math.PI/180)+1/Math.cos(a*Math.PI/180))/Math.PI)/2*G.S-G.Y0,mx=l=>(l+180)/360*G.S-G.X0,CY=my(48.6);
+const P=(x,y)=>[540+(x-CX)*S,1062+(y-CY)*S],L=(lo,la)=>P(mx(lo),my(la)),path=A=>{c.beginPath();A.forEach((p,i)=>i?c.lineTo(...p):c.moveTo(...p));c.closePath();};
+function draw(){const q=P(39*512-G.X0,15*512-G.Y0),bg=()=>c.drawImage(im,q[0],q[1],5120*S,7680*S);bg();c.fillStyle='rgba(20,3,10,.62)';c.fillRect(0,0,1080,1920);
+ const glow=(x,y,r,col)=>{const g=c.createRadialGradient(x,y,0,x,y,r);g.addColorStop(0,col);g.addColorStop(1,'rgba(0,0,0,0)');c.fillStyle=g;c.fillRect(0,0,1080,1920);};
+ glow(480,620,760,'rgba(215,15,45,.62)');glow(250,1400,520,'rgba(190,110,20,.5)');glow(900,1400,480,'rgba(125,50,190,.62)');
+ const K=E.kzb.map(r=>r.map(p=>L(...p))).filter(r=>r.length>20);
+ for(const k of K){c.save();c.shadowColor='rgba(120,230,255,.95)';c.shadowBlur=60;path(k);c.fillStyle='#123';c.fill();c.restore();c.save();path(k);c.clip();bg();c.fillStyle='rgba(255,225,150,.16)';c.fillRect(0,0,1080,1920);c.restore();}
+ const R=E.ev.at(-1).R,F=R.map((r,i)=>{const t=i/R.length*Math.PI*2;return P(mx(E.C[0])+Math.cos(t)*r,my(E.C[1])+Math.sin(t)*r);});
+ c.save();path(F);c.fillStyle='rgba(0,160,185,.72)';c.fill();c.strokeStyle='#8FF1FC';c.lineWidth=5;c.stroke();c.restore();
+ for(const k of K){path(k);c.strokeStyle='#fff';c.lineWidth=6;c.lineJoin='round';c.stroke();}
+ const T=(s,x,y,z,col='#fff')=>{c.save();c.font=`900 ${z}px M`;c.textAlign='center';c.textBaseline='middle';c.lineJoin='round';c.strokeStyle='rgba(0,0,0,.75)';c.lineWidth=z*.2;c.strokeText(s,x,y);c.fillStyle=col;c.fillText(s,x,y);c.restore();};
+ const arrow=(a,b,d,col)=>{const M=(k)=>[(1-k)**2*a[0]+2*k*(1-k)*d[0]+k*k*b[0],(1-k)**2*a[1]+2*k*(1-k)*d[1]+k*k*b[1]],U=[],V=[];for(let i=0;i<=30;i++){const k=i/30*.8,p=M(k),n=M(k+.01),l=Math.hypot(n[0]-p[0],n[1]-p[1]),w=10+k*20,nx=-(n[1]-p[1])/l,ny=(n[0]-p[0])/l;U.push([p[0]+nx*w,p[1]+ny*w]);V.unshift([p[0]-nx*w,p[1]-ny*w]);}
+  const p=M(.8),l=Math.hypot(b[0]-p[0],b[1]-p[1]),nx=-(b[1]-p[1])/l,ny=(b[0]-p[0])/l;c.save();c.shadowColor='rgba(0,0,0,.7)';c.shadowBlur=18;c.shadowOffsetY=6;path([...U,[p[0]+nx*54,p[1]+ny*54],b,[p[0]-nx*54,p[1]-ny*54],...V]);c.fillStyle=col;c.fill();c.shadowColor='transparent';c.strokeStyle='#fff';c.lineWidth=5;c.lineJoin='round';c.stroke();c.restore();};
+ arrow([250,770],[415,985],[400,800],'#E0182D');arrow([300,1370],[462,1188],[300,1225],'#A8691B');arrow([905,1345],[772,1195],[905,1225],'#7A35B5');
+ T('20 000',588,1046,112);T('САРБАЗ',588,1130,46,'#FFD34D');
+ let g=c.createLinearGradient(0,0,0,760);g.addColorStop(0,'#090105');g.addColorStop(.125,'#090105');g.addColorStop(.45,'rgba(9,1,5,.5)');g.addColorStop(1,'rgba(0,0,0,0)');c.fillStyle=g;c.fillRect(0,0,1080,760);g=c.createLinearGradient(0,1330,0,1920);g.addColorStop(0,'rgba(0,0,0,0)');g.addColorStop(.35,'rgba(0,0,0,.6)');g.addColorStop(1,'rgba(0,0,0,.9)');c.fillStyle=g;c.fillRect(0,1330,1080,590);
+ T('РЕСЕЙ',140,778,50);T('ҚОҚАН',165,1362,50);T('ҚЫРҒЫЗ',905,1384,50);}
+start({dur:1,draw,logo:false});
+</script>
