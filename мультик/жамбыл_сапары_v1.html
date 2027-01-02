@@ -1,0 +1,140 @@
+<!doctype html><html lang="kk"><meta charset="utf-8"><title>Жамбыл облысы сапары</title><link rel="stylesheet" href="../lib/base.css">
+<style>body{margin:0;width:1080px;height:1920px;overflow:hidden;background:#26323c;transform-origin:0 0}canvas{position:absolute;left:0;top:0}</style>
+<body><canvas id="c" width="1080" height="1920"></canvas>
+<script type="module">
+import {W,H,clamp,ease,prog,lerp,start} from '../lib/mult.js';
+import D from '../lib/жамбыл_дерек.js';
+const g=document.getElementById('c').getContext('2d');
+const {st,legs,arr,segs,regs,subs,adm,dur,cum,vo18,mk,roads,sh,sg,T}=D,N=st.length;
+const im=new Image();im.src='../lib/жамбыл_бедер.jpg';await im.decode();
+const bm=await createImageBitmap(im);
+const sm=await createImageBitmap(im,{resizeWidth:bm.width/3|0,resizeHeight:bm.height/3|0,resizeQuality:'high'});
+await document.fonts.load('900 40px M');await document.fonts.load('700 40px M');
+const BW=3072,BH=4608,Y='#ffc83d',NAVY='#0f2233',RED='#ff5436';
+// облыс контурлары
+const AD={Zhambyl:0,Turkestan:1,Shymkent:1,Zhetysu:3,Abay:4,'East Kazakhstan':5,Pavlodar:6,'North Kazakhstan':7,Kostanay:8,Akmola:9,Astana:9,Karagandy:10,Ulytau:11,Kyzylorda:12,Aktobe:13,'West Kazakhstan':14,Atyrau:15,Mangystau:16,Almaty:2};
+const path=Array.from({length:17},()=>new Path2D()),all=new Path2D();
+const shy=new Path2D();for(const [n,rs] of adm)if(n==='Shymkent')for(const r of rs){r.forEach((c,i)=>i?shy.lineTo(c[0],c[1]):shy.moveTo(c[0],c[1]));shy.closePath();}
+for(const [n,rs] of adm)for(const r of rs)for(const p of [path[AD[n]],all]){r.forEach((c,i)=>i?p.lineTo(c[0],c[1]):p.moveTo(c[0],c[1]));p.closePath();}
+// жол: әр бөліктің ұзындық кестесі
+const RP=roads.map(a=>{const q=new Path2D();for(const r of a)r.forEach((c,i)=>i?q.lineTo(c[0],c[1]):q.moveTo(c[0],c[1]));return q;});
+const TC=[0];for(const m of T)TC.push(TC[TC.length-1]+m);const tm=m=>{const a=Math.floor(m/60),b=Math.floor(m%60);return (a?a+' сағ ':'')+b+' мин';};
+const LPK=7.6,PR=257,f1=n=>n.toFixed(1).replace('.',',');
+const LG=legs.map(([k,p])=>{const d=[0];for(let i=1;i<p.length;i++)d.push(d[i-1]+Math.hypot(p[i][0]-p[i-1][0],p[i][1]-p[i-1][1]));return{k,p,d,L:d[d.length-1]};});
+const full=LG.map(l=>{const q=new Path2D();l.p.forEach((c,i)=>i?q.lineTo(c[0],c[1]):q.moveTo(c[0],c[1]));return q;});
+function at(l,s){let a=0,b=l.p.length-1;while(b-a>1){const m=(a+b)>>1;l.d[m]<=s?a=m:b=m;}const q=(l.d[b]-l.d[a])||1,k=clamp((s-l.d[a])/q);return{x:lerp(l.p[a][0],l.p[b][0],k),y:lerp(l.p[a][1],l.p[b][1],k),i:a};}
+function where(t){if(t<=arr[0])return{i:0,u:0};if(t>=arr[N-1])return{i:N-2,u:1};let i=0;while(arr[i+1]<=t)i++;const x=(t-arr[i])/(arr[i+1]-arr[i]);return{i,u:lerp(x,ease(x),.55)};}
+function car(t){const w=where(t),l=LG[w.i];return{...at(l,w.u*l.L),w,l};}
+// камера: алдын ала есептеліп тегістелген
+const box=ids=>{const x=ids.map(i=>st[i].x),y=ids.map(i=>st[i].y);return[Math.min(...x),Math.max(...x),Math.min(...y),Math.max(...y)];};
+const rz=[1.7];
+const zb=[1e9,-1e9,1e9,-1e9];for(const [n,rs] of adm)if(n==='Zhambyl')for(const r of rs)for(const c of r){zb[0]=Math.min(zb[0],c[0]);zb[1]=Math.max(zb[1],c[0]);zb[2]=Math.min(zb[2],c[1]);zb[3]=Math.max(zb[3],c[1]);}
+const ab=box(st.map((s,i)=>i)),wz=Math.min(1000/(zb[1]-zb[0]),880/(zb[3]-zb[2])),wide={x:(zb[0]+zb[1])/2,y:(zb[2]+zb[3])/2+105/wz,z:wz};console.log(JSON.stringify([ab,zb,wide]));
+const kb=[1e9,-1e9,1e9];for(const [n,rs] of adm)for(const r of rs)for(const c of r){kb[0]=Math.min(kb[0],c[0]);kb[1]=Math.max(kb[1],c[0]);kb[2]=Math.min(kb[2],c[1]);}
+const T0=arr[0]-2.0,T1=vo18-.1,F=30,CN=Math.ceil(dur*F)+2,raw=[];
+for(let f=0;f<CN;f++){const t=f/F;if(t<T0||t>T1)raw.push([wide.x,wide.y,Math.log(wide.z)]);else{const c=car(t);raw.push([c.x,c.y,Math.log(rz[st[Math.min(N-1,c.w.i+(c.w.u>.02?1:0))].r])]);}}
+function smooth(a,R){const o=[],w=[];for(let k=-R;k<=R;k++)w.push(.5+.5*Math.cos(Math.PI*k/(R+1)));for(let i=0;i<a.length;i++){let s=[0,0,0],q=0;for(let k=-R;k<=R;k++){const v=a[Math.min(a.length-1,Math.max(0,i+k))],m=w[k+R];s[0]+=v[0]*m;s[1]+=v[1]*m;s[2]+=v[2]*m;q+=m;}o.push(s.map(x=>x/q));}return o;}
+const cs=smooth(raw,30);
+const cam=t=>{const f=clamp(t*F,0,CN-1),a=Math.floor(f),b=Math.min(CN-1,a+1),k=f-a;const q=[0,1,2].map(i=>lerp(cs[a][i],cs[b][i],k));return{x:q[0],y:q[1],z:Math.exp(q[2])};};
+const CY=930;
+function txt(s,x,y,f,c,al='left',sh=0){g.font=f;g.textAlign=al;g.textBaseline='alphabetic';if(sh){g.shadowColor='rgba(5,15,25,.9)';g.shadowBlur=sh;}g.fillStyle=c;g.fillText(s,x,y);if(sh){g.fillText(s,x,y);g.shadowBlur=0;}}
+function rr(x,y,w,h,r,c){g.beginPath();g.roundRect(x,y,w,h,r);g.fillStyle=c;g.fill();}
+const nf=n=>Math.floor(n).toString().replace(/\B(?=(\d{3})+$)/g,' ');
+// тұрақты жазулардың орны: облыс масштабында бір-бірін жаппасын
+const PF=(n,w)=>({'Тараз':[-w-22,12],'Сарыкемер':[18,-16],'Аса':[-w-20,8],'Мойынқұм':[44,12]})[n];
+function place(z,wd){const lab=st.map(()=>null),done=[];g.font=wd?'700 32px M':'700 40px M';const dots=st.map((s,i)=>[s.x*z-11,s.y*z-11,22,22,i]);
+ st.map((s,i)=>i).sort((a,b)=>!!PF(st[b].n,0)-!!PF(st[a].n,0)).forEach(i=>{const s=st[i];const w=g.measureText(s.n).width,x=s.x*z,y=s.y*z;for(const [dx,dy] of [...(wd&&PF(s.n,w)?[PF(s.n,w)]:[]),[22,12],[-w-22,12],[-w/2,-24],[-w/2,48],[18,-16],[18,40],[-w-16,-16],[-w-16,40],[26,54],[-w-26,54],[26,-34],[-w-26,-34]]){const b=[x+dx-3,y+dy-(wd?27:34),w+6,wd?34:44],hit=q=>b[0]<q[0]+q[2]&&q[0]<b[0]+b[2]&&b[1]<q[1]+q[3]&&q[1]<b[1]+b[3];if(wd){const X=x-wide.x*z+W/2+dx;if(X<50||X+w>1030)continue;}if(!done.some(hit)&&!dots.some(q=>q[4]!==i&&hit(q))){done.push(b);lab[i]=[dx,dy];break;}}if(!lab[i])console.log('сыймады',s.n);});return lab;}
+const lab=place(rz[0]),labW=place(wide.z,1);
+const shW=new Set();{g.font='700 32px M';const z=wide.z,bx=[];st.forEach((s,i)=>{bx.push([s.x*z-16,s.y*z-16,32,32]);const l=labW[i];if(l)bx.push([s.x*z+l[0]-4,s.y*z+l[1]-26,g.measureText(s.n).width+8,34]);});
+ const cnt={};sh.forEach((q,i)=>{if(!q[3])return;const b=[q[0]*z-42,q[1]*z-32,84,64];if(b[0]-wide.x*z+W/2>40&&b[0]-wide.x*z+W/2<950&&(cnt[q[2]]||0)<1&&!bx.some(a=>a[0]<b[0]+b[2]&&b[0]<a[0]+a[2]&&a[1]<b[1]+b[3]&&b[1]<a[1]+a[3])){cnt[q[2]]=1;shW.add(i);bx.push(b);}});console.log([...shW]);}
+function drawCar(x,y,a,s){g.save();g.translate(x,y);g.rotate(a);g.scale(s,s);
+ const P=(f,c,st,lw)=>{g.beginPath();f();if(c){g.fillStyle=c;g.fill();}if(st){g.strokeStyle=st;g.lineWidth=lw||2;g.stroke();}};
+ P(()=>g.roundRect(-52,-19,112,52,18),'rgba(0,0,0,.4)');
+ const b=g.createLinearGradient(56,0,160,0);b.addColorStop(0,'rgba(255,244,190,.6)');b.addColorStop(1,'rgba(255,244,190,0)');P(()=>{g.moveTo(52,-16);g.lineTo(160,-46);g.lineTo(160,46);g.lineTo(52,16);},b);
+ for(const [p,q] of [[-37,-27],[23,-27],[-37,19],[23,19]])P(()=>g.roundRect(p,q,20,8,3),'#15181d');
+ for(const q of [-1,1])P(()=>g.ellipse(13,q*28,4,5,0,0,7),'#e9edf1','#1f2a35',2); // айна
+ const bd=g.createLinearGradient(0,-25,0,25);bd.addColorStop(0,'#ffffff');bd.addColorStop(.75,'#eef1f4');bd.addColorStop(1,'#c9d0d7');
+ P(()=>{g.moveTo(-52,-17);g.quadraticCurveTo(-54,-23,-44,-24);g.lineTo(36,-24);g.quadraticCurveTo(54,-22,57,-10);g.quadraticCurveTo(59,0,57,10);g.quadraticCurveTo(54,22,36,24);g.lineTo(-44,24);g.quadraticCurveTo(-54,23,-52,17);g.closePath();},bd,'#1f2a35',2.6);
+ P(()=>{g.moveTo(24,-12);g.lineTo(50,-8);g.moveTo(24,12);g.lineTo(50,8);},0,'#b3bcc5',1.8); // капот
+ P(()=>{g.moveTo(24,-20);g.quadraticCurveTo(32,0,24,20);g.lineTo(10,15);g.quadraticCurveTo(13,0,10,-15);g.closePath();},'#22323f'); // алдыңғы әйнек
+ P(()=>{g.moveTo(-36,-18);g.quadraticCurveTo(-39,0,-36,18);g.lineTo(-24,14);g.quadraticCurveTo(-26,0,-24,-14);g.closePath();},'#22323f'); // артқы әйнек
+ for(const q of [-1,1]){P(()=>{g.moveTo(-28,q*20.5);g.lineTo(18,q*20.5);g.lineTo(8,q*16.5);g.lineTo(-22,q*16.5);g.closePath();},'#2b3c4a');P(()=>{g.moveTo(-6,q*21);g.lineTo(-6,q*16);},0,'#eef1f4',2.5);}
+ P(()=>g.roundRect(-41,-19,.1,38,0),0,'#b3bcc5',1.6);
+ for(const q of [-1,1]){P(()=>g.ellipse(50,q*15,4,6.5,q*.35,0,7),'#ffe79a','#7c8792',1.2);P(()=>g.roundRect(-53,q*15-5,5,10,2),'#d21f1a');}
+ P(()=>g.roundRect(55,-6,3,12,1.5),'#d9a520');
+ g.restore();}
+function heading(t){let x=0,y=0;const tt=clamp(t,arr[0]+.02,arr[N-1]-.02);for(let k=-4;k<=4;k++){const a=car(tt+k*.025-.02),b=car(tt+k*.025+.02),m=Math.hypot(b.x-a.x,b.y-a.y);if(m>1e-4){const w=5-Math.abs(k);x+=(b.x-a.x)/m*w;y+=(b.y-a.y)/m*w;}}return Math.atan2(y,x);}
+function draw(t){
+ const c=cam(t),z=c.z,sx=x=>(x-c.x)*z+W/2,sy=y=>(y-c.y)*z+CY,w=where(t),k=car(t);
+    // жалпы көрініс мөлшері
+ const isWide=t<T0+1?1-prog(t,T0-.2,1.2):prog(t,T1-.5,1.3);
+ const r=st[Math.min(N-1,w.i+(t>arr[0]&&w.u>.02?1:0))].r,done=i=>t>=arr[i];
+ g.setTransform(1,0,0,1,0,0);g.fillStyle='#333f4a';g.fillRect(0,0,W,H);
+ const B=z<.75?sm:bm,q=BW/B.width;g.imageSmoothingQuality='high';
+ const x0=Math.max(0,c.x-W/2/z),y0=Math.max(0,c.y-CY/z),x1=Math.min(BW,c.x+W/2/z),y1=Math.min(BH,c.y+(H-CY)/z);
+ g.drawImage(B,x0/q,y0/q,(x1-x0)/q,(y1-y0)/q,sx(x0),sy(y0),(x1-x0)*z,(y1-y0)*z);
+ // картаның шеті фонға жұмсақ сіңсін
+ if(isWide>0){const a=[sx(0),sx(BW),sy(0),sy(BH)],F=110,bg='51,63,74';const f=(x0,y0,x1,y1,rx,ry,rw,rh)=>{const q=g.createLinearGradient(x0,y0,x1,y1);q.addColorStop(0,`rgba(${bg},1)`);q.addColorStop(1,`rgba(${bg},0)`);g.fillStyle=q;g.fillRect(rx,ry,rw,rh);};
+  f(0,a[2],0,a[2]+F,0,a[2]-2,W,F+2);f(0,a[3],0,a[3]-F,0,a[3]-F,W,F+2);if(a[0]>-F)f(a[0],0,a[0]+40,0,a[0]-2,a[2],42,a[3]-a[2]);if(a[1]<W+F)f(a[1],0,a[1]-40,0,a[1]-40,a[2],42,a[3]-a[2]);}
+ // облыстар
+ g.save();g.translate(W/2-c.x*z,CY-c.y*z);g.scale(z,z);g.lineJoin=g.lineCap='round';
+ const act=(1-isWide)*prog(t,arr[0]-1,.8);
+ for(let i=1;i<17;i++){g.fillStyle=`rgba(15,34,51,${i===1?.3:.5})`;g.fill(path[i]);}
+ g.strokeStyle='rgba(255,255,255,.62)';g.lineWidth=2.5/z;g.stroke(all);
+ g.strokeStyle='#fff';g.lineWidth=6.5/z;g.stroke(path[0]);
+ // трассалар
+ for(const [i,c,w1,w2] of [[2,'#8a7a63',2.6,1.6],[1,'#b4531f',5,3],[0,'#c0261c',8,5]]){const q=lerp(w1,w2,isWide);if(i<2){g.strokeStyle='rgba(255,255,255,.9)';g.lineWidth=(q+4)/z;g.stroke(RP[i]);}g.strokeStyle=c;g.globalAlpha=i===2?.75:1;g.lineWidth=q/z;g.stroke(RP[i]);g.globalAlpha=1;}
+ // жүрілген жол
+ const lw=lerp(13,8,isWide);
+ for(const [col,m] of [['rgba(15,34,51,.75)',1.75],[Y,1]]){g.strokeStyle=col;g.lineWidth=lw*m/z;
+  for(let i=0;i<w.i;i++)g.stroke(full[i]);
+  if(t>arr[0]){if(w.u>=1)g.stroke(full[w.i]);else{g.beginPath();const p=k.l.p;g.moveTo(p[0][0],p[0][1]);for(let i=1;i<=k.i;i++)g.lineTo(p[i][0],p[i][1]);g.lineTo(k.x,k.y);g.stroke();}}}
+ g.restore();
+ // жол нөмірлері
+ for(let si=0;si<sh.length;si++){const [x,y,n,N_]=sh[si],kp=shW.has(si);if(!kp&&isWide>.3)continue;const X=sx(x),Yy=sy(y);if(X<-60||X>W+60||Yy<(isWide>.5?320:480)||(Yy>1465&&Yy<1610))continue;g.globalAlpha=kp?1:(1-isWide/.3)*.97;g.font=`900 ${N_?32:25}px M`;const bw=g.measureText(n).width+(N_?24:18),bh=N_?45:35;rr(X-bw/2-2.5,Yy-bh/2-2.5,bw+5,bh+5,10,N_?'#fff':'#5b4a33');rr(X-bw/2,Yy-bh/2,bw,bh,8,N_?'#1554b8':'#fff4dc');txt(n,X,Yy+(N_?11.5:9),`900 ${N_?32:25}px M`,N_?'#fff':'#5b4a33','center');g.globalAlpha=1;}
+ // нүктелер
+ for(let i=0;i<N;i++){const s=st[i],X=sx(s.x),Yy=sy(s.y);if(X<-50||X>W+50||Yy<-50||Yy>H+50)continue;
+  const pop=t<arr[0]?prog(t,.5+i*.13,.35):1;if(pop<=0)continue;const d=done(i),R=lerp(s.c?13:10,s.c?12:9,isWide)*pop;
+  const pu=d?Math.max(0,1-(t-arr[i])/.55):0;if(pu>0&&pu<1&&isWide<.5){g.beginPath();g.arc(X,Yy,R+46*(1-pu),0,7);g.strokeStyle=`rgba(255,255,255,${pu})`;g.lineWidth=6*pu;g.stroke();}
+  g.beginPath();g.arc(X,Yy,R+3,0,7);g.fillStyle=NAVY;g.fill();g.beginPath();g.arc(X,Yy,R,0,7);g.fillStyle=d?Y:'#fff';g.fill();
+  if(d&&s.c&&isWide<.5){g.beginPath();g.arc(X,Yy,R*.42,0,7);g.fillStyle=RED;g.fill();}
+  const L0=isWide>.5?labW:lab,la=(isWide>.5?(isWide-.5)*2:(.5-isWide)*2*(d&&i!==lastI(t)?prog(t,i+1<N?arr[i+1]:arr[i],.25):d?0:.0))*pop;if(L0[i]&&la>0&&!(isWide<.5&&Yy+L0[i][1]>1480&&Yy+L0[i][1]<1620)){const lab=L0;g.globalAlpha=la;txt(s.n,X+lab[i][0],Yy+lab[i][1],isWide>.5?'700 32px M':'700 40px M','#fff','left',9);g.globalAlpha=1;}}
+ // көлік
+ const cx=sx(k.x),cy=sy(k.y),ca=prog(t,arr[0]-1.2,.6);
+ if(ca>0)drawCar(cx,cy,heading(t),lerp(.78,.5,isWide)*ca*(1+.015*Math.sin(t*40)));
+ // ағымдағы нүкте атауы
+ const li=lastI(t);if(li>=0&&isWide<.6){const s=st[li],p=ease(clamp((t-arr[li])/.16)),out=li===N-1?1-prog(t,T1-.3,.4):1;
+  g.save();g.globalAlpha=Math.min(1,p*1.4)*out;g.font='900 56px M';const a=g.measureText(s.n).width;g.font='700 30px M';const b=g.measureText(s.s).width,bw=Math.max(a,b)+64,bh=s.s?126:90;
+  let X=sx(s.x),Yy=sy(s.y);X=clamp(X,bw/2+40,W-bw/2-40);const nx=st[li+1],below=nx&&nx.y<s.y;Yy=clamp(below?Yy+46:Yy-62-bh,490,1300);g.translate(X,Yy+bh);g.scale(.8+.2*p,.8+.2*p);g.translate(0,-bh);
+  g.shadowColor='rgba(0,0,0,.35)';g.shadowBlur=18;g.shadowOffsetY=6;rr(-bw/2,0,bw,bh,26,'#fff');g.shadowBlur=0;g.shadowOffsetY=0;
+  txt(s.n,0,62,'900 56px M',NAVY,'center');if(s.s)txt(s.s,0,104,'700 30px M','#c2410c','center');g.restore();}
+ // жоғарғы тақта
+ const gt=g.createLinearGradient(0,0,0,lerp(260,400,isWide));gt.addColorStop(0,'rgba(10,22,34,.85)');gt.addColorStop(1,'rgba(10,22,34,0)');g.fillStyle=gt;g.fillRect(0,0,W,520);
+ const hud=prog(t,T0+.4,.6)*(1-prog(t,T1-.75,.4));
+ if(hud>0){g.globalAlpha=hud;rr(36,140,810,236,30,'rgba(12,27,42,.88)');const n=Math.max(0,lastI(t)),km=t<=arr[0]?0:cum[w.i]+w.u*(cum[w.i+1]-cum[w.i]),mn=t<=arr[0]?0:TC[w.i]+w.u*T[w.i],lt=km*LPK/100;
+  txt(regs[0].toUpperCase(),62,192,'900 40px M','#fff');txt(`${n} / ${N-1}`,820,192,'900 36px M','#fff','right');
+  txt(nf(km+.1)+' км',62,254,'900 48px M','#fff');txt(tm(mn+.01),820,254,'900 48px M','#8ff0b0','right');
+  txt(f1(lt)+' л бензин',62,314,'900 48px M','#7fd6ff');txt(nf(lt*PR)+' ₸',820,314,'900 48px M',Y,'right');
+  rr(62,338,758,12,6,'rgba(255,255,255,.28)');rr(62,338,Math.max(12,758*n/(N-1)),12,6,Y);
+  // жол белгісі
+  if(t>arr[0]&&t<arr[N-1]){const q=sg[w.i];let c0=q[0];for(const a of q)if(w.u>=a[0])c0=a;const B=c0[1];g.globalAlpha=hud;g.font='700 32px M';const nw=g.measureText(c0[2]).width;g.font='900 34px M';const bw=B?g.measureText(B).width+28:0,tw=nw+(B?bw+20:0)+44;
+   rr(36,390,tw+6,70,18,'#fff');rr(39,393,tw,64,16,'#0d7a43');if(B){rr(56,402,bw,46,9,c0[2]==='облыстық жол'?'#fff4dc':'#1554b8');txt(B,56+bw/2,437,'900 34px M',c0[2]==='облыстық жол'?'#5b4a33':'#fff','center');}txt(c0[2],B?76+bw:61,436,'700 32px M','#fff');}
+  g.globalAlpha=1;}
+ // кіріспе
+ const a0=1-prog(t,T0-.1,.5);if(a0>0){g.globalAlpha=a0;txt('ЖАМБЫЛ ОБЛЫСЫН',60,216,'900 62px M','#fff','left',16);txt('COBALT-ПЕН АРАЛАУ',60,292,'900 62px M',Y,'left',16);
+  const q=prog(t,1.6,.4);g.globalAlpha=a0*q;txt('Қанша уақыт?',60,1380,'900 60px M','#fff','left',16);txt('Қанша бензин, ақша?',60,1450,'900 60px M','#fff','left',16);g.globalAlpha=1;}
+ // қорытынды
+ const e=prog(t,vo18-.15,.4);if(e>0){g.globalAlpha=e;txt('ЖАМБЫЛ ОБЛЫСЫ',60,216,'900 62px M','#fff','left',16);txt('БІР САПАРДА',60,292,'900 62px M',Y,'left',16);
+  const rows=[[mk['тоғыз'],nf(lerp(0,928,prog(t,mk['тоғыз'],1.1))),'км жол',60,1370,'#fff'],[mk['сағат']-.9,f1(lerp(0,14.5,prog(t,mk['сағат']-.9,.8))),'сағат жол',540,1370,'#8ff0b0'],[mk['литрдей']-.7,nf(lerp(0,70,prog(t,mk['литрдей']-.7,.8))),'л бензин',60,1448,'#7fd6ff'],[mk['теңгедей']-.7,'≈ '+nf(lerp(0,18100,prog(t,mk['теңгедей']-.7,.9)))+' ₸','',540,1448,Y]];
+  const sb=prog(t,mk['Тіркелуді']-.25,.35);
+  rows.forEach(([a,b,l,xx,yy,cl],i)=>{const q=prog(t,a-.1,.35);if(q<=0)return;g.globalAlpha=q*(1-sb);const f=i===3?64:70;txt(b,xx,yy,`900 ${f}px M`,cl,'left',16);g.font=`900 ${f}px M`;const bw=g.measureText(b).width;if(l)txt(l,xx+bw+18,yy,'700 40px M','#fff','left',16);});
+  {const q=prog(t,mk['литрдей'],.4);if(q>0){g.globalAlpha=q*(1-sb);txt('Cobalt 1.5 автомат: 100 км-ге 7,6 л · АИ-92: 257 ₸',60,1496,'700 31px M','#fff','left',12);}}
+  if(sb>0){g.globalAlpha=sb;const pr=t>mk['ұмытпаңыз']+.2?1-.06*Math.sin(Math.PI*clamp((t-mk['ұмытпаңыз']-.2)/.3)):1;g.save();g.translate(W/2,1390);g.scale(pr*(.8+.2*sb),pr*(.8+.2*sb));const on=t>mk['ұмытпаңыз']+.35;rr(-300,-70,600,140,70,on?'#2f9e5b':'#e53125');txt(on?'ТІРКЕЛДІҢІЗ':'ТІРКЕЛУ',0,24,'900 66px M','#fff','center');g.restore();}
+  g.globalAlpha=1;}
+ // субтитр
+ const gb=g.createLinearGradient(0,1420,0,1920);gb.addColorStop(0,'rgba(10,22,34,0)');gb.addColorStop(.3,`rgba(10,22,34,${lerp(.45,.7,isWide)})`);gb.addColorStop(1,`rgba(10,22,34,${lerp(.55,.85,isWide)})`);g.fillStyle=gb;g.fillRect(0,1420,W,500);
+ const u=subs.find(s=>t>=s[0]&&t<s[1]);if(u){let f=66;g.font=`900 ${f}px M`;while(g.measureText(u[2]).width>860){f-=2;g.font=`900 ${f}px M`;}g.globalAlpha=prog(t,u[0]-.05,.12);txt(u[2],510,1562,`900 ${f}px M`,'#fff','center',18);g.globalAlpha=1;}
+}
+function lastI(t){if(t<arr[0])return -1;let i=Math.min(N-1,where(t).i);if(t>=arr[N-1])i=N-1;return i;}
+start({dur,draw});
+</script></body></html>
