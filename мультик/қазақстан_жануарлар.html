@@ -14,9 +14,9 @@ function ranks(yr){const a=D.map((d,i)=>[val(d,yr),i]).sort((p,q)=>q[0]-p[0]);co
 const RC=new Map();function rk(y){y=Math.round(y*400)/400;if(!RC.has(y))RC.set(y,ranks(y));return RC.get(y);}
 function rankPos(i,yr){const st=0.5,q=(yr-Y0)/st,k=Math.floor(q),u=q-k;return lerp(rk(Y0+k*st)[i],rk(Y0+(k+1)*st)[i],ease((u-0.35)/0.65));}
 const fmt=v=>Math.round(v).toString().replace(/\B(?=(\d{3})+(?!\d))/g,' ');
-const ROW=31,TOP=575,BX=400,BMAX=400,NAVY='#2F6B3A';
+const ROW=30,TOP=605,BX=400,BMAX=400,NAVY='#2F6B3A';
 function niceStep(m){for(const s of [1000,2000,5000,10000,20000,25000,50000,100000,200000,250000,500000,1000000])if(m/s<=4.2)return s;return 2000000;}
-function badge(e,cx,cy,r){x.fillStyle='#fff';x.beginPath();x.arc(cx,cy,r,0,7);x.fill();x.strokeStyle='#2F6B3A';x.lineWidth=3;x.stroke();
+function badge(e,cx,cy,r,col){x.fillStyle='#fff';x.beginPath();x.arc(cx,cy,r,0,7);x.fill();x.strokeStyle=col;x.lineWidth=4;x.stroke();
  x.font=Math.round(r*1.2)+'px sans-serif';x.textAlign='center';x.textBaseline='middle';x.fillText(e,cx,cy+2);x.textBaseline='alphabetic';}
 function steppe(cx,by,t){x.save();x.translate(cx,by);
  x.fillStyle='#E9C46A';x.beginPath();x.arc(60,-190,30,0,7);x.fill();
@@ -26,18 +26,23 @@ function steppe(cx,by,t){x.save();x.translate(cx,by);
 const EV=[[1918,1930,'1920-жылдар: ақбөкен жойылуға жақын қалды'],[1934,1940,'1930-жылдар: құлан Қазақстанда жойылды'],[1948,1952,'1948: соңғы Тұран жолбарысы'],
 [1953,1958,'1953: құландар Барсакелмеске әкелінді'],[1974,1978,'1974: ақбөкен 1,25 млн'],[2003,2006,'2003: ақбөкен 21 мыңға дейін азайды'],
 [2015,2017,'2015: ақбөкендердің жаппай қырылуы'],[2024,2025,'2024: жолбарыс пен Пржевальский жылқысы қайта әкелінді'],[2025,2027,'2025: ақбөкен 4 млн-нан асты']];
+const PRED=new Set(['Қасқыр','Түлкі','Қарсақ','Ақкіс','Борсық','Сусар','Дала мысығы','Шибөрі','Бұлғын','Манул','Сілеусін','Қарақұлақ','Қоңыр аю','Ілбіс (барыс)','Тұран жолбарысы']);
+const ROD=new Set(['Суыр','Тиін','Қоян']);
+const CAT=[['Жыртқыштар','#B3261E'],['Тұяқтылар','#2F6B3A'],['Кеміргіштер мен қояндар','#C99A06']];
+const colOf=n=>PRED.has(n)?CAT[0][1]:ROD.has(n)?CAT[2][1]:CAT[1][1];
 function draw(t){
  const yr=t<T0?Y0:Math.min(Y1,Y0+(t-T0)/PER);
  x.fillStyle='#D6E6D2';x.fillRect(0,0,1080,1920);x.fillStyle='rgba(255,255,255,.22)';x.fillRect(150,1450,780,240);
  x.textAlign='center';x.fillStyle='#111';x.font='900 50px M';x.fillText('Қазақстандағы',540,395);x.fillText('жабайы жануарлар 1900 - 2026',540,455);
- const ev=EV.find(e=>yr>=e[0]&&yr<e[1]);if(ev){x.fillStyle='#C0552A';let fs=30;x.font='900 30px M';while(x.measureText(ev[2]).width>1000){fs--;x.font='900 '+fs+'px M';}x.fillText(ev[2],540,515);}
+ const ev=EV.find(e=>yr>=e[0]&&yr<e[1]);if(ev){x.fillStyle='#C0552A';let fs=30;x.font='900 30px M';while(x.measureText(ev[2]).width>1000){fs--;x.font='900 '+fs+'px M';}x.fillText(ev[2],540,508);}
  const vals=D.map(d=>val(d,yr)),mx=Math.max(...vals),sc=BMAX/mx,step=niceStep(mx);
+ x.font='700 21px M';let lx=110;x.textAlign='left';CAT.forEach(([n,c])=>{x.fillStyle=c;x.beginPath();x.roundRect(lx,538,26,20,4);x.fill();x.fillStyle='#111';x.fillText(n,lx+34,556);lx+=34+x.measureText(n).width+36;});x.textAlign='center';
  x.font='700 15px M';
  for(let v=0;v<=mx;v+=step){const X=BX+v*sc;x.fillStyle='#333';x.fillText(fmt(v),X,TOP-12);x.fillStyle='rgba(20,60,30,.12)';x.fillRect(X-1,TOP-4,2,ROW*N);}
  D.forEach((d,i)=>{const rp=rankPos(i,yr);if(rp>N+0.3)return;const Yy=TOP+rp*ROW;x.globalAlpha=clamp((N-rp)*2.5);
-  let fs=22;x.font='700 22px M';while(x.measureText(d[0]).width>345&&fs>15){fs--;x.font='700 '+fs+'px M';}x.textAlign='right';x.fillStyle='#111';x.fillText(d[0],BX-20,Yy+23);
-  const w=Math.max(4,vals[i]*sc);x.fillStyle=d[0]==='Ақбөкен'?'#B5651D':NAVY;x.fillRect(BX,Yy+3,w,ROW-6);
-  badge(d[1],BX+w+6,Yy+ROW/2,14);
+  let fs=22;x.font='700 22px M';while(x.measureText(d[0]).width>345&&fs>15){fs--;x.font='700 '+fs+'px M';}x.textAlign='right';x.fillStyle=colOf(d[0]);x.fillText(d[0],BX-20,Yy+23);
+  const w=Math.max(4,vals[i]*sc);x.fillStyle=colOf(d[0]);x.fillRect(BX,Yy+3,w,ROW-6);
+  badge(d[1],BX+w+6,Yy+ROW/2,14,colOf(d[0]));
   x.fillStyle='#111';x.font='700 21px M';x.textAlign='left';x.fillText(fmt(Math.max(1,vals[i])),BX+w+24,Yy+23);});
  x.globalAlpha=1;
  steppe(900,1440,t);x.textAlign='center';x.lineJoin='round';
