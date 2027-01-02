@@ -31,7 +31,7 @@ async function online() {
   metadataStream?.on('data', d => { try { for (const m of JSON.parse(d.toString()).Metadata) if (m.Type === 'WordBoundary') words.push({ w: m.Data.text.Text, t: m.Data.Offset / 1e7, d: m.Data.Duration / 1e7 }); } catch {} });
   await new Promise((ok, no) => { metadataStream?.on('error', no); audioStream.on('data', c => buf.push(c)); audioStream.on('end', ok); audioStream.on('error', no); });
   t.close(); const b = Buffer.concat(buf); if (b.length < 2000) throw new Error('бос дыбыс');
-  fs.writeFileSync('.tmp/tts.mp3', b); return { src: '.tmp/tts.mp3', words };
+  const src = `.tmp/tts_${process.pid}.mp3`; fs.writeFileSync(src, b); return { src, words }; // әр іске қосуға бөлек файл: қатар жазғанда дауыстар араласпайды
 }
 // Интернеттегі дауыс ашылмаса: компьютердің өзінде жұмыс істейтін тегін модель
 function local() {
@@ -48,8 +48,8 @@ function local() {
   const sherpa = createRequire(`${dir}/package.json`)('sherpa-onnx-node');
   const tts = new sherpa.OfflineTts({ model: { vits: { model: `${dir}/${m}/${m.replace('vits-piper-', '')}.onnx`, tokens: `${dir}/${m}/tokens.txt`, dataDir: `${dir}/${m}/espeak-ng-data` }, numThreads: 2, provider: 'cpu' }, maxNumSentences: 1 });
   const r = tts.generate({ text, sid: 0, speed: 1 + Number(opt['жылдамдық'] ?? -4) / 100 });
-  sherpa.writeWave('.tmp/tts.wav', { samples: r.samples, sampleRate: r.sampleRate });
-  return { src: '.tmp/tts.wav', words: [], dur: r.samples.length / r.sampleRate };
+  const src = `.tmp/tts_${process.pid}.wav`; sherpa.writeWave(src, { samples: r.samples, sampleRate: r.sampleRate });
+  return { src, words: [], dur: r.samples.length / r.sampleRate };
 }
 let res, how = 'онлайн';
 for (let k = 0; k < 4 && !res && opt['режим'] !== 'жергілікті'; k++) {
@@ -58,7 +58,7 @@ for (let k = 0; k < 4 && !res && opt['режим'] !== 'жергілікті'; k
   catch (e) { console.log(`${k + 1}-талпыныс: ` + (e?.message || e)); }
 }
 if (!res) { how = 'жергілікті'; console.log('НАЗАР: интернет дауысы ашылмады, жергілікті модельдің БАСҚА дауысы қойылды. Мұны пайдаланушыға айт.'); res = local(); }
-execFileSync(ffmpeg, ['-v', 'error', '-y', '-i', res.src, '-af', 'loudnorm=I=-15:TP=-1.5:LRA=11', '-ar', '48000', '-b:a', '192k', out]);
+execFileSync(ffmpeg, ['-v', 'error', '-y', '-i', res.src, '-af', 'loudnorm=I=-15:TP=-1.5:LRA=11', '-ar', '48000', '-b:a', '192k', out]); fs.rmSync(res.src, { force: true });
 let words = res.words;
 if (!words.length && res.dur) { const ws = text.split(' '), n = ws.reduce((s, w) => s + w.length + 1, 0); let t = 0; words = ws.map(w => { const d = res.dur * (w.length + 1) / n, o = { w, t, d }; t += d; return o; }); }
 fs.writeFileSync(`дауыс/${name}.json`, JSON.stringify(words, null, 1));
