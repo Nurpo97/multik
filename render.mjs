@@ -20,7 +20,7 @@ if(opt.frame!==undefined){for(const t of opt.frame.split(',').map(Number)){const
 else{const f0=Math.round((+opt.from||0)*fps),f1=Math.round((opt.to?+opt.to:dur)*fps),N=f1-f0,W=Math.max(1,Math.min(4,os.cpus().length-1));
  let v=1;while(fs.existsSync(`дайын/${base}_v${v}.mp4`))v++;const out=`дайын/${base}_v${v}.mp4`;
  const arg=['-y','-loglevel','error','-f','image2pipe','-c:v','mjpeg','-framerate',String(fps),'-i','-'];if(opt.audio)arg.push('-i',opt.audio);
- arg.push('-vf','scale=out_color_matrix=bt709:out_range=tv','-c:v','libx264','-crf','16','-preset','medium','-pix_fmt','yuv420p','-color_primaries','bt709','-color_trc','bt709','-colorspace','bt709');
+ arg.push('-vf','scale=out_color_matrix=bt709:out_range=tv','-c:v','libx264','-crf',String(opt.crf||16),'-preset','medium','-pix_fmt','yuv420p','-color_primaries','bt709','-color_trc','bt709','-colorspace','bt709');
  if(opt.audio)arg.push('-c:a','aac','-b:a','192k','-af','apad','-shortest');arg.push('-movflags','+faststart',out);
  const c=spawn(ff,arg,{stdio:['pipe','inherit','inherit']});const pages=[p0];for(let i=1;i<W;i++)pages.push(await open());
  const t0=Date.now();for(let i=0;i<N;i+=W){const bufs=await Promise.all(pages.map((p,k)=>i+k<N?shot(p,(f0+i+k)/fps,{type:'jpeg',quality:97}):null));
